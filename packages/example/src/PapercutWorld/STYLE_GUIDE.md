@@ -260,11 +260,13 @@ Render (dari `packages/example`):
 
 ```
 bunx remotion still papercut-character-sheet --gl=swangle --output ../../out/sheet.png
-bunx remotion render papercut-jalan-pulang --gl=swangle --output ../../out/cerita.mp4
+bunx remotion render papercut-jalan-pulang --gl=swangle --concurrency=1 --output ../../out/cerita.mp4
 ```
 
 (`--gl=swangle` dibutuhkan di server tanpa GPU. Di komputer dengan GPU biasanya
-tidak perlu.)
+tidak perlu. **Dengan `--gl=swangle`, selalu pakai `--concurrency=1`**: dua tab WebGL
+software yang berjalan paralel menghasilkan frame rusak, yaitu gambar bertumpuk
+atau berulang.)
 
 ## 13. Larangan
 
