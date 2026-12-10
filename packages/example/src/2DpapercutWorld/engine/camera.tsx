@@ -41,6 +41,7 @@ export const shot = (
 export const cameraAt = (
 	keys: readonly CameraKey[],
 	frame: number,
+	drift: boolean,
 ): CameraPose => {
 	const list = keys.length > 0 ? keys : [{frame: 0, ...CAMERA.default}];
 	let pose: CameraPose = {
@@ -77,12 +78,14 @@ export const cameraAt = (
 			fov: last.fov ?? CAMERA.fov,
 		};
 	}
-	const drift = 0.03;
+	// Handheld "breathing" drift. Off for shots that must match exactly
+	// (e.g. the first and last shot of a looping video).
+	const amount = drift ? 0.03 : 0;
 	return {
 		...pose,
 		position: [
-			pose.position[0] + Math.sin(frame / 47) * drift,
-			pose.position[1] + Math.sin(frame / 61 + 1) * drift * 0.6,
+			pose.position[0] + Math.sin(frame / 47) * amount,
+			pose.position[1] + Math.sin(frame / 61 + 1) * amount * 0.6,
 			pose.position[2],
 		],
 	};

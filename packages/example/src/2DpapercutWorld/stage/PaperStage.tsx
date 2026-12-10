@@ -45,11 +45,12 @@ export const PaperStage: React.FC<{
 	readonly camera: readonly CameraKey[];
 	readonly cast: readonly CastMember[];
 	readonly talking: readonly CharacterRef[];
-}> = ({sky: skyId, environment, camera, cast, talking}) => {
+	readonly drift: boolean;
+}> = ({sky: skyId, environment, camera, cast, talking, drift}) => {
 	const frame = useCurrentFrame();
 	const {width, height} = useVideoConfig();
 	const sky = SKY[skyId];
-	const pose = cameraAt(camera, frame);
+	const pose = cameraAt(camera, frame, drift);
 	const Environment =
 		typeof environment === 'string' ? ENVIRONMENTS[environment] : environment;
 	const talkingDesigns = talking.map(resolveCharacter);

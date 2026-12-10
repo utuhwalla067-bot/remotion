@@ -13,6 +13,9 @@ export const SURAT_DARI_LAUT: Story = {
 	title: 'Surat dari Laut',
 	totalChapters: 3,
 	showBrand: true,
+	brandStyle: 'paper',
+	titleCard: false,
+	loop: false,
 	chapters: [
 		{
 			number: 1,
@@ -40,6 +43,7 @@ export const SURAT_DARI_LAUT: Story = {
 				},
 			],
 			effects: [],
+			voiceover: null,
 		},
 	],
 };

@@ -32,6 +32,7 @@ export const WorldOrbit: React.FC = () => {
 					{character: 'kunang', start: [0.8, 2.6, -0.4]},
 				]}
 				talking={[]}
+				drift
 			/>
 			<FilmFinish sky={SKY.senja} />
 		</AbsoluteFill>

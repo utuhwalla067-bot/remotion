@@ -23,6 +23,7 @@ export const CharacterSheet: React.FC = () => (
 			camera={[{frame: 0, position: [0, 2.3, 12.5], target: [0, 1.5, 0]}]}
 			cast={LINEUP.map((c) => ({character: c.id, start: [c.x, c.y, 0.2]}))}
 			talking={[]}
+			drift
 		/>
 		<FilmFinish sky={SKY.pagi} />
 		<div

@@ -11,6 +11,9 @@ export const JALAN_PULANG: Story = {
 	title: 'Jalan Pulang',
 	totalChapters: 9,
 	showBrand: true,
+	brandStyle: 'paper',
+	titleCard: false,
+	loop: false,
 	chapters: [
 		{
 			number: 3,
@@ -31,6 +34,7 @@ export const JALAN_PULANG: Story = {
 			],
 			lines: [],
 			effects: [],
+			voiceover: null,
 		},
 		{
 			number: 4,
@@ -53,6 +57,7 @@ export const JALAN_PULANG: Story = {
 				},
 			],
 			effects: [],
+			voiceover: null,
 		},
 		{
 			number: 5,
@@ -80,6 +85,7 @@ export const JALAN_PULANG: Story = {
 				},
 			],
 			effects: [],
+			voiceover: null,
 		},
 		{
 			number: 6,
@@ -123,6 +129,7 @@ export const JALAN_PULANG: Story = {
 				{from: 10, to: 120, speaker: 'miu', text: 'Miu: "Hei! Kembalikan!"'},
 			],
 			effects: ['speedLines'],
+			voiceover: null,
 		},
 		{
 			number: 8,
@@ -141,6 +148,7 @@ export const JALAN_PULANG: Story = {
 				{from: 12, to: 120, speaker: null, text: 'Teman-teman berkumpul.'},
 			],
 			effects: [],
+			voiceover: null,
 		},
 		{
 			number: 9,
@@ -178,6 +186,7 @@ export const JALAN_PULANG: Story = {
 				},
 			],
 			effects: [],
+			voiceover: null,
 		},
 	],
 };

@@ -107,7 +107,7 @@ export type SkyPreset = {
 	tint: string; // multiplies the flat character paper so it sits in the light
 };
 
-export type SkyId = 'senja' | 'pagi' | 'siang';
+export type SkyId = 'senja' | 'pagi' | 'siang' | 'malam' | 'tubuh';
 
 export const SKY: Record<SkyId, SkyPreset> = {
 	// Warm golden hour: chapters about home, gathering, endings
@@ -157,6 +157,38 @@ export const SKY: Record<SkyId, SkyPreset> = {
 		ambient: 0.6,
 		grade: 'rgba(255,210,160,0.10)',
 		tint: '#fff8ee',
+	},
+	// Soft paper night: muted denim, never black. Bedtime, dreams, stars
+	malam: {
+		top: '#4d5a85',
+		horizon: '#7483a8',
+		ground: '#8c8fae',
+		fog: '#6f7aa0',
+		fogNear: 12,
+		fogFar: 40,
+		sun: '#c9d3ff',
+		sunIntensity: 1.3,
+		skyLight: '#b9c3e8',
+		groundLight: '#6c6a8c',
+		ambient: 0.62,
+		grade: 'rgba(120,140,220,0.10)',
+		tint: '#e9ebf7',
+	},
+	// Warm pink "inside the body": anatomy explainers, cosy and not gory
+	tubuh: {
+		top: '#e7a9a2',
+		horizon: '#f2c7bb',
+		ground: '#f1cfc0',
+		fog: '#eebcb0',
+		fogNear: 10,
+		fogFar: 34,
+		sun: '#ffe2cf',
+		sunIntensity: 2.0,
+		skyLight: '#ffe0d4',
+		groundLight: '#d79a8f',
+		ambient: 0.6,
+		grade: 'rgba(255,150,140,0.10)',
+		tint: '#fff1ec',
 	},
 };
 

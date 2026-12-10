@@ -169,6 +169,22 @@ export const computePose = ({
 			byRole('mouthOpen').forEach((m) => (m.visible = true));
 			break;
 		}
+		case 'sleep': {
+			// Slow, even sleep breathing: one breath every 120 frames (15/min).
+			// Uses the absolute frame so a looping story stays in phase.
+			const sleepBreath = Math.sin((frame / 120) * Math.PI * 2);
+			byRole('body').forEach((b) => {
+				b.sy = 1 + sleepBreath * 0.045;
+				b.sx = 1 - sleepBreath * 0.01;
+			});
+			byRole('head').forEach((h) => {
+				h.rot = 0;
+				h.y = -sleepBreath * 3;
+			});
+			byRole('mouth').forEach((m) => (m.visible = true));
+			byRole('mouthOpen').forEach((m) => (m.visible = false));
+			break;
+		}
 		case 'fly':
 			byRole('wingL').forEach((w) => (w.rot = wave(frame, 4) * 32));
 			byRole('wingR').forEach((w) => (w.rot = -wave(frame, 4) * 32));

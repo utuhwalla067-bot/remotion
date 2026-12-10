@@ -283,6 +283,8 @@ Preset di `SKY` (`tokens.ts`):
 - `senja`: peach keemasan. Untuk rumah, berkumpul, dan akhir cerita.
 - `pagi`: abu-hijau berkabut. Untuk perjalanan, air, dan momen tenang.
 - `siang`: krem netral cerah. Untuk aksi dan kejar-kejaran.
+- `malam`: denim pastel pudar (bukan hitam). Untuk waktu tidur, mimpi, dan bintang.
+- `tubuh`: pink hangat. Untuk adegan "di dalam tubuh" (anatomi) yang lembut dan tidak seram.
 
 Setiap preset menetapkan gradasi langit, kabut, matahari (kiri-atas-depan, bayangan
 lembut PCF), hemisphere light, ambient, color grade, dan `tint` kertas karakter.
@@ -306,6 +308,8 @@ lembut, maksimal opacity ±0,6.
 Semua animasi deterministik dan diturunkan dari frame (tanpa timer atau
 `Math.random`).
 
+- `sleep`: mata tidak berkedip (gambar mata tertutup di desain), badan/selimut naik-turun
+  ±4,5% setiap 120 frame (15 napas/menit), selaras fase untuk video loop.
 - Idle (otomatis): napas badan ±1,2%, kepala bergoyang ±2°, ekor ±10°, telinga
   bergerak sesekali, kedip 4 frame setiap 75–115 frame.
 - Bicara (otomatis saat dialog karakter itu tampil): mulut buka-tutup dengan ritme
@@ -333,6 +337,17 @@ Semua animasi deterministik dan diturunkan dari frame (tanpa timer atau
   Instagram, TikTok, Facebook, dan YouTube (path dari simple-icons, CC0) serta
   `@OmniSpotClips`. Statis di screen-space dan tidak pernah masuk ke dunia 3D.
   Matikan per cerita dengan `showBrand: false`.
+  `brandStyle: 'chalk'` mengganti pil dengan coretan kapur putih (font Gochi Hand +
+  filter butiran kapur) tanpa latar, cocok untuk adegan gelap atau saat diminta.
+- `titleCard: true`: judul cerita tampil sepanjang video di posisi label bab (statis),
+  dan label per bab disembunyikan.
+- Voice-over: `chapter.voiceover = {src, from}` (file di `public/`). Teks narasi
+  ditampilkan sebagai `lines` dengan `speaker: null`, dengan waktu yang diambil dari
+  timestamp kata voice-over.
+- `loop: true`: bab pertama tanpa transisi kertas, dan drift kamera dimatikan di bab
+  pertama dan terakhir. Bab terakhir harus berakhir pada pose kamera dan set yang sama
+  dengan frame 0. Semua gerak di set itu harus berperiode pembagi durasi bab (mis.
+  120 frame, sama dengan napas tidur). Contoh: `stories/napasAutopilot/`.
 
 ## 11. Struktur proyek
 

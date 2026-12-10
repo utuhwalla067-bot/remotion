@@ -65,7 +65,8 @@ export type Action =
 	| 'surprised'
 	| 'hop'
 	| 'cheer'
-	| 'fly';
+	| 'fly'
+	| 'sleep';
 
 export type PartPose = {
 	x: number;

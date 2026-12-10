@@ -31,6 +31,8 @@ export type Chapter = {
 	readonly cast: readonly CastMember[];
 	readonly lines: readonly DialogueLine[];
 	readonly effects: readonly ChapterEffect[];
+	/** Narration audio for this chapter (file in public/), null = silent */
+	readonly voiceover: {readonly src: string; readonly from: number} | null;
 };
 
 export type Story = {
@@ -39,6 +41,16 @@ export type Story = {
 	/** Number of dots in the progress indicator */
 	readonly totalChapters: number;
 	readonly showBrand: boolean;
+	/** 'paper' = translucent pill, 'chalk' = white chalk marks, no pill */
+	readonly brandStyle: 'paper' | 'chalk';
+	/** Show story.title for the whole video instead of per-chapter tags */
+	readonly titleCard: boolean;
+	/**
+	 * Seamless loop: the first chapter opens without the paper transition
+	 * and camera drift is off in the first and last chapter, so the last
+	 * frame can match the first one exactly.
+	 */
+	readonly loop: boolean;
 	readonly chapters: readonly Chapter[];
 };
 

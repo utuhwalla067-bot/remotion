@@ -1,4 +1,4 @@
-import React, {useMemo} from 'react';
+import React, {useEffect, useMemo} from 'react';
 import * as THREE from 'three';
 import type {Vec3} from '../engine/camera';
 import {Toon} from '../engine/Toon';
@@ -24,9 +24,14 @@ export const PaperCutout: React.FC<{
 	readonly thickness: number | null;
 }> = ({outline, color, position, rotation, scale, thickness}) => {
 	const depth = thickness ?? 0.05;
+	// Outlines are often rebuilt inline on every render: key the geometry by
+	// value so it is only rebuilt when the shape really changes.
+	const key = JSON.stringify(outline);
 	const geometry = useMemo(() => {
 		const shape = new THREE.Shape(
-			outline.map(([x, y]) => new THREE.Vector2(x, y)),
+			(JSON.parse(key) as [number, number][]).map(
+				([x, y]) => new THREE.Vector2(x, y),
+			),
 		);
 		const geo = new THREE.ExtrudeGeometry(shape, {
 			depth,
@@ -38,7 +43,8 @@ export const PaperCutout: React.FC<{
 		});
 		geo.translate(0, 0, -depth / 2);
 		return geo;
-	}, [outline, depth]);
+	}, [key, depth]);
+	useEffect(() => () => geometry.dispose(), [geometry]);
 
 	return (
 		<group
