@@ -10,10 +10,10 @@ import {LAYOUT} from './style/tokens';
 const JalanPulang: React.FC = () => <StoryPlayer story={JALAN_PULANG} />;
 
 /** Every composition of the papercut-world style. Add new stories here. */
-export const PapercutWorldCompositions: React.FC = () => (
-	<Folder name="papercut-world">
+export const TwoDPapercutWorldCompositions: React.FC = () => (
+	<Folder name="2DpapercutWorld">
 		<Composition
-			id="papercut-jalan-pulang"
+			id="2DpapercutWorld-jalan-pulang"
 			component={JalanPulang}
 			width={LAYOUT.width}
 			height={LAYOUT.height}
@@ -21,7 +21,7 @@ export const PapercutWorldCompositions: React.FC = () => (
 			durationInFrames={storyDuration(JALAN_PULANG)}
 		/>
 		<Composition
-			id="papercut-character-sheet"
+			id="2DpapercutWorld-character-sheet"
 			component={CharacterSheet}
 			width={LAYOUT.width}
 			height={LAYOUT.height}
@@ -29,7 +29,7 @@ export const PapercutWorldCompositions: React.FC = () => (
 			durationInFrames={90}
 		/>
 		<Composition
-			id="papercut-world-orbit"
+			id="2DpapercutWorld-world-orbit"
 			component={WorldOrbit}
 			width={LAYOUT.width}
 			height={LAYOUT.height}

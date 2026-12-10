@@ -1,4 +1,4 @@
-# MASTER VISUAL STYLE SYSTEM — "Papercut World"
+# MASTER VISUAL STYLE SYSTEM — "2DpapercutWorld"
 
 Pedoman permanen untuk semua produksi animasi dengan gaya ini.
 **Setiap cerita baru wajib memakai sistem ini. Jangan membuat ulang gaya dari nol,
@@ -100,7 +100,7 @@ Aturan:
 Aturan karakter:
 
 - Desain ada di `characters/designs/<id>.ts`. **Jangan mengubah bentuk, proporsi,
-  warna, atau aksesori tanpa instruksi.** Lihat komposisi `papercut-character-sheet`
+  warna, atau aksesori tanpa instruksi.** Lihat komposisi `2DpapercutWorld-character-sheet`
   sebagai model sheet.
 - Tinggi di dunia: Miu 1,65 · Lola 1,75 (termasuk telinga) · Pak Kodok 1,2 ·
   Burung 0,6 · Kunang 0,5 (unit = meter).
@@ -118,7 +118,7 @@ Aturan karakter:
    berupa oval, garis tinta yang sama.
 3. Beri `role` pada tiap bagian (`head`, `eyeL`, `mouth`, `mouthOpen`, `armR`, …).
    Dengan begitu kedip, bicara, jalan, dan melambai otomatis berfungsi.
-4. Daftarkan di `characters/registry.ts`, lalu cek di `papercut-character-sheet`.
+4. Daftarkan di `characters/registry.ts`, lalu cek di `2DpapercutWorld-character-sheet`.
 
 ## 5. Environment 3D
 
@@ -224,7 +224,7 @@ Semua animasi deterministik dan diturunkan dari frame (tanpa timer atau
 ## 11. Struktur proyek
 
 ```
-PapercutWorld/
+2DpapercutWorld/
   STYLE_GUIDE.md          ← dokumen ini
   index.ts                ← ekspor publik
   compositions.tsx        ← daftar komposisi Remotion (tambahkan cerita di sini)
@@ -251,7 +251,7 @@ jika butuh sesuatu yang baru, tambahkan dulu ke kit, desain, atau props.
 2. Untuk setiap bab, isi: `number`, `title`, `durationInFrames` (30 fps), `sky`,
    `environment`, `camera` (pakai `shot()`), `cast` (karakter, posisi, aksi,
    properti), `lines` (teks persis dari naskah), dan `effects`.
-3. Daftarkan di `compositions.tsx` (lihat contoh `papercut-jalan-pulang`).
+3. Daftarkan di `compositions.tsx` (lihat contoh `2DpapercutWorld-jalan-pulang`).
 4. Cek pratinjau di Studio atau render still per bab, lalu render final.
 5. Butuh karakter, objek, atau lokasi baru? Tambahkan ke sistem (bagian 4 dan 5),
    bukan ke file cerita.
@@ -259,8 +259,8 @@ jika butuh sesuatu yang baru, tambahkan dulu ke kit, desain, atau props.
 Render (dari `packages/example`):
 
 ```
-bunx remotion still papercut-character-sheet --gl=swangle --output ../../out/sheet.png
-bunx remotion render papercut-jalan-pulang --gl=swangle --concurrency=1 --output ../../out/cerita.mp4
+bunx remotion still 2DpapercutWorld-character-sheet --gl=swangle --output ../../out/sheet.png
+bunx remotion render 2DpapercutWorld-jalan-pulang --gl=swangle --concurrency=1 --output ../../out/cerita.mp4
 ```
 
 (`--gl=swangle` dibutuhkan di server tanpa GPU. Di komputer dengan GPU biasanya
@@ -280,8 +280,8 @@ atau berulang.)
 
 ## 14. Checklist QC sebelum render final
 
-- [ ] `papercut-character-sheet` tidak berubah (kecuali ada instruksi).
-- [ ] Dunia terbaca 3D (cek `papercut-world-orbit`); karakter tetap datar.
+- [ ] `2DpapercutWorld-character-sheet` tidak berubah (kecuali ada instruksi).
+- [ ] Dunia terbaca 3D (cek `2DpapercutWorld-world-orbit`); karakter tetap datar.
 - [ ] Semua karakter di dalam koridor dan kaki menapak lantai (ada bayangan kontak).
 - [ ] Setiap bab punya satu gerak kamera yang termotivasi.
 - [ ] Teks dialog persis sesuai naskah dan tidak tertutup elemen lain.
