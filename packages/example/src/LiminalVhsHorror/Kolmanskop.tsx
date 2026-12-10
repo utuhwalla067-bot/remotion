@@ -1,7 +1,7 @@
 import {noise2D} from '@remotion/noise';
 import React from 'react';
 import {random, useCurrentFrame, useVideoConfig} from 'remotion';
-import {VhsCamcorder, type VhsCamcorderProps} from './VhsCamcorder';
+import {LiminalVhsHorror, type LiminalVhsHorrorProps} from './LiminalVhsHorror';
 
 // Window geometry (1080x1920 canvas)
 const WIN_X = 355;
@@ -14,7 +14,7 @@ const SILL_Y = WIN_Y + WIN_H;
 const isFigureVisible = (frame: number) =>
 	(frame >= 196 && frame < 204) || (frame >= 207 && frame < 210);
 
-export const liminalHorrorDefaultProps: VhsCamcorderProps = {
+export const kolmanskopDefaultProps: LiminalVhsHorrorProps = {
 	time: 'AM 05:47',
 	date: 'NOV.18.1998',
 	location: 'KOLMANSKOP · NAMIBIA',
@@ -25,7 +25,7 @@ export const liminalHorrorDefaultProps: VhsCamcorderProps = {
 	],
 };
 
-export const LiminalHorror: React.FC<VhsCamcorderProps> = (props) => {
+export const Kolmanskop: React.FC<LiminalVhsHorrorProps> = (props) => {
 	const frame = useCurrentFrame();
 	const {width, height} = useVideoConfig();
 
@@ -40,7 +40,7 @@ export const LiminalHorror: React.FC<VhsCamcorderProps> = (props) => {
 	});
 
 	return (
-		<VhsCamcorder {...props}>
+		<LiminalVhsHorror {...props}>
 			<svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
 				<defs>
 					<linearGradient id="lh-sky" x1="0" y1="0" x2="0" y2="1">
@@ -175,6 +175,6 @@ export const LiminalHorror: React.FC<VhsCamcorderProps> = (props) => {
 
 				{dust}
 			</svg>
-		</VhsCamcorder>
+		</LiminalVhsHorror>
 	);
 };

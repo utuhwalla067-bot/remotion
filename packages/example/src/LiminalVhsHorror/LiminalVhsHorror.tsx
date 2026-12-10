@@ -12,7 +12,77 @@ import {z} from 'zod';
 
 const {fontFamily} = loadFont('normal', {subsets: ['latin']});
 
-export const vhsCamcorderSchema = z.object({
+// Shown on every Liminal VHS Horror video
+const SOCIAL_HANDLE = 'OmniSpotClips';
+const SOCIAL_ICON_SIZE = 40;
+const SOCIAL_COLOR = '#f4f0e6';
+
+const socialIcons: React.ReactNode[] = [
+	// Instagram
+	<svg
+		key="ig"
+		width={SOCIAL_ICON_SIZE}
+		height={SOCIAL_ICON_SIZE}
+		viewBox="0 0 24 24"
+	>
+		<rect
+			x={2}
+			y={2}
+			width={20}
+			height={20}
+			rx={6}
+			fill="none"
+			stroke={SOCIAL_COLOR}
+			strokeWidth={2.2}
+		/>
+		<circle
+			cx={12}
+			cy={12}
+			r={4.6}
+			fill="none"
+			stroke={SOCIAL_COLOR}
+			strokeWidth={2.2}
+		/>
+		<circle cx={17.6} cy={6.4} r={1.4} fill={SOCIAL_COLOR} />
+	</svg>,
+	// TikTok
+	<svg
+		key="tt"
+		width={SOCIAL_ICON_SIZE}
+		height={SOCIAL_ICON_SIZE}
+		viewBox="0 0 448 512"
+	>
+		<path
+			fill={SOCIAL_COLOR}
+			d="M448 209.9a210.1 210.1 0 0 1 -122.8-39.3V349.4A162.6 162.6 0 1 1 185 188.3V278.2a74.6 74.6 0 1 0 52.2 71.2V0l88 0a121.2 121.2 0 0 0 1.9 22.2h0A122.2 122.2 0 0 0 381 102.4a121.4 121.4 0 0 0 67 20.1z"
+		/>
+	</svg>,
+	// Facebook
+	<svg
+		key="fb"
+		width={SOCIAL_ICON_SIZE}
+		height={SOCIAL_ICON_SIZE}
+		viewBox="0 0 24 24"
+	>
+		<circle cx={12} cy={12} r={11} fill={SOCIAL_COLOR} />
+		<path
+			d="M13.4 22.9V15h2.6l.4-3.1h-3V10c0-.9.3-1.5 1.6-1.5h1.6V5.7c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4V12H7.8v3.1h2.6v7.8z"
+			fill="#000"
+		/>
+	</svg>,
+	// YouTube
+	<svg
+		key="yt"
+		width={SOCIAL_ICON_SIZE * 1.3}
+		height={SOCIAL_ICON_SIZE}
+		viewBox="0 0 31 22"
+	>
+		<rect x={0.5} y={1} width={30} height={20} rx={6} fill={SOCIAL_COLOR} />
+		<path d="M12.5 6.5v9l8-4.5z" fill="#000" />
+	</svg>,
+];
+
+export const liminalVhsHorrorSchema = z.object({
 	time: z.string(),
 	date: z.string(),
 	location: z.string(),
@@ -22,15 +92,15 @@ export const vhsCamcorderSchema = z.object({
 	glitches: z.array(z.object({from: z.number(), to: z.number()})),
 });
 
-export type VhsCamcorderProps = z.infer<typeof vhsCamcorderSchema>;
+export type LiminalVhsHorrorProps = z.infer<typeof liminalVhsHorrorSchema>;
 
 /**
  * Wraps any scene in a 90s camcorder look: handheld shake, push-in,
  * flicker, grain, scanlines, tracking band, vignette and the REC OSD.
  * The tape starts and stops with a short glitch automatically.
  */
-export const VhsCamcorder: React.FC<
-	VhsCamcorderProps & {children: React.ReactNode}
+export const LiminalVhsHorror: React.FC<
+	LiminalVhsHorrorProps & {children: React.ReactNode}
 > = ({time, date, location, counterStart, glitches, children}) => {
 	const frame = useCurrentFrame();
 	const {width, height, durationInFrames, fps} = useVideoConfig();
@@ -101,7 +171,7 @@ export const VhsCamcorder: React.FC<
 				style={{opacity: glitch ? 0.6 : 0.36, mixBlendMode: 'screen'}}
 			>
 				<svg width={width} height={height}>
-					<filter id="vhs-grain">
+					<filter id="lvh-grain">
 						<feTurbulence
 							type="fractalNoise"
 							baseFrequency="0.9"
@@ -111,7 +181,7 @@ export const VhsCamcorder: React.FC<
 						/>
 						<feColorMatrix type="saturate" values="0" />
 					</filter>
-					<rect width={width} height={height} filter="url(#vhs-grain)" />
+					<rect width={width} height={height} filter="url(#lvh-grain)" />
 				</svg>
 			</AbsoluteFill>
 
@@ -159,7 +229,7 @@ export const VhsCamcorder: React.FC<
 					style={{
 						position: 'absolute',
 						left: 90,
-						top: 90,
+						top: 150,
 						fontSize: 76,
 						lineHeight: 1,
 					}}
@@ -170,7 +240,7 @@ export const VhsCamcorder: React.FC<
 					style={{
 						position: 'absolute',
 						left: 90,
-						top: 170,
+						top: 230,
 						fontSize: 64,
 						display: 'flex',
 						alignItems: 'center',
@@ -194,7 +264,7 @@ export const VhsCamcorder: React.FC<
 					style={{
 						position: 'absolute',
 						right: 110,
-						top: 180,
+						top: 240,
 						width: 80,
 						height: 36,
 						border: '5px solid #f4f0e6',
@@ -244,6 +314,29 @@ export const VhsCamcorder: React.FC<
 					{location}
 				</div>
 			</AbsoluteFill>
+
+			{/* Social bar: sits above the effects so it stays crisp and still */}
+			<div
+				style={{
+					position: 'absolute',
+					top: 40,
+					left: 0,
+					width,
+					display: 'flex',
+					justifyContent: 'center',
+					alignItems: 'center',
+					gap: 22,
+					opacity: 0.85,
+					fontFamily,
+					fontSize: 52,
+					color: SOCIAL_COLOR,
+					letterSpacing: 3,
+					textShadow: '0 0 6px rgba(0,0,0,0.8)',
+				}}
+			>
+				{socialIcons}
+				<span style={{marginLeft: 6}}>{SOCIAL_HANDLE}</span>
+			</div>
 		</AbsoluteFill>
 	);
 };

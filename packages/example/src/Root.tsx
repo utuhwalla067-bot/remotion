@@ -128,10 +128,10 @@ import {IntrinsicDurationLoopTestbed} from './IntrinsicDurationLoopTestbed';
 import {KeyframeTrimTestbed} from './KeyframeTrimTestbed';
 import {Layers} from './Layers';
 import {
-	LiminalHorror,
-	liminalHorrorDefaultProps,
-} from './LiminalHorror/LiminalHorror';
-import {vhsCamcorderSchema} from './LiminalHorror/VhsCamcorder';
+	Kolmanskop,
+	kolmanskopDefaultProps,
+} from './LiminalVhsHorror/Kolmanskop';
+import {liminalVhsHorrorSchema} from './LiminalVhsHorror/LiminalVhsHorror';
 import {LongAudio} from './LongAudio';
 import {ManyAudio} from './ManyAudio';
 import {HandleAudioRenderError} from './MediaErrorHandling/HandleAudioRenderError';
@@ -3488,16 +3488,18 @@ export const Index: React.FC = () => {
 				fps={30}
 				durationInFrames={180}
 			/>
-			<Composition
-				id="liminal-horror"
-				component={LiminalHorror}
-				schema={vhsCamcorderSchema}
-				defaultProps={liminalHorrorDefaultProps}
-				width={1080}
-				height={1920}
-				fps={30}
-				durationInFrames={360}
-			/>
+			<Folder name="liminal-vhs-horror">
+				<Composition
+					id="liminal-vhs-horror-kolmanskop"
+					component={Kolmanskop}
+					schema={liminalVhsHorrorSchema}
+					defaultProps={kolmanskopDefaultProps}
+					width={1080}
+					height={1920}
+					fps={30}
+					durationInFrames={360}
+				/>
+			</Folder>
 		</>
 	);
 };
