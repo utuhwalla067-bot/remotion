@@ -14,6 +14,8 @@ export const JALAN_PULANG: Story = {
 	brandStyle: 'paper',
 	titleCard: false,
 	loop: false,
+	music: null,
+	sfx: null,
 	chapters: [
 		{
 			number: 3,
@@ -35,6 +37,7 @@ export const JALAN_PULANG: Story = {
 			lines: [],
 			effects: [],
 			voiceover: null,
+			stickers: [],
 		},
 		{
 			number: 4,
@@ -58,6 +61,7 @@ export const JALAN_PULANG: Story = {
 			],
 			effects: [],
 			voiceover: null,
+			stickers: [],
 		},
 		{
 			number: 5,
@@ -86,6 +90,7 @@ export const JALAN_PULANG: Story = {
 			],
 			effects: [],
 			voiceover: null,
+			stickers: [],
 		},
 		{
 			number: 6,
@@ -130,6 +135,7 @@ export const JALAN_PULANG: Story = {
 			],
 			effects: ['speedLines'],
 			voiceover: null,
+			stickers: [],
 		},
 		{
 			number: 8,
@@ -149,6 +155,7 @@ export const JALAN_PULANG: Story = {
 			],
 			effects: [],
 			voiceover: null,
+			stickers: [],
 		},
 		{
 			number: 9,
@@ -187,6 +194,7 @@ export const JALAN_PULANG: Story = {
 			],
 			effects: [],
 			voiceover: null,
+			stickers: [],
 		},
 	],
 };

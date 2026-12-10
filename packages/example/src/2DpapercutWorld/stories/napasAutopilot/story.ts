@@ -55,6 +55,10 @@ export const NAPAS_AUTOPILOT: Story = {
 	brandStyle: 'chalk',
 	titleCard: true,
 	loop: true,
+	// Soundtrack for this video only (lullaby, pre-looped to exactly 60 s)
+	music: {src: `${VO}/music.mp3`, volume: 0.32},
+	// Original procedural SFX (breathing, page swish, beeps, pops), 60 s
+	sfx: {src: `${VO}/sfx.mp3`, volume: 0.8},
 	chapters: [
 		{
 			number: 1,
@@ -89,6 +93,7 @@ export const NAPAS_AUTOPILOT: Story = {
 			],
 			effects: [],
 			voiceover: {src: `${VO}/vo-1.mp3`, from: 15},
+			stickers: [{icon: 'question', from: 140, to: 285, x: 800, y: 760}],
 		},
 		{
 			number: 2,
@@ -128,6 +133,10 @@ export const NAPAS_AUTOPILOT: Story = {
 			],
 			effects: [],
 			voiceover: {src: `${VO}/vo-2.mp3`, from: 12},
+			stickers: [
+				{icon: 'brain', from: 25, to: 135, x: 840, y: 420},
+				{icon: 'plane', from: 150, to: 322, x: 840, y: 420},
+			],
 		},
 		{
 			number: 3,
@@ -206,6 +215,10 @@ export const NAPAS_AUTOPILOT: Story = {
 			],
 			effects: [],
 			voiceover: {src: `${VO}/vo-3.mp3`, from: 10},
+			stickers: [
+				{icon: 'magnifier', from: 25, to: 118, x: 840, y: 420},
+				{icon: 'warning', from: 192, to: 295, x: 840, y: 420},
+			],
 		},
 		{
 			number: 4,
@@ -256,6 +269,10 @@ export const NAPAS_AUTOPILOT: Story = {
 			],
 			effects: [],
 			voiceover: {src: `${VO}/vo-4.mp3`, from: 12},
+			stickers: [
+				{icon: 'bolt', from: 22, to: 130, x: 260, y: 420},
+				{icon: 'lungs', from: 190, to: 322, x: 260, y: 420},
+			],
 		},
 		{
 			number: 5,
@@ -287,6 +304,7 @@ export const NAPAS_AUTOPILOT: Story = {
 			],
 			effects: [],
 			voiceover: {src: `${VO}/vo-5.mp3`, from: 15},
+			stickers: [{icon: 'repeat', from: 118, to: 290, x: 230, y: 420}],
 		},
 		{
 			number: 6,
@@ -316,6 +334,7 @@ export const NAPAS_AUTOPILOT: Story = {
 			],
 			effects: [],
 			voiceover: {src: `${VO}/vo-6.mp3`, from: 10},
+			stickers: [{icon: 'moon', from: 25, to: 228, x: 820, y: 560}],
 		},
 	],
 };

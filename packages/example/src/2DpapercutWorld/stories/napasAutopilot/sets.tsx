@@ -654,7 +654,7 @@ export const DadaSinyal: React.FC<SetProps> = () => {
 /** Chapter 5: calm rhythm, one breath every 120 frames (15 per minute). */
 export const DadaRitme: React.FC<SetProps> = () => {
 	const frame = useCurrentFrame();
-	// Starts from where chapter 4 left off, inhale peaks every 120 frames
-	const breath = 0.5 + Math.sin(((frame + 0) / 120) * TAU + 0.2) * 0.5;
+	// Inhale peaks at frame 55 ("Tarik…"), then every 120 frames
+	const breath = 0.5 + Math.sin((frame / 120) * TAU - 1.309) * 0.5;
 	return <Chest breath={breath} nerveGlow={0} />;
 };

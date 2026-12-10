@@ -3,6 +3,7 @@ import type {CameraKey} from '../engine/camera';
 import type {EnvironmentRef} from '../environment/sets';
 import type {CastMember} from '../stage/cast';
 import type {SkyId} from '../style/tokens';
+import type {StickerCue} from '../ui/Sticker';
 
 /**
  * STORY DATA FORMAT. A story is pure data: it chooses characters, sets,
@@ -33,6 +34,8 @@ export type Chapter = {
 	readonly effects: readonly ChapterEffect[];
 	/** Narration audio for this chapter (file in public/), null = silent */
 	readonly voiceover: {readonly src: string; readonly from: number} | null;
+	/** Paper sticker icons that pop in to illustrate the narration */
+	readonly stickers: readonly StickerCue[];
 };
 
 export type Story = {
@@ -51,6 +54,13 @@ export type Story = {
 	 * frame can match the first one exactly.
 	 */
 	readonly loop: boolean;
+	/**
+	 * Background soundtrack for the whole story (file in public/), or null.
+	 * Ducked automatically while narration or dialogue lines are on screen.
+	 */
+	readonly music: {readonly src: string; readonly volume: number} | null;
+	/** Full-length sound-effects track (file in public/), or null */
+	readonly sfx: {readonly src: string; readonly volume: number} | null;
 	readonly chapters: readonly Chapter[];
 };
 

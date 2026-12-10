@@ -17,6 +17,7 @@ import {BrandHeader} from '../ui/BrandHeader';
 import {ChapterTag} from '../ui/ChapterTag';
 import {DialogBox} from '../ui/DialogBox';
 import {ProgressDots} from '../ui/ProgressDots';
+import {Sticker} from '../ui/Sticker';
 import {TitleCard} from '../ui/TitleCard';
 import type {Chapter, Story} from './types';
 
@@ -53,6 +54,9 @@ const ChapterView: React.FC<{
 			) : null}
 			{chapter.effects.includes('speedLines') ? <SpeedLines /> : null}
 			<FilmFinish sky={SKY[chapter.sky]} />
+			{chapter.stickers.map((cue) => (
+				<Sticker key={`${cue.icon}-${cue.from}`} cue={cue} />
+			))}
 			{chapterTag ? (
 				<ChapterTag index={chapter.number} title={chapter.title} />
 			) : null}
@@ -84,27 +88,58 @@ const ChapterView: React.FC<{
 };
 
 /** Plays any Story made of chapters. Brand header stays on top, unchanged. */
-export const StoryPlayer: React.FC<{readonly story: Story}> = ({story}) => (
-	<AbsoluteFill style={{backgroundColor: PAPER}}>
-		<Series>
-			{story.chapters.map((chapter, i) => (
-				<Series.Sequence
-					key={chapter.number}
-					durationInFrames={chapter.durationInFrames}
-				>
-					<ChapterView
-						chapter={chapter}
-						totalChapters={story.totalChapters}
-						paperTransition={!(story.loop && i === 0)}
-						drift={
-							!(story.loop && (i === 0 || i === story.chapters.length - 1))
-						}
-						chapterTag={!story.titleCard}
-					/>
-				</Series.Sequence>
-			))}
-		</Series>
-		{story.titleCard ? <TitleCard title={story.title} /> : null}
-		{story.showBrand ? <BrandHeader variant={story.brandStyle} /> : null}
-	</AbsoluteFill>
-);
+export const StoryPlayer: React.FC<{readonly story: Story}> = ({story}) => {
+	// Absolute [from, to] frames of every spoken line, to duck the music
+	const speech = story.chapters.flatMap((chapter, i) => {
+		const start = story.chapters
+			.slice(0, i)
+			.reduce((sum, c) => sum + c.durationInFrames, 0);
+		return chapter.lines.map((l) => [start + l.from, start + l.to] as const);
+	});
+	const musicVolume = (f: number) => {
+		if (!story.music) {
+			return 0;
+		}
+		// 1 while nobody speaks, 0.45 under speech, 10-frame ramps
+		const duck = Math.max(
+			0,
+			...speech.map(([from, to]) =>
+				interpolate(f, [from - 10, from, to, to + 10], [0, 1, 1, 0], {
+					extrapolateLeft: 'clamp',
+					extrapolateRight: 'clamp',
+				}),
+			),
+		);
+		return story.music.volume * (1 - duck * 0.55);
+	};
+	return (
+		<AbsoluteFill style={{backgroundColor: PAPER}}>
+			{story.music ? (
+				<Audio src={staticFile(story.music.src)} volume={musicVolume} />
+			) : null}
+			{story.sfx ? (
+				<Audio src={staticFile(story.sfx.src)} volume={story.sfx.volume} />
+			) : null}
+			<Series>
+				{story.chapters.map((chapter, i) => (
+					<Series.Sequence
+						key={chapter.number}
+						durationInFrames={chapter.durationInFrames}
+					>
+						<ChapterView
+							chapter={chapter}
+							totalChapters={story.totalChapters}
+							paperTransition={!(story.loop && i === 0)}
+							drift={
+								!(story.loop && (i === 0 || i === story.chapters.length - 1))
+							}
+							chapterTag={!story.titleCard}
+						/>
+					</Series.Sequence>
+				))}
+			</Series>
+			{story.titleCard ? <TitleCard title={story.title} /> : null}
+			{story.showBrand ? <BrandHeader variant={story.brandStyle} /> : null}
+		</AbsoluteFill>
+	);
+};

@@ -16,6 +16,8 @@ export const SURAT_DARI_LAUT: Story = {
 	brandStyle: 'paper',
 	titleCard: false,
 	loop: false,
+	music: null,
+	sfx: null,
 	chapters: [
 		{
 			number: 1,
@@ -44,6 +46,7 @@ export const SURAT_DARI_LAUT: Story = {
 			],
 			effects: [],
 			voiceover: null,
+			stickers: [],
 		},
 	],
 };
