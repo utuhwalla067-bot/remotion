@@ -127,7 +127,11 @@ import {HugePayload, hugePayloadSchema} from './HugePayload';
 import {IntrinsicDurationLoopTestbed} from './IntrinsicDurationLoopTestbed';
 import {KeyframeTrimTestbed} from './KeyframeTrimTestbed';
 import {Layers} from './Layers';
-import {LiminalHorror} from './LiminalHorror/LiminalHorror';
+import {
+	LiminalHorror,
+	liminalHorrorDefaultProps,
+} from './LiminalHorror/LiminalHorror';
+import {vhsCamcorderSchema} from './LiminalHorror/VhsCamcorder';
 import {LongAudio} from './LongAudio';
 import {ManyAudio} from './ManyAudio';
 import {HandleAudioRenderError} from './MediaErrorHandling/HandleAudioRenderError';
@@ -3487,6 +3491,8 @@ export const Index: React.FC = () => {
 			<Composition
 				id="liminal-horror"
 				component={LiminalHorror}
+				schema={vhsCamcorderSchema}
+				defaultProps={liminalHorrorDefaultProps}
 				width={1080}
 				height={1920}
 				fps={30}
