@@ -1,0 +1,140 @@
+import {CHARACTER_COLORS, INK} from '../../style/tokens';
+import type {CharacterDesign} from '../types';
+import {detail, MOUTH_INSIDE, stroke} from './svg';
+
+const c = CHARACTER_COLORS.lola;
+
+/**
+ * LOLA — cream rabbit, Miu's friend. Long ears with pink insides, plain
+ * oval eyes, small smile, coral scarf with a hanging end.
+ * LOCKED DESIGN: do not change without an explicit instruction.
+ */
+export const LOLA: CharacterDesign = {
+	id: 'lola',
+	name: 'Lola',
+	tagColor: c.tagBg,
+	origin: [200, 605],
+	designHeight: 610,
+	worldHeight: 1.75,
+	flying: false,
+	glow: null,
+	parts: [
+		{
+			id: 'legL',
+			role: 'legL',
+			parent: null,
+			box: [105, 560, 92, 50],
+			pivot: [150, 570],
+			z: -2,
+			svg: `<ellipse cx="150" cy="590" rx="38" ry="16" fill="${c.fur}" ${stroke(5)}/>`,
+		},
+		{
+			id: 'legR',
+			role: 'legR',
+			parent: null,
+			box: [205, 560, 92, 50],
+			pivot: [250, 570],
+			z: -2,
+			svg: `<ellipse cx="250" cy="590" rx="38" ry="16" fill="${c.fur}" ${stroke(5)}/>`,
+		},
+		{
+			id: 'body',
+			role: 'body',
+			parent: null,
+			box: [92, 328, 216, 276],
+			pivot: [200, 570],
+			z: 0,
+			svg: `<ellipse cx="200" cy="466" rx="100" ry="130" fill="${c.fur}" ${stroke()}/><ellipse cx="200" cy="482" rx="62" ry="88" fill="none" ${detail()}/>`,
+		},
+		{
+			id: 'armL',
+			role: 'armL',
+			parent: 'body',
+			box: [90, 420, 76, 70],
+			pivot: [136, 425],
+			z: 2,
+			svg: `<ellipse cx="126" cy="456" rx="30" ry="26" fill="${c.fur}" ${stroke(5)}/>`,
+		},
+		{
+			id: 'armR',
+			role: 'armR',
+			parent: 'body',
+			box: [234, 420, 76, 70],
+			pivot: [264, 425],
+			z: 2,
+			svg: `<ellipse cx="274" cy="456" rx="30" ry="26" fill="${c.fur}" ${stroke(5)}/>`,
+		},
+		{
+			id: 'scarf',
+			role: 'static',
+			parent: 'body',
+			box: [100, 326, 200, 124],
+			pivot: [200, 355],
+			z: 3,
+			svg: `<path d="M108 340 L292 334 L294 376 L110 380 Z" fill="${c.scarf}"/><path d="M238 370 L284 370 L270 444 L230 428 Z" fill="${c.scarf}"/>`,
+		},
+		{
+			id: 'earL',
+			role: 'earL',
+			parent: 'head',
+			box: [96, -14, 112, 218],
+			pivot: [155, 165],
+			z: -1,
+			svg: `<g transform="rotate(-8 152 95)"><ellipse cx="152" cy="95" rx="40" ry="100" fill="${c.fur}" ${stroke()}/><ellipse cx="152" cy="102" rx="22" ry="72" fill="${c.earInner}"/></g>`,
+		},
+		{
+			id: 'earR',
+			role: 'earR',
+			parent: 'head',
+			box: [192, -14, 116, 218],
+			pivot: [248, 165],
+			z: -1,
+			svg: `<g transform="rotate(8 252 95)"><ellipse cx="252" cy="95" rx="40" ry="100" fill="${c.fur}" ${stroke()}/><ellipse cx="252" cy="102" rx="22" ry="72" fill="${c.earInner}"/></g>`,
+		},
+		{
+			id: 'head',
+			role: 'head',
+			parent: 'body',
+			box: [44, 130, 312, 244],
+			pivot: [200, 355],
+			z: 4,
+			svg: `<ellipse cx="200" cy="250" rx="118" ry="112" fill="${c.fur}" ${stroke()}/><path d="M190 262 L210 262 L200 276 Z" fill="${c.nose}"/><g stroke="${INK}" stroke-width="3" stroke-linecap="round"><path d="M52 270 L140 265"/><path d="M260 265 L348 270"/></g>`,
+		},
+		{
+			id: 'eyeL',
+			role: 'eyeL',
+			parent: 'head',
+			box: [136, 220, 44, 50],
+			pivot: [158, 245],
+			z: 1,
+			svg: `<ellipse cx="158" cy="245" rx="17" ry="20" fill="${INK}"/>`,
+		},
+		{
+			id: 'eyeR',
+			role: 'eyeR',
+			parent: 'head',
+			box: [220, 220, 44, 50],
+			pivot: [242, 245],
+			z: 1,
+			svg: `<ellipse cx="242" cy="245" rx="17" ry="20" fill="${INK}"/>`,
+		},
+		{
+			id: 'mouth',
+			role: 'mouth',
+			parent: 'head',
+			box: [176, 272, 48, 34],
+			pivot: [200, 284],
+			z: 1,
+			svg: `<path d="M184 282 q16 24 32 0" fill="none" ${detail()}/>`,
+		},
+		{
+			id: 'mouthOpen',
+			role: 'mouthOpen',
+			parent: 'head',
+			box: [176, 272, 48, 40],
+			pivot: [200, 284],
+			z: 1,
+			svg: `<path d="M184 282 q16 32 32 0 Z" fill="${MOUTH_INSIDE}" ${detail()}/>`,
+		},
+	],
+};

@@ -145,6 +145,7 @@ import {OpeningScene} from './MultiSceneSample/OpeningScene';
 import {OffthreadRemoteVideo} from './OffthreadRemoteVideo/OffthreadRemoteVideo';
 import {OffthreadVideoToCanvas} from './OffthreadVideoToCanvas';
 import {OrbScene} from './Orb';
+import {PapercutWorldCompositions} from './PapercutWorld/compositions';
 import {ShapesMorph} from './Paths/ShapesMorph';
 import {SlicePath} from './Paths/SlicePath';
 import {PortfolioCompositions} from './Portfolio/Root';
@@ -3488,6 +3489,7 @@ export const Index: React.FC = () => {
 				fps={30}
 				durationInFrames={180}
 			/>
+			<PapercutWorldCompositions />
 			<Folder name="liminal-vhs-horror">
 				<Composition
 					id="liminal-vhs-horror-kolmanskop"

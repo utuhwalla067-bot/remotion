@@ -47,3 +47,7 @@ From `packages/example`:
 - `bunx remotion compositions` — list available compositions.
 - `bunx remotion render <comp-id> --output ../../out/video.mp4` — render a video.
 - `bunx remotion still <comp-id> --output ../../out/still.png` — render a still image.
+
+## Papercut World style (animated stories)
+
+For any new animated story in the "papercut world" style (3D geometric world + 2D papercut characters: Miu, Lola, Pak Kodok, Burung Biru, Kunang), use the master style system in `packages/example/src/PapercutWorld/` and follow its `STYLE_GUIDE.md`. Do not recreate the style or change character designs without an explicit instruction; new stories are data files in `PapercutWorld/stories/`.
