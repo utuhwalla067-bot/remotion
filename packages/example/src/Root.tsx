@@ -127,6 +127,7 @@ import {HugePayload, hugePayloadSchema} from './HugePayload';
 import {IntrinsicDurationLoopTestbed} from './IntrinsicDurationLoopTestbed';
 import {KeyframeTrimTestbed} from './KeyframeTrimTestbed';
 import {Layers} from './Layers';
+import {LiminalHorror} from './LiminalHorror/LiminalHorror';
 import {LongAudio} from './LongAudio';
 import {ManyAudio} from './ManyAudio';
 import {HandleAudioRenderError} from './MediaErrorHandling/HandleAudioRenderError';
@@ -3482,6 +3483,14 @@ export const Index: React.FC = () => {
 				height={720}
 				fps={30}
 				durationInFrames={180}
+			/>
+			<Composition
+				id="liminal-horror"
+				component={LiminalHorror}
+				width={1080}
+				height={1920}
+				fps={30}
+				durationInFrames={360}
 			/>
 		</>
 	);
