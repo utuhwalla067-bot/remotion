@@ -8,7 +8,7 @@ import {
 	PaperCharacter3D,
 	type Holding,
 } from '../characters/PaperCharacter3D';
-import {CHARACTERS, type CharacterId} from '../characters/registry';
+import {resolveCharacter, type CharacterRef} from '../characters/registry';
 import {
 	CameraPoseContext,
 	CameraRig,
@@ -17,7 +17,7 @@ import {
 } from '../engine/camera';
 import {usePaperTextures} from '../engine/paperTexture';
 import {Ground} from '../environment/kit';
-import {ENVIRONMENTS, type EnvironmentId} from '../environment/sets';
+import {ENVIRONMENTS, type EnvironmentRef} from '../environment/sets';
 import {PROPS} from '../props/registry';
 import {SKY, type SkyId, type SkyPreset} from '../style/tokens';
 import {resolveCast, type CastMember} from './cast';
@@ -41,26 +41,28 @@ const SceneSetup: React.FC<{readonly sky: SkyPreset}> = ({sky}) => {
  */
 export const PaperStage: React.FC<{
 	readonly sky: SkyId;
-	readonly environment: EnvironmentId;
+	readonly environment: EnvironmentRef;
 	readonly camera: readonly CameraKey[];
 	readonly cast: readonly CastMember[];
-	readonly talking: readonly CharacterId[];
+	readonly talking: readonly CharacterRef[];
 }> = ({sky: skyId, environment, camera, cast, talking}) => {
 	const frame = useCurrentFrame();
 	const {width, height} = useVideoConfig();
 	const sky = SKY[skyId];
 	const pose = cameraAt(camera, frame);
-	const Environment = ENVIRONMENTS[environment];
+	const Environment =
+		typeof environment === 'string' ? ENVIRONMENTS[environment] : environment;
+	const talkingDesigns = talking.map(resolveCharacter);
 
 	// Resolve every cast member's paper parts once and load them all here,
 	// outside the 3D canvas, so the render waits for the textures.
 	const castKey = JSON.stringify(
-		cast.map((m) => [m.character, m.holding ?? null]),
+		cast.map((m) => [resolveCharacter(m.character).id, m.holding ?? null]),
 	);
 	const members = useMemo(
 		() =>
 			cast.map((member) => {
-				const design = CHARACTERS[member.character];
+				const design = resolveCharacter(member.character);
 				const holding: Holding | null = member.holding
 					? {
 							prop: PROPS[member.holding.prop],
@@ -130,13 +132,13 @@ export const PaperStage: React.FC<{
 						const {design, parts} = members[i];
 						return (
 							<PaperCharacter3D
-								key={`${member.character}-${i}`}
+								key={`${design.id}-${i}`}
 								design={design}
 								position={state.position}
 								facing={state.facing}
 								action={state.action}
 								actionFrame={state.actionFrame}
-								talking={talking.includes(member.character)}
+								talking={talkingDesigns.includes(design)}
 								scale={member.scale ?? 1}
 								parts={parts}
 								textures={texturesFor(i)}

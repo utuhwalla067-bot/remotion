@@ -1,6 +1,6 @@
-import type {CharacterId} from '../characters/registry';
+import type {CharacterRef} from '../characters/registry';
 import type {CameraKey} from '../engine/camera';
-import type {EnvironmentId} from '../environment/sets';
+import type {EnvironmentRef} from '../environment/sets';
 import type {CastMember} from '../stage/cast';
 import type {SkyId} from '../style/tokens';
 
@@ -13,7 +13,7 @@ export type DialogueLine = {
 	readonly from: number;
 	readonly to: number;
 	/** null = narration (no speaker pill, nobody's mouth moves) */
-	readonly speaker: CharacterId | null;
+	readonly speaker: CharacterRef | null;
 	/** Shown exactly as written, e.g. 'Miu: "Hei! Kembalikan!"' */
 	readonly text: string;
 };
@@ -26,7 +26,7 @@ export type Chapter = {
 	readonly title: string;
 	readonly durationInFrames: number;
 	readonly sky: SkyId;
-	readonly environment: EnvironmentId;
+	readonly environment: EnvironmentRef;
 	readonly camera: readonly CameraKey[];
 	readonly cast: readonly CastMember[];
 	readonly lines: readonly DialogueLine[];

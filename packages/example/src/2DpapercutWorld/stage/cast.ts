@@ -1,5 +1,5 @@
 import {Easing, interpolate} from 'remotion';
-import type {CharacterId} from '../characters/registry';
+import type {CharacterRef} from '../characters/registry';
 import type {Action} from '../characters/types';
 import type {Vec3} from '../engine/camera';
 import type {PropId} from '../props/registry';
@@ -16,7 +16,7 @@ export type CastAction = {
 };
 
 export type CastMember = {
-	readonly character: CharacterId;
+	readonly character: CharacterRef;
 	/** [x, hover height, z] — hover height is 0 for walkers */
 	readonly start: Vec3;
 	readonly facing?: 1 | -1;

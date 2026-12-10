@@ -1,23 +1,127 @@
-# MASTER VISUAL STYLE SYSTEM — "2DpapercutWorld"
+# MASTER VISUAL STYLE PRESET — "KERTAS SENJA" (2DpapercutWorld)
 
+Nama preset: **Kertas Senja**. Perintah: **`/2d-papercut`**. Folder kode: `2DpapercutWorld/`.
 Pedoman permanen untuk semua produksi animasi dengan gaya ini.
-**Setiap cerita baru wajib memakai sistem ini. Jangan membuat ulang gaya dari nol,
-dan jangan mengubah desain karakter tanpa instruksi eksplisit.**
+
+> **PRIORITAS: gaya visual harus konsisten, tetapi konten cerita bebas dan
+> mengikuti instruksi pengguna.** (STYLE ≠ CONTENT, lihat §0.2)
+
+- Jangan membuat ulang gaya dari nol; pakai engine, token, dan kit di folder ini.
+- Jangan mengubah desain karakter yang **sudah ada** tanpa instruksi eksplisit.
+- Karakter, objek, dan lokasi **baru** boleh (dan harus) diciptakan sesuai cerita.
 
 Semua nilai (warna, ukuran, cahaya, kamera) ada di kode, bukan di dokumen ini:
 dokumen ini menjelaskan _aturannya_, kode adalah _sumber kebenarannya_.
 
-| Hal                                             | File sumber kebenaran     |
-| ----------------------------------------------- | ------------------------- |
-| Warna, garis, langit, kamera, layout, tipografi | `style/tokens.ts`         |
-| Font                                            | `style/fonts.ts`          |
-| Desain karakter (terkunci)                      | `characters/designs/*.ts` |
-| Animasi karakter                                | `characters/pose.ts`      |
-| Aset 3D environment                             | `environment/kit.tsx`     |
-| Lokasi siap pakai                               | `environment/sets.tsx`    |
-| Properti yang dipegang karakter                 | `props/registry.ts`       |
-| UI (label bab, kotak dialog, progres, brand)    | `ui/*.tsx`                |
-| Cerita (hanya data)                             | `stories/*.ts`            |
+| Hal                                             | File sumber kebenaran         |
+| ----------------------------------------------- | ----------------------------- |
+| Warna, garis, langit, kamera, layout, tipografi | `style/tokens.ts`             |
+| Font                                            | `style/fonts.ts`              |
+| Desain karakter contoh (terkunci)               | `characters/designs/*.ts`     |
+| Animasi karakter                                | `characters/pose.ts`          |
+| Aset 3D environment                             | `environment/kit.tsx`         |
+| Primitif kertas berlapis (objek baru apa pun)   | `environment/paperCutout.tsx` |
+| Lokasi siap pakai                               | `environment/sets.tsx`        |
+| Properti yang dipegang karakter                 | `props/registry.ts`           |
+| UI (label bab, kotak dialog, progres, brand)    | `ui/*.tsx`                    |
+| Cerita (data + karakter/set milik cerita)       | `stories/<cerita>/`           |
+
+---
+
+## 0. PRESET "KERTAS SENJA"
+
+### 0.1 Tujuan
+
+Menyimpan **identitas visual** dari gambar referensi pengguna supaya bisa dipakai
+untuk cerita apa pun: genre, tema, lokasi, dan karakter apa pun. Yang disimpan
+adalah _cara menggambar_ dunia, bukan _isi_ dunia referensi.
+
+### 0.2 ATURAN TERPENTING: STYLE ≠ CONTENT
+
+Gambar referensi (hutan, kucing, kelinci, kodok, burung, kunang-kunang, jembatan,
+rumah desa) **hanya** dipakai untuk mempelajari gaya visual.
+
+- Jangan membatasi cerita, tema, objek, karakter, lokasi, atau genre pada isi
+  referensi. Cerita bisa di kota, laut, luar angkasa, sekolah, pasar, gurun,
+  rumah sakit, masa lalu, atau masa depan.
+- Miu, Lola, Pak Kodok, Burung Biru, dan Kunang adalah **pemeran contoh**, bukan
+  pemeran wajib. Pakai mereka **hanya** jika pengguna memintanya. Jika dipakai,
+  desainnya terkunci (§4).
+- Hutan, kolam, jembatan, dan desa di `environment/sets.tsx` adalah **set contoh**,
+  bukan lokasi wajib.
+- Buktinya ada di `stories/suratDariLaut/`: robot pos "Bolpi" di pelabuhan.
+  Karakter dan lokasinya baru, tidak ada di referensi, tetapi gayanya sama persis.
+
+### 0.3 Analisis referensi (gaya, bukan isi)
+
+| Aspek                           | Temuan                                                                                                                                                                                                                               | Diterapkan di kode                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| **Teknik layered paper cutout** | Setiap objek adalah tumpukan lembar kertas datar yang dipotong, ditumpuk dari belakang ke depan. Bunga = batang + lembar kelopak + lembar putik. Pohon = cakram daun bertumpuk. Pinus = segitiga bertingkat.                         | `PaperCutout` (lembar diekstrusi), karakter = bagian SVG berlapis dengan `z` relatif        |
+| **Bentuk & siluet**             | Siluet besar, sederhana, membulat. Terbaca dalam 1 detik meski hanya bayangan hitam. Kepala besar, badan pendek, tangan dan kaki berupa oval kecil. Tidak ada sudut tajam yang agresif, kecuali untuk penjahat atau objek berbahaya. | `designs/*.ts`, `circleOutline`, `blobOutline`, `petalOutline`                              |
+| **Tekstur kertas**              | Butiran halus dan serat tipis di setiap bidang. Tepi potongan sedikit tidak sempurna. Seluruh frame juga diberi grain halus.                                                                                                         | `engine/paperTexture.ts` (grain + serat), `effects/FilmFinish.tsx`                          |
+| **Ketebalan visual tiap layer** | Lembar kertas punya tebal yang terlihat: tepi lebih gelap/terang di sisi lembar (terlihat jelas pada bunga "02 / CAHAYA KECIL"). Lembar depan 0,04–0,08; lembar besar latar 0,1–0,15.                                                | `PaperCutout.thickness` + bevel tipis, outline tinta                                        |
+| **Palet warna**                 | Pastel hangat dan pudar: peach, krem, sage, coral, butter, denim, blush. Ink navy-arang, bukan hitam.                                                                                                                                | `style/tokens.ts` (§3)                                                                      |
+| **Bayangan antar-layer**        | Setiap lembar menjatuhkan bayangan lembut dan pendek ke lembar di belakangnya, sehingga lapisan terasa terpisah beberapa milimeter. Karakter punya bayangan potongan kertas sendiri dan bayangan kontak elips di tanah.              | Bayangan tinta blur di tekstur karakter, `castShadow` + PCFSoft pada dunia, bayangan kontak |
+| **Kedalaman ruang**             | 3–5 bidang: latar depan (rumput/bunga besar, kadang blur), bidang aksi, bidang tengah (rumah/pohon), latar jauh (bukit pudar tanpa garis), langit. Kabut hangat memudarkan jarak.                                                    | Fog per `SKY`, `Hills`, `FloatingOrbs` (bokeh)                                              |
+| **Pencahayaan**                 | Cahaya lembut dan hangat dari kiri atas. Ada satu sumber cahaya cerita (lampu, jendela, kunang, matahari) yang berpendar dengan glow lembut. Bayangan tidak pernah pekat.                                                            | `PaperStage` (hemisphere + directional), `LightGlow`, `SKY.tint`                            |
+| **Komposisi**                   | Vertikal 9:16. Subjek di sepertiga tengah. Ruang kosong atas untuk label bab dan brand, bawah untuk dialog. Kamera setinggi mata karakter dengan drift pelan, mirip diorama yang difoto.                                             | `CAMERA.shots`, `LAYOUT`, `shot()`                                                          |
+
+### 0.4 Kebebasan konten: resep membuat apa pun dalam gaya ini
+
+Saat pengguna memberi cerita baru:
+
+1. **Buat semua objek yang dibutuhkan cerita.** Tidak ada daftar objek wajib.
+2. **Karakter baru** → buat `stories/<cerita>/characters.ts` dengan `CharacterDesign`,
+   lalu pakai langsung di cerita (`character: BOLPI`, `speaker: BOLPI`) tanpa perlu
+   mendaftar di registry global. Resep siluetnya:
+   - kepala 35–45% tinggi badan; badan bulat, oval, atau kotak membulat;
+   - mata titik hitam besar dengan sorotan putih kecil;
+   - 1 warna utama + 1 warna aksen dari palet + perut/wajah lebih terang;
+   - garis `stroke()` 5–7 px dan detail 4 px, sudut membulat;
+   - bagian diberi `role` (head, eyeL/R, mouth, mouthOpen, armL/R, legL/R, …) agar
+     kedip, bicara, jalan, dan lambai otomatis berfungsi.
+
+   Manusia, hewan, robot, benda hidup, dan monster lucu semuanya boleh asal mengikuti
+   resep ini. Karakter yang hanya dipakai satu cerita tetap di folder cerita.
+   Karakter yang dipakai ulang dipindah ke `characters/designs/` dan didaftarkan.
+
+3. **Lokasi baru** → buat `stories/<cerita>/sets.tsx` (komponen `SetProps`) dari
+   `kit.tsx` + `PaperCutout`, lalu pakai langsung (`environment: Pelabuhan`).
+   Susun 3–5 bidang kedalaman: lembar jauh (pudar), bidang tengah, bidang aksi
+   `x ∈ [-1,6; 1,6]`, latar depan.
+4. **Objek/properti baru** → potong siluetnya sebagai `Outline` lalu tumpuk dengan
+   `PaperCutout`: 2–4 lembar, tiap lembar sedikit maju (+0,05–0,1 di z) dan sedikit
+   lebih kecil atau berbeda warna, sehingga tepi dan bayangan antar-lapisan terlihat.
+   Objek bervolume (kotak pos, batu, rumah) boleh memakai `Toon` (mesh + outline tinta).
+5. **Langit dan suasana** → pilih `SKY` (senja/pagi/siang). Jika cerita butuh suasana
+   lain (malam, hujan, salju), tambahkan preset baru di `SKY` dengan aturan yang sama:
+   pastel pudar, fog hangat atau dingin, tint lembut.
+6. **Warna khusus cerita** (misal seragam, logo, makanan) boleh, asalkan saturasinya
+   diredam agar senada dengan palet. Jangan neon atau hitam murni.
+
+### 0.5 Konsistensi visual (wajib di semua adegan, cerita apa pun)
+
+- **Paper layering**: setiap objek tersusun dari lembar datar bertumpuk.
+- **Tekstur kertas**: grain + serat pada karakter, grain halus seluruh frame.
+- **Bentuk siluet**: sederhana, membulat, terbaca; garis tinta `INK` yang sama.
+- **Sistem bayangan**: bayangan pendek dan lembut antar-layer, bayangan kontak di
+  bawah karakter, tanpa bayangan pekat.
+- **Karakteristik warna**: pastel hangat dan pudar, aksen dari palet.
+- **Kedalaman visual**: 3–5 bidang, fog, bokeh, latar jauh tanpa garis.
+- **Gaya pencahayaan**: kunci lembut kiri atas + satu sumber cahaya cerita yang berpendar.
+- **UI**: label bab, progres, dialog, dan brand bar tetap sama (§10).
+
+### 0.6 Instruksi produksi: setiap kali `/2d-papercut` dipanggil
+
+1. **Baca MASTER STYLE GUIDE** ini (§0 dulu, lalu bagian yang relevan).
+2. **Pahami cerita** yang diberikan pengguna: tokoh, lokasi, alur, nada, bab.
+3. **Identifikasi seluruh kebutuhan visual**: daftar karakter, lokasi, properti,
+   langit/suasana, dan efek per bab. Tandai mana yang sudah ada dan mana yang baru.
+4. **Buat karakter dan environment yang relevan** di `stories/<cerita>/`
+   (resep §0.4). Jangan memaksakan pemeran atau set contoh.
+5. **Terapkan gaya visual**: token, `PaperCutout`/`Toon`, `PaperStage`, `StoryPlayer`, UI.
+6. **Pertahankan konsistensi** dengan checklist §0.5 dan QC §14. Render still per bab,
+   periksa, lalu render video.
 
 ---
 
@@ -28,8 +132,10 @@ dengan garis tinta tebal, disajikan seperti buku cerita bab demi bab.**
 
 Kontras inti yang tidak boleh hilang:
 
-- **Dunia = 3D sungguhan.** Pohon, rumah, kolam, jembatan, batu adalah mesh 3D
-  bervolume dengan bayangan dan perspektif nyata.
+- **Dunia = ruang 3D sungguhan dari bahan kertas.** Objek bervolume memakai mesh 3D
+  bergaris tinta (`Toon`). Objek pipih (bunga, daun, papan, ombak, fasad rumah)
+  memakai lembar kertas bertebal (`PaperCutout`) yang ditumpuk di kedalaman berbeda.
+  Keduanya punya bayangan dan perspektif nyata.
 - **Karakter = kertas 2D.** Datar, potongan kertas berlapis, garis tinta, sedikit
   serat kertas, dan bayangan potongan kertas. Tidak pernah dimodelkan 3D.
 - **UI = kartu kertas.** Label bab, kotak dialog, dan pil nama adalah kartu krem
@@ -78,13 +184,17 @@ Semua di `style/tokens.ts` (`INK`, `PAPER`, `PALETTE`, `CHARACTER_COLORS`, `SKY`
 
 Aturan:
 
-- Jangan menambah warna aksen baru. Jika butuh variasi, pakai kelima aksen ini.
+- Utamakan kelima aksen ini. Warna khusus cerita (seragam, logo, makanan) boleh
+  ditambahkan di file cerita asalkan diredam agar senada dengan palet (§0.4).
 - Tidak ada hitam murni dan tidak ada putih murni pada bidang besar.
   Pengecualian: titik bokeh dan sorotan mata.
 - Saturasi dijaga lembut; tidak boleh ada warna neon di dalam dunia cerita.
   Satu-satunya hijau neon adalah aksen `@` pada brand bar.
 
-## 4. Karakter (TERKUNCI)
+## 4. Pemeran contoh (desain terkunci, pemakaian opsional)
+
+> Pemeran di bawah **tidak wajib** muncul di cerita (STYLE ≠ CONTENT, §0.2).
+> Jika pengguna memakainya, desainnya tidak boleh diubah tanpa instruksi.
 
 | ID         | Nama        | Ciri wajib                                                                                                                         | Warna pil |
 | ---------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------- |
@@ -126,8 +236,11 @@ Kit (`environment/kit.tsx`): `Ground`, `Hills`, `RoundTree`, `PineTree`, `Bush`,
 `Flower`, `GrassTuft`, `Stump`, `SteppingStones`, `Cloud`, `House`, `Fence`,
 `Bunting`, `Pond`, `PaperBridge`.
 Atmosfer (`environment/atmosphere.tsx`): `FloatingOrbs`, `Confetti`, `LightGlow`.
-Set siap pakai (`environment/sets.tsx`): `desaRumah`, `kolam`, `jembatan`, `hutan`,
-`kosong`.
+Kertas berlapis (`environment/paperCutout.tsx`): `PaperCutout` (siluet apa pun →
+lembar bertebal), `circleOutline`, `blobOutline`, `petalOutline`, dan contoh
+`PaperFlowerFlat` (bunga datar 3 lapis seperti "02 / CAHAYA KECIL").
+Set contoh (`environment/sets.tsx`): `desaRumah`, `kolam`, `jembatan`, `hutan`,
+`kosong`. Ini bukan lokasi wajib (§0.2).
 
 Aturan dunia:
 
@@ -144,8 +257,8 @@ Aturan dunia:
 
 ### Menambah objek atau lokasi baru
 
-- Objek: tambahkan komponen ke `kit.tsx` yang dibangun dari `<Toon>` + geometri
-  three.js. Pakai hanya warna `PALETTE` dan biarkan garis default.
+- Objek: bangun dari `<Toon>` (bervolume) atau `PaperCutout` (lembar bertebal,
+  2–4 lapis). Simpan di folder cerita. Pindahkan ke `kit.tsx` jika dipakai ulang.
 - Lokasi: tambahkan komponen ke `sets.tsx` yang menyusun bagian kit dengan aturan
   koridor di atas, lalu daftarkan di `ENVIRONMENTS`.
 
@@ -247,14 +360,17 @@ jika butuh sesuatu yang baru, tambahkan dulu ke kit, desain, atau props.
 
 ## 12. Alur membuat cerita baru
 
-1. Salin `stories/jalanPulang.ts` menjadi `stories/<judul>.ts`.
+1. Salin `stories/suratDariLaut/` (contoh dengan karakter dan set milik cerita) atau
+   `stories/jalanPulang.ts` menjadi `stories/<judul>/`.
 2. Untuk setiap bab, isi: `number`, `title`, `durationInFrames` (30 fps), `sky`,
    `environment`, `camera` (pakai `shot()`), `cast` (karakter, posisi, aksi,
    properti), `lines` (teks persis dari naskah), dan `effects`.
 3. Daftarkan di `compositions.tsx` (lihat contoh `2DpapercutWorld-jalan-pulang`).
 4. Cek pratinjau di Studio atau render still per bab, lalu render final.
-5. Butuh karakter, objek, atau lokasi baru? Tambahkan ke sistem (bagian 4 dan 5),
-   bukan ke file cerita.
+5. Butuh karakter, objek, atau lokasi baru? Buat di folder cerita
+   (`stories/<cerita>/characters.ts`, `sets.tsx`) mengikuti resep §0.4. Jika nanti
+   dipakai ulang oleh cerita lain, pindahkan ke `characters/designs/` atau
+   `environment/sets.tsx` dan daftarkan.
 
 Render (dari `packages/example`):
 
@@ -271,16 +387,19 @@ atau berulang.)
 ## 13. Larangan
 
 - ❌ Karakter 3D, mainan plastik, atau shading bervolume pada karakter.
-- ❌ Dunia dari lapisan kertas datar (diorama). Dunia harus mesh 3D.
+- ❌ Latar berupa satu gambar datar 2D. Dunia harus ruang 3D: mesh `Toon` dan/atau
+  lembar `PaperCutout` bertebal yang ditata di kedalaman berbeda.
 - ❌ Warna baru di luar palet, hitam murni, neon di dunia cerita.
 - ❌ Font selain Nunito. Teks yang "dipanggang" ke dalam gambar.
-- ❌ Mengubah desain karakter, proporsi, atau aksesori tanpa instruksi.
+- ❌ Mengubah desain karakter yang sudah ada (proporsi, warna, aksesori) tanpa instruksi.
+- ❌ Memaksakan pemeran atau set contoh (hutan, Miu, dkk.) ke cerita yang tidak memintanya.
 - ❌ Kamera kasar (whip pan, shake, zoom cepat), bloom berlebihan, material glossy.
 - ❌ Logo platform buatan sendiri. Pakai `ui/socialIconPaths.ts`.
 
 ## 14. Checklist QC sebelum render final
 
 - [ ] `2DpapercutWorld-character-sheet` tidak berubah (kecuali ada instruksi).
+- [ ] Karakter, objek, dan lokasi baru lolos checklist konsistensi §0.5.
 - [ ] Dunia terbaca 3D (cek `2DpapercutWorld-world-orbit`); karakter tetap datar.
 - [ ] Semua karakter di dalam koridor dan kaki menapak lantai (ada bayangan kontak).
 - [ ] Setiap bab punya satu gerak kamera yang termotivasi.

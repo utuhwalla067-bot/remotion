@@ -48,6 +48,6 @@ From `packages/example`:
 - `bunx remotion render <comp-id> --output ../../out/video.mp4` — render a video.
 - `bunx remotion still <comp-id> --output ../../out/still.png` — render a still image.
 
-## 2DpapercutWorld style (animated stories)
+## 2DpapercutWorld style — preset "Kertas Senja" (`/2d-papercut`)
 
-For any new animated story in the "2DpapercutWorld" style (3D geometric world + 2D papercut characters: Miu, Lola, Pak Kodok, Burung Biru, Kunang), use the master style system in `packages/example/src/2DpapercutWorld/` and follow its `STYLE_GUIDE.md`. Do not recreate the style or change character designs without an explicit instruction; new stories are data files in `2DpapercutWorld/stories/`.
+For any animated story in the 2D papercut style (or when the user invokes `/2d-papercut`), use the master style system in `packages/example/src/2DpapercutWorld/` and follow its `STYLE_GUIDE.md` (start with §0) and the `2d-papercut` skill. STYLE ≠ CONTENT: the style is fixed, but story, theme, genre, characters and locations are free; create new characters/sets/props in `2DpapercutWorld/stories/<story>/` and do not force the example cast (Miu, Lola, Pak Kodok, Burung Biru, Kunang) or example sets. Do not recreate the style from scratch, and do not change existing character designs without an explicit instruction.

@@ -6,7 +6,7 @@ import {
 	Series,
 	useCurrentFrame,
 } from 'remotion';
-import {CHARACTERS} from '../characters/registry';
+import {resolveCharacter} from '../characters/registry';
 import {FilmFinish} from '../effects/FilmFinish';
 import {SpeedLines} from '../effects/SpeedLines';
 import {PaperStage} from '../stage/PaperStage';
@@ -56,8 +56,8 @@ const ChapterView: React.FC<{
 						speaker={
 							line.speaker
 								? {
-										name: CHARACTERS[line.speaker].name,
-										color: CHARACTERS[line.speaker].tagColor,
+										name: resolveCharacter(line.speaker).name,
+										color: resolveCharacter(line.speaker).tagColor,
 									}
 								: null
 						}

@@ -26,7 +26,7 @@ import {
 	Stump,
 } from './kit';
 
-type SetProps = {readonly sky: SkyPreset};
+export type SetProps = {readonly sky: SkyPreset};
 
 const Backdrop: React.FC<SetProps & {readonly green?: boolean}> = ({
 	green = false,
@@ -137,3 +137,9 @@ export const ENVIRONMENTS = {
 } as const;
 
 export type EnvironmentId = keyof typeof ENVIRONMENTS;
+
+/**
+ * A story may use a registered set by id, or bring its own set component
+ * built from the kit (e.g. stories/<story>/sets.tsx).
+ */
+export type EnvironmentRef = EnvironmentId | React.FC<SetProps>;
