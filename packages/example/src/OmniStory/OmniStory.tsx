@@ -183,6 +183,13 @@ const Caption: React.FC<{
 								display: 'inline-block',
 								opacity: Math.min(1, pop * 2),
 								transform: `translateY(${(1 - pop) * 18}px) scale(${0.8 + 0.2 * pop})`,
+								color:
+									scene.highlight !== null &&
+									scene.highlight.includes(
+										word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''),
+									)
+										? '#ffd400'
+										: '#fff',
 							}}
 						>
 							{word}

@@ -205,38 +205,45 @@
         },
         {
           "m": "zombie/zombie",
-          "x": -14,
-          "z": -9,
-          "s": 1.5,
-          "ry": 0.3
+          "x": -8.5,
+          "z": -6.8,
+          "s": 2.3,
+          "ry": 0.4
         },
         {
           "m": "zombie/zombie",
-          "x": -4,
-          "z": -12,
-          "s": 1.4,
+          "x": -12.5,
+          "z": -8,
+          "s": 2.2,
+          "ry": -0.3
+        },
+        {
+          "m": "zombie/zombie",
+          "x": 6,
+          "z": -7.5,
+          "s": 2.2,
           "ry": -0.4
         },
         {
           "m": "zombie/zombie",
-          "x": 8,
-          "z": -10.5,
-          "s": 1.5,
-          "ry": 0.2
+          "x": 10.5,
+          "z": -6.6,
+          "s": 2.4,
+          "ry": 0.3
         },
         {
           "m": "zombie/zombie",
-          "x": 19,
-          "z": -12,
-          "s": 1.4,
+          "x": 16,
+          "z": -8,
+          "s": 2.2,
           "ry": 0.6
         },
         {
           "m": "zombie/zombie",
-          "x": -24,
-          "z": -11,
-          "s": 1.5,
-          "ry": 0
+          "x": -19,
+          "z": -7.5,
+          "s": 2.3,
+          "ry": 0.2
         },
         {
           "m": "powerpole",
@@ -450,6 +457,10 @@
         2.32
       ],
       "inset": null,
+      "highlight": [
+        "zombie",
+        "wabah"
+      ],
       "sfx": [
         {
           "src": "omni/zombie/groan.mp3",
@@ -480,6 +491,10 @@
         4
       ],
       "inset": null,
+      "highlight": [
+        "cdc",
+        "2011"
+      ],
       "sfx": [
         {
           "src": "omni/zombie/whoosh.mp3",
@@ -507,6 +522,9 @@
         2.4
       ],
       "inset": null,
+      "highlight": [
+        "zombie"
+      ],
       "sfx": [
         {
           "src": "omni/zombie/whoosh.mp3",
@@ -535,6 +553,10 @@
         4.32
       ],
       "inset": null,
+      "highlight": [
+        "zombie",
+        "apocalypse"
+      ],
       "sfx": [
         {
           "src": "omni/zombie/pop.mp3",
@@ -565,6 +587,10 @@
         2.88
       ],
       "inset": null,
+      "highlight": [
+        "air",
+        "galon"
+      ],
       "sfx": [
         {
           "src": "omni/zombie/pop.mp3",
@@ -595,6 +621,11 @@
         3.68
       ],
       "inset": null,
+      "highlight": [
+        "makanan",
+        "obat",
+        "radio"
+      ],
       "sfx": [
         {
           "src": "omni/zombie/pop.mp3",
@@ -622,6 +653,9 @@
         1.48
       ],
       "inset": null,
+      "highlight": [
+        "senjata"
+      ],
       "sfx": [
         {
           "src": "omni/zombie/whoosh.mp3",
@@ -653,6 +687,10 @@
         4.48
       ],
       "inset": null,
+      "highlight": [
+        "dokumen",
+        "penting"
+      ],
       "sfx": [
         {
           "src": "omni/zombie/pop.mp3",
@@ -682,6 +720,9 @@
         2
       ],
       "inset": null,
+      "highlight": [
+        "zombinya"
+      ],
       "sfx": [
         {
           "src": "omni/zombie/impact.mp3",
@@ -717,6 +758,10 @@
         3.36
       ],
       "inset": null,
+      "highlight": [
+        "rencana",
+        "keluarga"
+      ],
       "sfx": [
         {
           "src": "omni/zombie/whoosh.mp3",
@@ -744,6 +789,10 @@
         2
       ],
       "inset": null,
+      "highlight": [
+        "cdc",
+        "zombie"
+      ],
       "sfx": [
         {
           "src": "omni/zombie/pop.mp3",
@@ -777,6 +826,11 @@
         4.72
       ],
       "inset": null,
+      "highlight": [
+        "banjir",
+        "gempa",
+        "pandemi"
+      ],
       "sfx": [
         {
           "src": "omni/zombie/pop.mp3",
@@ -807,6 +861,11 @@
         4.16
       ],
       "inset": "zombieAnt",
+      "highlight": [
+        "zombie",
+        "ophiocordyceps",
+        "semut"
+      ],
       "sfx": [
         {
           "src": "omni/zombie/impact.mp3",
@@ -835,6 +894,9 @@
         2.48
       ],
       "inset": null,
+      "highlight": [
+        "jamurnya"
+      ],
       "sfx": [
         {
           "src": "omni/zombie/pop.mp3",
@@ -865,6 +927,11 @@
         2.88
       ],
       "inset": null,
+      "highlight": [
+        "wabah",
+        "zombie",
+        "siap"
+      ],
       "sfx": [
         {
           "src": "omni/zombie/whoosh.mp3",

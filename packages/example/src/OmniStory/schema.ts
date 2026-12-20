@@ -114,6 +114,8 @@ export const sceneSchema = z.object({
 	sfx: z.array(sfxSchema),
 	/** Gelembung "kaca pembesar" untuk objek yang dibahas. `null` = tanpa inset. */
 	inset: z.enum(['zombieAnt']).nullable(),
+	/** Kata kunci (huruf kecil, tanpa tanda baca) yang diberi warna kuning di caption. `null` = tanpa highlight. */
+	highlight: z.array(z.string()).nullable(),
 });
 
 export const characterSchema = z.object({
@@ -195,6 +197,7 @@ export const omniStoryDefaultProps: OmniStoryProps = {
 			wordStartSeconds: null,
 			sfx: [],
 			inset: null,
+			highlight: null,
 		},
 		{
 			speaker: 'B',
@@ -210,6 +213,7 @@ export const omniStoryDefaultProps: OmniStoryProps = {
 			wordStartSeconds: null,
 			sfx: [],
 			inset: null,
+			highlight: null,
 		},
 		{
 			speaker: 'A',
@@ -225,6 +229,7 @@ export const omniStoryDefaultProps: OmniStoryProps = {
 			wordStartSeconds: null,
 			sfx: [],
 			inset: null,
+			highlight: null,
 		},
 		{
 			speaker: 'B',
@@ -240,6 +245,7 @@ export const omniStoryDefaultProps: OmniStoryProps = {
 			wordStartSeconds: null,
 			sfx: [],
 			inset: null,
+			highlight: null,
 		},
 		{
 			speaker: 'none',
@@ -255,6 +261,7 @@ export const omniStoryDefaultProps: OmniStoryProps = {
 			wordStartSeconds: null,
 			sfx: [],
 			inset: null,
+			highlight: null,
 		},
 		{
 			speaker: 'A',
@@ -270,6 +277,7 @@ export const omniStoryDefaultProps: OmniStoryProps = {
 			wordStartSeconds: null,
 			sfx: [],
 			inset: null,
+			highlight: null,
 		},
 	],
 };
