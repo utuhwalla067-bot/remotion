@@ -233,11 +233,13 @@ const SceneView: React.FC<{
 	const lastScene = index === props.scenes.length - 1;
 
 	return (
-		<AbsoluteFill
-			style={{
-				transform: `rotate(${roll}deg) scale(${1 + Math.abs(roll) * 0.025})`,
-			}}
-		>
+		<AbsoluteFill>
+			{/* Hanya dunia dan tokoh yang miring; caption tetap lurus */}
+			<AbsoluteFill
+				style={{
+					transform: `rotate(${roll}deg) scale(${1 + Math.abs(roll) * 0.04})`,
+				}}
+			>
 			<Scenery
 				world={world}
 				theme={props.theme}
@@ -285,6 +287,7 @@ const SceneView: React.FC<{
 				t={t}
 				total={total}
 			/>
+			</AbsoluteFill>
 			{showCaption ? (
 				<Caption
 					scene={scene}

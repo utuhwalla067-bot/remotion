@@ -1,0 +1,193 @@
+{
+  "channel": "OmniSpotClips",
+  "world": "kota",
+  "theme": "night",
+  "musicSrc": "omni/zombie/music.mp3",
+  "musicVolume": 0.45,
+  "voiceVolume": 1,
+  "minDurationInSeconds": 20,
+  "loopFrames": 24,
+  "socialTopOffset": 56,
+  "bottomSafe": 380,
+  "characterA": {
+    "name": "Budi",
+    "shirt": "#1f4e8c",
+    "hair": "#1c2b4a",
+    "cap": true
+  },
+  "characterB": {
+    "name": "Joko",
+    "shirt": "#2f6b3a",
+    "hair": "#0b0b0f",
+    "cap": false
+  },
+  "scenes": [
+    {
+      "speaker": "A",
+      "text": "Joko! Gimana kalau besok ada wabah zombie?!",
+      "expressionA": "shock",
+      "expressionB": "smug",
+      "camera": "closeA",
+      "world": null,
+      "durationInFrames": null,
+      "voiceSrc": "omni/zombie/s1.mp3",
+      "voiceDurationInFrames": null,
+      "sfx": [
+        {
+          "src": "omni/zombie/groan.mp3",
+          "atFrame": 0,
+          "volume": 0.5
+        }
+      ]
+    },
+    {
+      "speaker": "B",
+      "text": "Tenang. CDC Amerika sudah menulis panduannya sejak 2011.",
+      "expressionA": "shock",
+      "expressionB": "smug",
+      "camera": "medium",
+      "world": null,
+      "durationInFrames": null,
+      "voiceSrc": "omni/zombie/s2.mp3",
+      "voiceDurationInFrames": null,
+      "sfx": [
+        {
+          "src": "omni/zombie/whoosh.mp3",
+          "atFrame": 0,
+          "volume": 0.6
+        }
+      ]
+    },
+    {
+      "speaker": "A",
+      "text": "Hah? Panduan zombie beneran ada?",
+      "expressionA": "shock",
+      "expressionB": "smug",
+      "camera": "high",
+      "world": null,
+      "durationInFrames": null,
+      "voiceSrc": "omni/zombie/s3.mp3",
+      "voiceDurationInFrames": null,
+      "sfx": [
+        {
+          "src": "omni/zombie/whoosh.mp3",
+          "atFrame": 0,
+          "volume": 0.5
+        }
+      ]
+    },
+    {
+      "speaker": "B",
+      "text": "Siapkan air satu galon per orang, setiap hari.",
+      "expressionA": "neutral",
+      "expressionB": "happy",
+      "camera": "over",
+      "world": null,
+      "durationInFrames": null,
+      "voiceSrc": "omni/zombie/s4.mp3",
+      "voiceDurationInFrames": null,
+      "sfx": [
+        {
+          "src": "omni/zombie/pop.mp3",
+          "atFrame": 2,
+          "volume": 0.7
+        }
+      ]
+    },
+    {
+      "speaker": "B",
+      "text": "Plus makanan awet, obat, radio baterai, dan P3K.",
+      "expressionA": "happy",
+      "expressionB": "smug",
+      "camera": "medium",
+      "world": null,
+      "durationInFrames": null,
+      "voiceSrc": "omni/zombie/s5.mp3",
+      "voiceDurationInFrames": null,
+      "sfx": [
+        {
+          "src": "omni/zombie/pop.mp3",
+          "atFrame": 2,
+          "volume": 0.7
+        }
+      ]
+    },
+    {
+      "speaker": "A",
+      "text": "Terus kalau zombinya sudah di depan rumah?!",
+      "expressionA": "shock",
+      "expressionB": "neutral",
+      "camera": "dutch",
+      "world": null,
+      "durationInFrames": null,
+      "voiceSrc": "omni/zombie/s6.mp3",
+      "voiceDurationInFrames": null,
+      "sfx": [
+        {
+          "src": "omni/zombie/impact.mp3",
+          "atFrame": 0,
+          "volume": 0.7
+        },
+        {
+          "src": "omni/zombie/groan.mp3",
+          "atFrame": 10,
+          "volume": 0.5
+        }
+      ]
+    },
+    {
+      "speaker": "B",
+      "text": "Susun rencana keluarga: kumpul di mana, telepon siapa.",
+      "expressionA": "grumpy",
+      "expressionB": "smug",
+      "camera": "closeB",
+      "world": null,
+      "durationInFrames": null,
+      "voiceSrc": "omni/zombie/s7.mp3",
+      "voiceDurationInFrames": null,
+      "sfx": [
+        {
+          "src": "omni/zombie/whoosh.mp3",
+          "atFrame": 0,
+          "volume": 0.5
+        }
+      ]
+    },
+    {
+      "speaker": "B",
+      "text": "Zombie asli ada: jamur Ophiocordyceps mengendalikan otot semut!",
+      "expressionA": "shock",
+      "expressionB": "laugh",
+      "camera": "pullOut",
+      "world": "hutan",
+      "durationInFrames": null,
+      "voiceSrc": "omni/zombie/s8.mp3",
+      "voiceDurationInFrames": null,
+      "sfx": [
+        {
+          "src": "omni/zombie/impact.mp3",
+          "atFrame": 0,
+          "volume": 0.6
+        }
+      ]
+    },
+    {
+      "speaker": "B",
+      "text": "Jadi, kalau besok ada wabah zombie, sudah siap?",
+      "expressionA": "neutral",
+      "expressionB": "smug",
+      "camera": "closeB",
+      "world": null,
+      "durationInFrames": null,
+      "voiceSrc": "omni/zombie/s9.mp3",
+      "voiceDurationInFrames": null,
+      "sfx": [
+        {
+          "src": "omni/zombie/whoosh.mp3",
+          "atFrame": 0,
+          "volume": 0.5
+        }
+      ]
+    }
+  ]
+}
