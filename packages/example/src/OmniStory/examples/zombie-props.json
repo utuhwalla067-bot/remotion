@@ -1,11 +1,11 @@
 {
   "channel": "OmniSpotClips",
   "world": "kota",
-  "theme": "night",
-  "musicSrc": "omni/zombie/music.mp3",
-  "musicVolume": 0.45,
+  "theme": "day",
+  "musicSrc": "omni/zombie/music60.mp3",
+  "musicVolume": 0.4,
   "voiceVolume": 1,
-  "minDurationInSeconds": 20,
+  "minDurationInSeconds": 60,
   "loopFrames": 24,
   "socialTopOffset": 56,
   "bottomSafe": 380,
@@ -107,6 +107,33 @@
     },
     {
       "speaker": "B",
+      "text": "Beneran. Judulnya: Preparedness 101, Zombie Apocalypse.",
+      "expressionA": "shock",
+      "expressionB": "smug",
+      "camera": "closeB",
+      "world": null,
+      "durationInFrames": null,
+      "voiceSrc": "omni/zombie/n1.mp3",
+      "voiceDurationInFrames": null,
+      "wordStartSeconds": [
+        0,
+        1.04,
+        2.08,
+        2.72,
+        3.84,
+        4.32
+      ],
+      "inset": null,
+      "sfx": [
+        {
+          "src": "omni/zombie/pop.mp3",
+          "atFrame": 0,
+          "volume": 0.6
+        }
+      ]
+    },
+    {
+      "speaker": "B",
       "text": "Siapkan air satu galon per orang, setiap hari.",
       "expressionA": "neutral",
       "expressionB": "happy",
@@ -165,6 +192,62 @@
     },
     {
       "speaker": "A",
+      "text": "Cuma itu? Nggak ada senjata?",
+      "expressionA": "shock",
+      "expressionB": "smug",
+      "camera": "low",
+      "world": null,
+      "durationInFrames": null,
+      "voiceSrc": "omni/zombie/n2.mp3",
+      "voiceDurationInFrames": null,
+      "wordStartSeconds": [
+        0,
+        0.32,
+        1.04,
+        1.28,
+        1.48
+      ],
+      "inset": null,
+      "sfx": [
+        {
+          "src": "omni/zombie/whoosh.mp3",
+          "atFrame": 0,
+          "volume": 0.5
+        }
+      ]
+    },
+    {
+      "speaker": "B",
+      "text": "Dokumen penting, pakaian, selimut, dan perlengkapan kebersihan juga masuk.",
+      "expressionA": "neutral",
+      "expressionB": "happy",
+      "camera": "pushIn",
+      "world": null,
+      "durationInFrames": null,
+      "voiceSrc": "omni/zombie/n3.mp3",
+      "voiceDurationInFrames": null,
+      "wordStartSeconds": [
+        0,
+        0.48,
+        1.24,
+        2.2,
+        2.88,
+        3.04,
+        3.6,
+        4.24,
+        4.48
+      ],
+      "inset": null,
+      "sfx": [
+        {
+          "src": "omni/zombie/pop.mp3",
+          "atFrame": 2,
+          "volume": 0.7
+        }
+      ]
+    },
+    {
+      "speaker": "A",
       "text": "Terus kalau zombinya sudah di depan rumah?!",
       "expressionA": "shock",
       "expressionB": "neutral",
@@ -192,6 +275,37 @@
         {
           "src": "omni/zombie/groan.mp3",
           "atFrame": 10,
+          "volume": 0.5
+        }
+      ]
+    },
+    {
+      "speaker": "B",
+      "text": "Tapi yang paling penting: jangan panik, karena panik bikin ngawur.",
+      "expressionA": "grumpy",
+      "expressionB": "smug",
+      "camera": "wide",
+      "world": null,
+      "durationInFrames": null,
+      "voiceSrc": "omni/zombie/n4.mp3",
+      "voiceDurationInFrames": null,
+      "wordStartSeconds": [
+        0,
+        0.4,
+        0.56,
+        0.84,
+        1.64,
+        2,
+        2.84,
+        3.2,
+        3.68,
+        4
+      ],
+      "inset": null,
+      "sfx": [
+        {
+          "src": "omni/zombie/whoosh.mp3",
+          "atFrame": 0,
           "volume": 0.5
         }
       ]
@@ -249,6 +363,33 @@
       "sfx": [
         {
           "src": "omni/zombie/impact.mp3",
+          "atFrame": 0,
+          "volume": 0.6
+        }
+      ]
+    },
+    {
+      "speaker": "A",
+      "text": "Fiuh. Untung jamurnya nggak menyerang manusia!",
+      "expressionA": "happy",
+      "expressionB": "laugh",
+      "camera": "closeA",
+      "world": null,
+      "durationInFrames": null,
+      "voiceSrc": "omni/zombie/n7.mp3",
+      "voiceDurationInFrames": null,
+      "wordStartSeconds": [
+        0,
+        0.96,
+        1.44,
+        1.92,
+        2.08,
+        2.48
+      ],
+      "inset": null,
+      "sfx": [
+        {
+          "src": "omni/zombie/pop.mp3",
           "atFrame": 0,
           "volume": 0.6
         }

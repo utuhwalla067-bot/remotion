@@ -57,6 +57,9 @@ Aturan kalimat: bahasa santai sesuai user, maks 12 kata per scene, satu ide per 
 
 Aturan: minimal 3 jenis kamera berbeda, tidak ada dua scene berurutan dengan kamera sama, hook memakai `closeA/closeB/pushIn`, punchline memakai `closeX` atau `pushIn`, ekspresi mengikuti isi kalimat (`shock`, `smug`, `laugh`, `grumpy`, `happy`, `neutral`).
 
+### Dunia 3D (Sculta)
+Semua dunia (`sawah, kota, hutan, pantai, rumah, angkasa`) dirender 3D oleh `World3D.tsx` dengan fondasi yang sama dengan video referensi: kamera rendah, langit + awan, cakrawala datar dengan kelapa, tanah berkerikil, rumput padat, rumput depan blur (depth of field). Tema cerita hanya mengganti set dressing (model `.glb` dari Sculta di `public/omni3d/`). Untuk tema baru: buat modelnya dengan Sculta (`mcp__sculta__eval`, ekspor `.glb` Y-up ke `public/omni3d/`), daftarkan di `MODELS` dan buat fungsi `place<Tema>` di `World3D.tsx`. Render 3D lambat (~1 frame/detik di 4 core); jalankan di latar belakang.
+
 ### Inset visual (opsional)
 `scenes[i].inset` memunculkan gelembung "kaca pembesar" di atas adegan untuk objek yang dibahas. Saat ini tersedia `"zombieAnt"` (semut zombie + jamur Ophiocordyceps, muncul di frame lokal 44). Bawaan `null`.
 
