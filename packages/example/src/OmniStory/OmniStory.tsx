@@ -13,6 +13,7 @@ import {
 	useVideoConfig,
 } from 'remotion';
 import {Character} from './Character';
+import {ZombieAntInset} from './Insets';
 import {Foreground, Scenery} from './Scenery';
 import type {Camera} from './Scenery';
 import {SocialBar} from './SocialBar';
@@ -295,6 +296,9 @@ const SceneView: React.FC<{
 				total={total}
 			/>
 			</AbsoluteFill>
+			{showCaption && scene.inset === 'zombieAnt' ? (
+				<ZombieAntInset frame={frame} top={props.socialTopOffset + 120} />
+			) : null}
 			{showCaption ? (
 				<Caption
 					scene={scene}

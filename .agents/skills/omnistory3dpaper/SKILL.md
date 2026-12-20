@@ -57,6 +57,9 @@ Aturan kalimat: bahasa santai sesuai user, maks 12 kata per scene, satu ide per 
 
 Aturan: minimal 3 jenis kamera berbeda, tidak ada dua scene berurutan dengan kamera sama, hook memakai `closeA/closeB/pushIn`, punchline memakai `closeX` atau `pushIn`, ekspresi mengikuti isi kalimat (`shock`, `smug`, `laugh`, `grumpy`, `happy`, `neutral`).
 
+### Inset visual (opsional)
+`scenes[i].inset` memunculkan gelembung "kaca pembesar" di atas adegan untuk objek yang dibahas. Saat ini tersedia `"zombieAnt"` (semut zombie + jamur Ophiocordyceps, muncul di frame lokal 44). Bawaan `null`.
+
 ### SFX per scene (opsional tapi disarankan)
 `whoosh` di pergantian scene dan zoom, `pop` saat muncul fakta/objek, `ding` untuk jawaban benar, `impact` untuk twist, `boing` untuk komedi. Tulis di `scenes[i].sfx` sebagai `{src, atFrame, volume}` (atFrame = frame lokal scene; suara voice mulai di frame 6, jadi taruh SFX di 0 atau setelah kalimat selesai). Volume SFX 0.4-0.8.
 
