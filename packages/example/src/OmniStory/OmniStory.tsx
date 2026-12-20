@@ -12,7 +12,7 @@ import {
 	useCurrentFrame,
 	useVideoConfig,
 } from 'remotion';
-import {Character} from './Character';
+import {Character, ZombieCharacter} from './Character';
 import {ZombieAntInset} from './Insets';
 import {Foreground, Scenery} from './Scenery';
 import {resolveSpec3d, World3D, World3DNear} from './World3D';
@@ -283,6 +283,19 @@ const SceneView: React.FC<{
 				<g
 					transform={`translate(540 960) scale(${camera.s}) translate(${-camera.fx} ${-camera.fy})`}
 				>
+					{scene.zombies === null
+						? null
+						: scene.zombies.map((z, zi) => (
+								<ZombieCharacter
+									key={zi}
+									x={z.x}
+									feetY={FEET_Y - 26}
+									scale={z.scale}
+									facing={z.facing}
+									t={t}
+									phase={zi * 2.3}
+								/>
+							))}
 					<Character
 						look={props.characterA}
 						x={A_X}

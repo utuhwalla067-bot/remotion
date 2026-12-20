@@ -363,3 +363,99 @@ export const Character: React.FC<{
 		</g>
 	);
 };
+
+/** Zombie 2D: gaya sama dengan dua tokoh utama (kepala bulat, badan kotak, kaki dan tangan garis). */
+export const ZombieCharacter: React.FC<{
+	x: number;
+	feetY: number;
+	scale: number;
+	facing: 1 | -1;
+	t: number;
+	phase: number;
+}> = ({x, feetY, scale, facing, t, phase}) => {
+	const f = facing;
+	const step = Math.sin(t * 0.14 + phase);
+	const bob = Math.abs(step) * -8;
+	const tilt = Math.sin(t * 0.07 + phase) * 6 + f * 8;
+	const armLift = Math.sin(t * 0.1 + phase * 2) * 8;
+	const shoulderY = -272;
+	const arm = (sx: number, dy: number) => (
+		<path
+			d={`M ${sx} ${shoulderY} L ${sx + f * 120} ${shoulderY + 28 + dy}`}
+			stroke={INK}
+			strokeWidth={9}
+			strokeLinecap="round"
+			fill="none"
+		/>
+	);
+	const leg = (hx: number, fx: number) => (
+		<g>
+			<path
+				d={`M ${hx} -170 Q ${hx + (fx - hx) * 0.2} -90 ${fx} -8`}
+				stroke={INK}
+				strokeWidth={9}
+				strokeLinecap="round"
+				fill="none"
+			/>
+			<ellipse cx={fx + f * 8} cy={-3} rx={19} ry={8} fill={INK} />
+		</g>
+	);
+
+	return (
+		<g transform={`translate(${x} ${feetY}) scale(${scale})`}>
+			<ellipse cx={0} cy={4} rx={90} ry={16} fill="rgba(0,0,0,0.25)" />
+			<g transform={`translate(0 ${bob})`}>
+				{leg(-20, -30 + step * 14)}
+				{leg(20, 30 - step * 14)}
+				{arm(-f * 38, armLift)}
+				<path
+					d="M -50 -270 Q -50 -300 -16 -300 L 16 -300 Q 50 -300 50 -270 L 50 -178 L 34 -160 L 18 -176 L 2 -158 L -14 -176 L -30 -160 L -50 -178 Z"
+					fill="#6b5a3e"
+					stroke={INK}
+					strokeWidth={5}
+					strokeLinejoin="round"
+				/>
+				<path
+					d="M -30 -250 L -6 -226 M 30 -240 L 10 -214"
+					stroke="rgba(0,0,0,0.35)"
+					strokeWidth={6}
+					strokeLinecap="round"
+				/>
+				{arm(f * 38, -armLift)}
+				<g transform={`translate(0 -392) rotate(${tilt} 0 100)`}>
+					<defs>
+						<radialGradient id={`zombie-head-${phase}`} cx="0.35" cy="0.3" r="0.85">
+							<stop offset="0" stopColor="#d4eaa8" />
+							<stop offset="0.7" stopColor="#9ec27a" />
+							<stop offset="1" stopColor="#6c9156" />
+						</radialGradient>
+					</defs>
+					<circle r={100} fill={`url(#zombie-head-${phase})`} stroke={INK} strokeWidth={6} />
+					<g transform={`translate(${f * 16} 8)`}>
+						{/* mata X dan mata lebar */}
+						<path
+							d="M -48 -22 L -20 6 M -20 -22 L -48 6"
+							stroke={INK}
+							strokeWidth={7}
+							strokeLinecap="round"
+						/>
+						<circle cx={32} cy={-6} r={19} fill="#f4f1c8" stroke={INK} strokeWidth={5} />
+						<circle cx={34 + f * 3} cy={-4} r={5} fill="#a21f1f" />
+						<path d="M -54 -42 L -14 -34 M 14 -44 L 52 -36" stroke={INK} strokeWidth={6} strokeLinecap="round" />
+						{/* mulut menganga bergigi */}
+						<path d="M -28 44 Q 0 74 28 44 Q 0 52 -28 44 Z" fill="#5a0f14" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+						<path d="M -16 48 L -10 58 L -4 50 M 6 50 L 12 60 L 18 48" stroke="#fff" strokeWidth={4} fill="none" strokeLinejoin="round" />
+					</g>
+					{/* rambut acak-acakan */}
+					<path
+						d="M -86 -50 L -70 -112 L -42 -78 L -22 -126 L 4 -84 L 30 -122 L 46 -80 L 78 -110 L 88 -50 Q 0 -80 -86 -50 Z"
+						fill="#3b4a2a"
+						stroke={INK}
+						strokeWidth={5}
+						strokeLinejoin="round"
+					/>
+				</g>
+			</g>
+		</g>
+	);
+};

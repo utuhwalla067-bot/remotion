@@ -204,48 +204,6 @@
           "ry": 0
         },
         {
-          "m": "zombie/zombie",
-          "x": -8.5,
-          "z": -6.8,
-          "s": 2.3,
-          "ry": 0.4
-        },
-        {
-          "m": "zombie/zombie",
-          "x": -12.5,
-          "z": -8,
-          "s": 2.2,
-          "ry": -0.3
-        },
-        {
-          "m": "zombie/zombie",
-          "x": 6,
-          "z": -7.5,
-          "s": 2.2,
-          "ry": -0.4
-        },
-        {
-          "m": "zombie/zombie",
-          "x": 10.5,
-          "z": -6.6,
-          "s": 2.4,
-          "ry": 0.3
-        },
-        {
-          "m": "zombie/zombie",
-          "x": 16,
-          "z": -8,
-          "s": 2.2,
-          "ry": 0.6
-        },
-        {
-          "m": "zombie/zombie",
-          "x": -19,
-          "z": -7.5,
-          "s": 2.3,
-          "ry": 0.2
-        },
-        {
           "m": "powerpole",
           "x": -30,
           "z": -6.8,
@@ -394,23 +352,6 @@
             1.3
           ],
           "seed": 7
-        },
-        {
-          "m": "zombie/zombie",
-          "count": 6,
-          "x": [
-            -30,
-            30
-          ],
-          "z": [
-            -26,
-            -20
-          ],
-          "s": [
-            1.1,
-            1.3
-          ],
-          "seed": 8
         }
       ]
     }
@@ -461,6 +402,18 @@
         "zombie",
         "wabah"
       ],
+      "zombies": [
+        {
+          "x": -60,
+          "scale": 0.85,
+          "facing": 1
+        },
+        {
+          "x": 1090,
+          "scale": 0.9,
+          "facing": -1
+        }
+      ],
       "sfx": [
         {
           "src": "omni/zombie/groan.mp3",
@@ -495,6 +448,18 @@
         "cdc",
         "2011"
       ],
+      "zombies": [
+        {
+          "x": -60,
+          "scale": 0.85,
+          "facing": 1
+        },
+        {
+          "x": 1090,
+          "scale": 0.9,
+          "facing": -1
+        }
+      ],
       "sfx": [
         {
           "src": "omni/zombie/whoosh.mp3",
@@ -524,6 +489,18 @@
       "inset": null,
       "highlight": [
         "zombie"
+      ],
+      "zombies": [
+        {
+          "x": -60,
+          "scale": 0.85,
+          "facing": 1
+        },
+        {
+          "x": 1090,
+          "scale": 0.9,
+          "facing": -1
+        }
       ],
       "sfx": [
         {
@@ -556,6 +533,18 @@
       "highlight": [
         "zombie",
         "apocalypse"
+      ],
+      "zombies": [
+        {
+          "x": -60,
+          "scale": 0.85,
+          "facing": 1
+        },
+        {
+          "x": 1090,
+          "scale": 0.9,
+          "facing": -1
+        }
       ],
       "sfx": [
         {
@@ -590,6 +579,18 @@
       "highlight": [
         "air",
         "galon"
+      ],
+      "zombies": [
+        {
+          "x": -60,
+          "scale": 0.85,
+          "facing": 1
+        },
+        {
+          "x": 1090,
+          "scale": 0.9,
+          "facing": -1
+        }
       ],
       "sfx": [
         {
@@ -626,6 +627,18 @@
         "obat",
         "radio"
       ],
+      "zombies": [
+        {
+          "x": -60,
+          "scale": 0.85,
+          "facing": 1
+        },
+        {
+          "x": 1090,
+          "scale": 0.9,
+          "facing": -1
+        }
+      ],
       "sfx": [
         {
           "src": "omni/zombie/pop.mp3",
@@ -655,6 +668,18 @@
       "inset": null,
       "highlight": [
         "senjata"
+      ],
+      "zombies": [
+        {
+          "x": -60,
+          "scale": 0.85,
+          "facing": 1
+        },
+        {
+          "x": 1090,
+          "scale": 0.9,
+          "facing": -1
+        }
       ],
       "sfx": [
         {
@@ -691,6 +716,18 @@
         "dokumen",
         "penting"
       ],
+      "zombies": [
+        {
+          "x": -60,
+          "scale": 0.85,
+          "facing": 1
+        },
+        {
+          "x": 1090,
+          "scale": 0.9,
+          "facing": -1
+        }
+      ],
       "sfx": [
         {
           "src": "omni/zombie/pop.mp3",
@@ -722,6 +759,18 @@
       "inset": null,
       "highlight": [
         "zombinya"
+      ],
+      "zombies": [
+        {
+          "x": -60,
+          "scale": 0.85,
+          "facing": 1
+        },
+        {
+          "x": 1090,
+          "scale": 0.9,
+          "facing": -1
+        }
       ],
       "sfx": [
         {
@@ -762,6 +811,18 @@
         "rencana",
         "keluarga"
       ],
+      "zombies": [
+        {
+          "x": -60,
+          "scale": 0.85,
+          "facing": 1
+        },
+        {
+          "x": 1090,
+          "scale": 0.9,
+          "facing": -1
+        }
+      ],
       "sfx": [
         {
           "src": "omni/zombie/whoosh.mp3",
@@ -792,6 +853,18 @@
       "highlight": [
         "cdc",
         "zombie"
+      ],
+      "zombies": [
+        {
+          "x": -60,
+          "scale": 0.85,
+          "facing": 1
+        },
+        {
+          "x": 1090,
+          "scale": 0.9,
+          "facing": -1
+        }
       ],
       "sfx": [
         {
@@ -831,6 +904,18 @@
         "gempa",
         "pandemi"
       ],
+      "zombies": [
+        {
+          "x": -60,
+          "scale": 0.85,
+          "facing": 1
+        },
+        {
+          "x": 1090,
+          "scale": 0.9,
+          "facing": -1
+        }
+      ],
       "sfx": [
         {
           "src": "omni/zombie/pop.mp3",
@@ -866,6 +951,7 @@
         "ophiocordyceps",
         "semut"
       ],
+      "zombies": null,
       "sfx": [
         {
           "src": "omni/zombie/impact.mp3",
@@ -896,6 +982,18 @@
       "inset": null,
       "highlight": [
         "jamurnya"
+      ],
+      "zombies": [
+        {
+          "x": -60,
+          "scale": 0.85,
+          "facing": 1
+        },
+        {
+          "x": 1090,
+          "scale": 0.9,
+          "facing": -1
+        }
       ],
       "sfx": [
         {
@@ -931,6 +1029,18 @@
         "wabah",
         "zombie",
         "siap"
+      ],
+      "zombies": [
+        {
+          "x": -60,
+          "scale": 0.85,
+          "facing": 1
+        },
+        {
+          "x": 1090,
+          "scale": 0.9,
+          "facing": -1
+        }
       ],
       "sfx": [
         {
