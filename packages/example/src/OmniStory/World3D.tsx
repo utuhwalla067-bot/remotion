@@ -5,7 +5,9 @@ import {ThreeCanvas} from '@remotion/three';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type {Camera} from './Scenery';
-import type {ThemeName, WorldName} from './Worlds';
+import {presets3d} from './Worlds3dPresets';
+import type {WorldSpec3d} from './schema';
+import type {ThemeName} from './Worlds';
 
 /**
  * Dunia 3D semi-realistis, meniru fondasi video referensi (kebun pepaya):
@@ -26,7 +28,8 @@ import type {ThemeName, WorldName} from './Worlds';
  * CSS: far (blur ringan), mid (tajam, tempat tokoh), near (blur kuat, depan).
  */
 
-export const WORLDS_3D: WorldName[] = ['sawah', 'kota', 'hutan', 'pantai', 'rumah', 'angkasa'];
+/** Cari spesifikasi dunia 3D: khusus cerita dulu, lalu preset. `null` = pakai dunia 2D. */
+export const resolveSpec3d = (key: string, custom: Record<string, WorldSpec3d>): WorldSpec3d | null => custom[key] ?? presets3d[key] ?? null;
 
 const FOV = 35;
 const PPU = 100;
@@ -34,33 +37,6 @@ const D0 = 960 / PPU / Math.tan((FOV / 2) * (Math.PI / 180));
 const GROUND_Y = -(1340 - 960) / PPU;
 const FAR_Z = -34;
 
-const MODELS = [
-	'bld',
-	'b_wide',
-	'tower',
-	'lamp',
-	'car',
-	'trcone',
-	'barr',
-	'dump',
-	'pine',
-	'rock',
-	'mush',
-	'gmush',
-	'logb',
-	'bush',
-	'palm',
-	'house',
-	'papaya',
-	'boat',
-	'umb',
-	'crate',
-	'fence',
-	'rocket',
-	'crystal',
-	'antenna',
-] as const;
-type ModelName = (typeof MODELS)[number];
 type LayerName = 'far' | 'mid' | 'near';
 
 const rand = (seed: number) => {
@@ -124,81 +100,22 @@ const palettes: Record<ThemeName, Palette> = {
 	},
 };
 
-type Place = {m: ModelName; x: number; z: number; s?: number; ry?: number};
+type Place = {m: string; x: number; z: number; s: number; ry: number};
 
 const layerOf = (z: number): LayerName => (z < FAR_Z ? 'far' : z > 2.5 ? 'near' : 'mid');
 
-const common = (): Place[] => {
-	const out: Place[] = [];
-	// Deretan kelapa di cakrawala (seperti video referensi)
-	for (let i = 0; i < 22; i++) {
-		out.push({m: 'palm', x: -70 + i * 6.5 + (rand(i) - 0.5) * 5, z: -40 - rand(i + 3) * 70, s: 0.8 + rand(i + 9) * 0.7, ry: rand(i) * 6});
-	}
-	for (let i = 0; i < 6; i++) {
-		out.push({m: 'palm', x: -26 + i * 10 + rand(i + 50) * 4, z: -22 - rand(i + 60) * 6, s: 0.8 + rand(i + 70) * 0.4});
-	}
-	return out;
-};
-
-const placeSawah = (): Place[] => {
-	const out = common();
-	out.push({m: 'house', x: -15, z: -12, s: 1.4, ry: 0.5});
-	out.push({m: 'house', x: 30, z: -46, s: 1.4, ry: -0.4});
-	[
-		[-7, -4, 1.3],
-		[7.5, -5.5, 1.5],
-		[14, -3, 1.2],
-		[-20, -4, 1.4],
-		[1, -14, 1.5],
-		[-11, -18, 1.4],
-		[18, -17, 1.6],
-		[26, -9, 1.5],
-	].forEach(([x, z, s], i) => out.push({m: 'papaya', x, z, s, ry: i}));
-	out.push({m: 'logb', x: -3, z: -3.5, s: 1.0, ry: 0.1});
-	out.push({m: 'rock', x: 5, z: -1.5, s: 0.35});
-	out.push({m: 'papaya', x: 9, z: 5, s: 1.5});
-	return out;
-};
-
-const placeKota = (): Place[] => {
-	const out = common();
-	// Kota di kejauhan, tertutup kabut, di belakang kelapa
-	for (let i = 0; i < 12; i++) {
-		out.push({m: i % 3 === 0 ? 'tower' : i % 2 ? 'bld' : 'b_wide', x: -60 + i * 11 + rand(i) * 4, z: -140 - rand(i + 4) * 30, s: 1.8 + rand(i + 9) * 1.2});
-	}
-	out.push({m: 'house', x: -17, z: -13, s: 1.4, ry: 0.5});
-	[-12, 3.5, 15, -24].forEach((x, i) => out.push({m: 'car', x, z: -9 - (i % 2) * 3, s: 1.15, ry: i % 2 ? 2.9 : 0.15}));
-	for (let i = 0; i < 6; i++) out.push({m: 'lamp', x: -20 + i * 8, z: -5.5, s: 1});
-	out.push({m: 'barr', x: 5.5, z: -5, s: 1.3, ry: 0.25});
-	out.push({m: 'barr', x: -6.5, z: -4.6, s: 1.3, ry: -0.2});
-	out.push({m: 'barr', x: 11, z: -6.5, s: 1.3, ry: 0.4});
-	out.push({m: 'dump', x: 9.5, z: -8, s: 1.2});
-	out.push({m: 'dump', x: -14, z: -7, s: 1.2});
-	[-3, 0.5, 7, -11, 13].forEach((x, i) => out.push({m: 'trcone', x, z: -3.5 - (i % 2) * 1.2, s: 1.2}));
-	out.push({m: 'papaya', x: -22, z: -6, s: 1.4});
-	out.push({m: 'papaya', x: 24, z: -10, s: 1.5});
-	out.push({m: 'trcone', x: -8, z: 6.5, s: 1.5});
-	out.push({m: 'barr', x: 9, z: 8, s: 1.6, ry: 0.5});
-	return out;
-};
-
-const placeHutan = (): Place[] => {
-	const out: Place[] = [];
-	for (let i = 0; i < 30; i++) {
-		out.push({m: 'pine', x: -50 + rand(i + 11) * 100, z: -10 - rand(i + 2) * 70, s: 1.3 + rand(i + 5) * 1.4, ry: rand(i) * 6});
-	}
-	for (let i = 0; i < 10; i++) {
-		out.push({m: 'pine', x: -24 + i * 5.2 + rand(i) * 2, z: -9 - (i % 2) * 3, s: 1.3 + rand(i + 6) * 0.7});
-	}
-	for (let i = 0; i < 10; i++) out.push({m: 'palm', x: -40 + i * 9, z: -60 - rand(i) * 30, s: 1.6});
-	for (let i = 0; i < 10; i++) out.push({m: 'rock', x: -14 + rand(i + 21) * 28, z: -2 - rand(i + 4) * 14, s: 0.35 + rand(i) * 0.6, ry: rand(i + 8) * 6});
-	for (let i = 0; i < 9; i++) out.push({m: 'bush', x: -15 + rand(i + 31) * 30, z: -4 - rand(i + 14) * 10, s: 0.7 + rand(i + 3) * 0.6});
-	for (let i = 0; i < 12; i++) out.push({m: i % 3 === 0 ? 'gmush' : 'mush', x: -9 + rand(i + 41) * 18, z: -1.5 - rand(i + 24) * 6, s: 0.5 + rand(i + 13) * 0.8});
-	out.push({m: 'logb', x: 1.5, z: -3, s: 1.4, ry: 0.15});
-	out.push({m: 'logb', x: -8, z: -4.5, s: 1.2, ry: -0.3});
-	out.push({m: 'bush', x: -7.5, z: 6, s: 1.8});
-	out.push({m: 'gmush', x: 7, z: 5.5, s: 2});
-	return out;
+const overcastPalette: Palette = {
+	zenith: '#6f7e8d',
+	horizon: '#c5ccd1',
+	fog: '#b4bdc3',
+	hemiSky: '#cfd8e0',
+	hemiGround: '#6d6658',
+	hemi: 1.8,
+	sun: 1.3,
+	sunC: '#ebe6dc',
+	cloud: '#cfd5da',
+	tip: '#a8b060',
+	base: '#3a4a22',
 };
 
 const spacePalette: Palette = {
@@ -215,54 +132,20 @@ const spacePalette: Palette = {
 	base: '#ffffff',
 };
 
-const placePantai = (): Place[] => {
-	const out: Place[] = [];
-	for (let i = 0; i < 12; i++) out.push({m: 'palm', x: -30 + i * 6 + rand(i) * 3, z: -6 - rand(i + 3) * 18, s: 1.0 + rand(i + 9) * 0.6, ry: rand(i) * 6});
-	out.push({m: 'boat', x: 11, z: -9, s: 1.2, ry: 0.35});
-	out.push({m: 'boat', x: -20, z: -14, s: 1.0, ry: -0.2});
-	out.push({m: 'umb', x: -9, z: -4, s: 1.3, ry: 0.3});
-	out.push({m: 'umb', x: 6, z: -6, s: 1.2});
-	[-3, 3.5, 12.5].forEach((x, i) => out.push({m: 'crate', x, z: -4.5 - i, s: 0.9, ry: i}));
-	for (let i = 0; i < 8; i++) out.push({m: 'rock', x: -22 + rand(i + 21) * 44, z: -3 - rand(i + 4) * 10, s: 0.3 + rand(i) * 0.5, ry: rand(i + 8) * 6});
-	out.push({m: 'palm', x: -10, z: 6, s: 1.1});
-	out.push({m: 'crate', x: 8, z: 7, s: 1.2});
-	return out;
+const groundColors: Record<WorldSpec3d['ground'], [string, string, string]> = {
+	dirt: ['#b48a58', '#6e4e2c', '#e6c896'],
+	asphalt: ['#3f4148', '#1c1d22', '#70727c'],
+	sand: ['#e3cf9c', '#b89c66', '#f6ebc8'],
+	grass: ['#5c8a2e', '#355a1a', '#9cc24c'],
+	regolith: ['#5d5f6b', '#2c2d36', '#9a9cab'],
 };
 
-const placeRumah = (): Place[] => {
-	const out = common();
-	out.push({m: 'house', x: -10, z: -9, s: 2.0, ry: 0.35});
-	out.push({m: 'house', x: 22, z: -20, s: 1.6, ry: -0.5});
-	for (let i = 0; i < 9; i++) out.push({m: 'fence', x: -26 + i * 5.2, z: -4.6, s: 1.2});
-	[[5, -7, 1.4], [14, -10, 1.5], [-22, -8, 1.3]].forEach(([x, z, s], i) => out.push({m: 'papaya', x, z, s, ry: i}));
-	out.push({m: 'crate', x: 3, z: -5.5, s: 1.0});
-	out.push({m: 'crate', x: 4.1, z: -5.6, s: 0.8, ry: 0.4});
-	out.push({m: 'lamp', x: 9, z: -6, s: 1});
-	out.push({m: 'bush', x: -4, z: -5.2, s: 1.0});
-	out.push({m: 'bush', x: 13, z: -5.8, s: 1.1});
-	out.push({m: 'bush', x: -7.5, z: 6.5, s: 1.8});
-	return out;
-};
-
-const placeAngkasa = (): Place[] => {
-	const out: Place[] = [];
-	out.push({m: 'rocket', x: 14, z: -12, s: 2.2});
-	out.push({m: 'rocket', x: -24, z: -30, s: 3.0, ry: 0.4});
-	for (let i = 0; i < 5; i++) out.push({m: 'antenna', x: -22 + i * 11, z: -9 - (i % 2) * 5, s: 1.6, ry: i});
-	for (let i = 0; i < 14; i++) out.push({m: 'crystal', x: -20 + rand(i + 5) * 40, z: -3 - rand(i + 9) * 25, s: 0.7 + rand(i) * 1.2, ry: rand(i + 2) * 6});
-	for (let i = 0; i < 12; i++) out.push({m: 'rock', x: -26 + rand(i + 21) * 52, z: -2 - rand(i + 4) * 30, s: 0.4 + rand(i) * 1.0, ry: rand(i + 8) * 6});
-	out.push({m: 'crate', x: 3, z: -4.5, s: 1.1});
-	out.push({m: 'crystal', x: -8, z: 7, s: 1.8});
-	out.push({m: 'crystal', x: 9, z: 8, s: 2.2});
-	return out;
-};
-
-type Style = {dirt: [string, string, string]; field: Record<ThemeName, string>; mid: number; midNear: number; far: number; near: number; tip: string | null; base: string | null; sea: boolean; space: boolean};
-
-const styles: Record<string, Style> = {
-	default: {dirt: ['#b48a58', '#6e4e2c', '#e6c896'], field: {day: '#86b13c', sunset: '#7a8a3a', night: '#16301c'}, mid: 9000, midNear: 900, far: 5000, near: 2600, tip: null, base: null, sea: false, space: false},
-	pantai: {dirt: ['#e3cf9c', '#b89c66', '#f6ebc8'], field: {day: '#e3cf9c', sunset: '#d9b98a', night: '#2a2a35'}, mid: 700, midNear: 150, far: 0, near: 500, tip: '#d9d083', base: '#7a8a3a', sea: true, space: false},
-	angkasa: {dirt: ['#5d5f6b', '#2c2d36', '#9a9cab'], field: {day: '#4a4c58', sunset: '#4a4c58', night: '#4a4c58'}, mid: 0, midNear: 0, far: 0, near: 0, tip: null, base: null, sea: false, space: true},
+const fieldColors: Record<WorldSpec3d['ground'], Record<ThemeName, string>> = {
+	dirt: {day: '#86b13c', sunset: '#7a8a3a', night: '#16301c'},
+	asphalt: {day: '#4a4c54', sunset: '#4a4048', night: '#14151c'},
+	sand: {day: '#e3cf9c', sunset: '#d9b98a', night: '#2a2a35'},
+	grass: {day: '#5c8a2e', sunset: '#6a7c30', night: '#10261a'},
+	regolith: {day: '#4a4c58', sunset: '#4a4c58', night: '#4a4c58'},
 };
 
 const Prop: React.FC<{scene: THREE.Object3D; p: Place; shadows: boolean}> = ({scene, p, shadows}) => {
@@ -365,10 +248,10 @@ const Grass: React.FC<{
 	return <primitive object={mesh} />;
 };
 
-const Pebbles: React.FC = () => {
+const Pebbles: React.FC<{color: string}> = ({color}) => {
 	const mesh = useMemo(() => {
 		const n = 260;
-		const m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshStandardMaterial({color: '#8c7a62', roughness: 1}), n);
+		const m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshStandardMaterial({color, roughness: 1}), n);
 		const mtx = new THREE.Matrix4();
 		const q = new THREE.Quaternion();
 		const e = new THREE.Euler();
@@ -381,7 +264,7 @@ const Pebbles: React.FC = () => {
 		}
 		m.frustumCulled = false;
 		return m;
-	}, []);
+	}, [color]);
 	return <primitive object={mesh} />;
 };
 
@@ -404,7 +287,7 @@ const Sky: React.FC<{pal: Palette}> = ({pal}) => {
 	);
 };
 
-const Clouds: React.FC<{pal: Palette; t: number; total: number}> = ({pal, t, total}) => {
+const Clouds: React.FC<{pal: Palette; t: number; total: number; dense: boolean}> = ({pal, t, total, dense}) => {
 	const tex = useMemo(() => {
 		const c = document.createElement('canvas');
 		c.width = c.height = 128;
@@ -420,8 +303,8 @@ const Clouds: React.FC<{pal: Palette; t: number; total: number}> = ({pal, t, tot
 	const drift = Math.sin((t / total) * Math.PI * 2) * 6;
 	const clusters = useMemo(() => {
 		const out: {x: number; y: number; w: number; puffs: {dx: number; dy: number; s: number}[]}[] = [];
-		for (let i = 0; i < 9; i++) {
-			const w = 40 + rand(i + 3) * 50;
+		for (let i = 0; i < (dense ? 18 : 9); i++) {
+			const w = (dense ? 70 : 40) + rand(i + 3) * 50;
 			out.push({
 				x: -110 + rand(i) * 220,
 				y: 18 + rand(i + 5) * 55,
@@ -430,7 +313,7 @@ const Clouds: React.FC<{pal: Palette; t: number; total: number}> = ({pal, t, tot
 			});
 		}
 		return out;
-	}, []);
+	}, [dense]);
 	return (
 		<group position={[drift, 0, -230]}>
 			{clusters.map((c, i) => (
@@ -496,47 +379,86 @@ const Rig: React.FC<{x: number; y: number; z: number}> = ({x, y, z}) => {
 	return null;
 };
 
+const Smoke: React.FC<{xs: number[]; t: number; total: number}> = ({xs, t, total}) => {
+	const tex = useMemo(() => {
+		const c = document.createElement('canvas');
+		c.width = c.height = 128;
+		const g = c.getContext('2d')!;
+		const grad = g.createRadialGradient(64, 64, 2, 64, 64, 62);
+		grad.addColorStop(0, 'rgba(255,255,255,0.9)');
+		grad.addColorStop(1, 'rgba(255,255,255,0)');
+		g.fillStyle = grad;
+		g.fillRect(0, 0, 128, 128);
+		return new THREE.CanvasTexture(c);
+	}, []);
+	return (
+		<group position={[0, GROUND_Y, -150]}>
+			{xs.map((x, i) =>
+				new Array(14).fill(0).map((_, k) => {
+					// Periodik: tiap gumpalan naik, lalu mengulang
+					const ph = (k / 14 + (t / total) * 3) % 1;
+					return (
+						<sprite key={`${i}-${k}`} position={[x + Math.sin(ph * 5 + k) * 3 + ph * 8, ph * 46, 0]} scale={[7 + ph * 14, 7 + ph * 14, 1]}>
+							<spriteMaterial map={tex} color="#2a2a2e" transparent depthWrite={false} fog={false} opacity={0.62 * (1 - ph * 0.6)} />
+						</sprite>
+					);
+				}),
+			)}
+		</group>
+	);
+};
+
 const Content: React.FC<{
 	layer: LayerName;
-	world: WorldName;
+	spec: WorldSpec3d;
 	theme: ThemeName;
 	camera: Camera;
 	t: number;
 	total: number;
-}> = ({layer, world, theme, camera, t, total}) => {
-	const urls = MODELS.map((m) => staticFile(`omni3d/${m}.glb`));
+}> = ({layer, spec, theme, camera, t, total}) => {
+	const urls = spec.models.map((m) => staticFile(`omni3d/${m}.glb`));
 	const gltfs = useLoader(GLTFLoader, urls);
 	const models = useMemo(() => {
-		const r = {} as Record<ModelName, THREE.Object3D>;
-		MODELS.forEach((m, i) => (r[m] = gltfs[i].scene));
+		const r: Record<string, THREE.Object3D> = {};
+		spec.models.forEach((m, i) => (r[m] = gltfs[i].scene));
 		return r;
-	}, [gltfs]);
-	const st = styles[world] ?? styles.default;
-	const dirt = useMemo(() => dirtTexture(st.dirt), [st]);
+	}, [gltfs, spec]);
+	const dirt = useMemo(() => dirtTexture(groundColors[spec.ground]), [spec.ground]);
 
-	const pal = st.space ? spacePalette : palettes[theme];
+	const skyKey = spec.sky ?? theme;
+	const pal = skyKey === 'space' ? spacePalette : skyKey === 'overcast' ? overcastPalette : palettes[skyKey];
+	const night = skyKey === 'night' || skyKey === 'space';
+	const fieldTheme: ThemeName = skyKey === 'night' || skyKey === 'space' ? 'night' : skyKey === 'sunset' ? 'sunset' : 'day';
+	const fieldColor = fieldColors[spec.ground][fieldTheme];
+
 	const places = useMemo(() => {
-		const f: Record<string, () => Place[]> = {kota: placeKota, hutan: placeHutan, pantai: placePantai, rumah: placeRumah, angkasa: placeAngkasa};
-		return (f[world] ?? placeSawah)();
-	}, [world]);
-	const tip = st.tip ?? pal.tip;
-	const base = st.base ?? pal.base;
+		const out: Place[] = spec.props.map((p) => ({...p}));
+		spec.scatter.forEach((g, gi) => {
+			for (let i = 0; i < g.count; i++) {
+				const r = (n: number) => rand(g.seed * 131 + i * 7 + n + gi);
+				out.push({m: g.m, x: g.x[0] + r(1) * (g.x[1] - g.x[0]), z: g.z[0] + r(2) * (g.z[1] - g.z[0]), s: g.s[0] + r(3) * (g.s[1] - g.s[0]), ry: r(4) * 6.28});
+			}
+		});
+		return out.filter((p) => spec.models.includes(p.m));
+	}, [spec]);
 	const mine = places.filter((p) => layerOf(p.z) === layer);
 
 	const cx = (camera.fx - 540) / PPU;
 	const cy = -(camera.fy - 960) / PPU;
 	const cz = D0 / camera.s;
-	const night = theme === 'night';
-	const showStars = night || st.space;
-	const fieldColor = st.field[theme];
+	const gr = spec.grass;
+	const d = gr ? gr.density : 0;
+	const tip = gr?.tip ?? pal.tip;
+	const base = gr?.base ?? pal.base;
 	const water = (
 		<meshStandardMaterial color={night ? '#0e2a4a' : '#2aa7cf'} roughness={0.25} metalness={0.1} emissive={night ? '#000000' : '#0b4a66'} emissiveIntensity={0.35} />
 	);
+	const roadTone = night ? '#101220' : '#2e3037';
 
 	return (
 		<>
 			<Rig x={cx} y={cy} z={cz} />
-			<fog attach="fog" args={[pal.fog, 40, 240]} />
+			<fog attach="fog" args={[pal.fog, 40, skyKey === 'overcast' ? 190 : 240]} />
 			<hemisphereLight args={[pal.hemiSky, pal.hemiGround, pal.hemi]} />
 			<directionalLight
 				color={pal.sunC}
@@ -552,19 +474,19 @@ const Content: React.FC<{
 				shadow-camera-far={90}
 				shadow-bias={-0.0006}
 			/>
-			{night && layer === 'mid' ? (
+			{skyKey === 'night' && layer === 'mid' ? (
 				<>
-					<pointLight color={world === 'hutan' ? '#6ff0e0' : '#ffcf86'} intensity={80} distance={26} position={[-6, GROUND_Y + 5, 2]} />
-					<pointLight color={world === 'hutan' ? '#7cffd8' : '#ffcf86'} intensity={80} distance={26} position={[8, GROUND_Y + 5, 2]} />
+					<pointLight color="#ffcf86" intensity={80} distance={26} position={[-6, GROUND_Y + 5, 2]} />
+					<pointLight color="#ffcf86" intensity={80} distance={26} position={[8, GROUND_Y + 5, 2]} />
 				</>
 			) : null}
 
 			{layer === 'far' ? (
 				<>
 					<Sky pal={pal} />
-					{st.space ? null : <Clouds pal={pal} t={t} total={total} />}
-					{showStars ? <Stars t={t} total={total} /> : null}
-					{st.space ? (
+					{skyKey === 'space' ? null : <Clouds pal={pal} t={t} total={total} dense={skyKey === 'overcast'} />}
+					{night ? <Stars t={t} total={total} /> : null}
+					{skyKey === 'space' ? (
 						<>
 							<mesh position={[-60, 40, -230]}>
 								<sphereGeometry args={[48, 40, 40]} />
@@ -580,30 +502,28 @@ const Content: React.FC<{
 							</mesh>
 						</>
 					) : null}
-					{night && !st.space ? (
+					{skyKey === 'night' ? (
 						<mesh position={[26, 38, -200]}>
 							<sphereGeometry args={[7, 24, 24]} />
 							<meshBasicMaterial color="#f3f0d8" fog={false} />
 						</mesh>
 					) : null}
-					{/* Dataran jauh sampai cakrawala */}
+					{spec.smoke.length ? <Smoke xs={spec.smoke} t={t} total={total} /> : null}
 					<mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y - 0.02, -170]}>
 						<planeGeometry args={[900, 270]} />
-						{st.sea ? water : <meshStandardMaterial color={fieldColor} roughness={1} />}
+						{spec.sea ? water : <meshStandardMaterial color={fieldColor} roughness={1} />}
 					</mesh>
-					{st.far > 0 ? <Grass count={st.far} x={[-90, 90]} z={[-120, FAR_Z + 6]} h={[0.8, 1.4]} w={0.18} seed={9000} t={t} total={total} tip={tip} base={base} phase={1} /> : null}
+					{d > 0 ? <Grass count={Math.round(5000 * d)} x={[-90, 90]} z={[-120, FAR_Z + 6]} h={[0.8, 1.4]} w={0.18} seed={9000} t={t} total={total} tip={tip} base={base} phase={1} /> : null}
 				</>
 			) : null}
 
 			{layer === 'mid' ? (
 				<>
-					{/* Tanah pasir di sekitar panggung */}
 					<mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y - 0.01, -6]} receiveShadow>
 						<planeGeometry args={[90, 64]} />
 						<meshStandardMaterial map={dirt} roughness={1} />
 					</mesh>
-					{/* Hamparan padi/rumput di belakang tanah */}
-					{st.sea ? (
+					{spec.sea ? (
 						<>
 							<mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y + 0.06, -26]}>
 								<planeGeometry args={[400, 24]} />
@@ -620,14 +540,33 @@ const Content: React.FC<{
 							<meshStandardMaterial color={fieldColor} roughness={1} />
 						</mesh>
 					)}
-					<Pebbles />
-					{st.mid > 0 ? <Grass count={st.mid} x={[-34, 34]} z={st.sea ? [-14, -5] : [-31, -5]} h={[0.9, 1.6]} w={0.1} seed={100} t={t} total={total} tip={tip} base={base} phase={0} /> : null}
-					{st.midNear > 0 ? <Grass count={st.midNear} x={[-22, 22]} z={[-5, 2.4]} h={[0.25, 0.6]} w={0.07} seed={5000} t={t} total={total} tip={tip} base={base} phase={2} /> : null}
+					{spec.road ? (
+						<>
+							{/* Trotoar / tepi jalan di belakang panggung */}
+							<mesh position={[0, GROUND_Y + 0.09, -10]} receiveShadow>
+								<boxGeometry args={[400, 0.18, 4]} />
+								<meshStandardMaterial color={night ? '#2b2f42' : '#8d909c'} roughness={0.9} />
+							</mesh>
+							{new Array(40).fill(0).map((_, i) => (
+								<mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[-80 + i * 4.2, GROUND_Y + 0.02, -3.6]}>
+									<planeGeometry args={[2.2, 0.22]} />
+									<meshStandardMaterial color="#e8d36a" roughness={0.8} />
+								</mesh>
+							))}
+							<mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y + 0.012, -7.2]}>
+								<planeGeometry args={[400, 0.25]} />
+								<meshStandardMaterial color={roadTone} roughness={1} />
+							</mesh>
+						</>
+					) : null}
+					<Pebbles color={spec.ground === 'asphalt' ? '#6a6a70' : spec.ground === 'regolith' ? '#7d7d88' : spec.ground === 'sand' ? '#c9b283' : '#8c7a62'} />
+					{d > 0 ? <Grass count={Math.round(9000 * d)} x={[-34, 34]} z={spec.sea ? [-14, -5] : [-31, -5]} h={[0.9, 1.6]} w={0.1} seed={100} t={t} total={total} tip={tip} base={base} phase={0} /> : null}
+					{d > 0 ? <Grass count={Math.round(900 * d)} x={[-22, 22]} z={[-5, 2.4]} h={[0.25, 0.6]} w={0.07} seed={5000} t={t} total={total} tip={tip} base={base} phase={2} /> : null}
 				</>
 			) : null}
 
-			{layer === 'near' && st.near > 0 ? (
-				<Grass count={st.near} x={[-13, 13]} z={[6, 17]} h={[0.3, 1.0]} w={0.15} seed={20000} t={t} total={total} tip={tip} base={base} phase={3} />
+			{layer === 'near' && d > 0 ? (
+				<Grass count={Math.round(2600 * d)} x={[-13, 13]} z={[6, 17]} h={[0.3, 1.0]} w={0.15} seed={20000} t={t} total={total} tip={tip} base={base} phase={3} />
 			) : null}
 
 			{mine.map((p, i) => (
@@ -641,12 +580,12 @@ const blurFor: Record<LayerName, number> = {far: 2.5, mid: 0, near: 9};
 
 const Layer: React.FC<{
 	layer: LayerName;
-	world: WorldName;
+	spec: WorldSpec3d;
 	theme: ThemeName;
 	camera: Camera;
 	t: number;
 	total: number;
-}> = ({layer, world, theme, camera, t, total}) => {
+}> = ({layer, spec, theme, camera, t, total}) => {
 	return (
 		<AbsoluteFill style={blurFor[layer] ? {filter: `blur(${blurFor[layer]}px)`} : undefined}>
 			<ThreeCanvas
@@ -657,13 +596,13 @@ const Layer: React.FC<{
 				camera={{fov: FOV, near: 0.1, far: 500, position: [0, 0, D0]}}
 				style={{position: 'absolute', inset: 0}}
 			>
-				<Content layer={layer} world={world} theme={theme} camera={camera} t={t} total={total} />
+				<Content layer={layer} spec={spec} theme={theme} camera={camera} t={t} total={total} />
 			</ThreeCanvas>
 		</AbsoluteFill>
 	);
 };
 
-type Props = {world: WorldName; theme: ThemeName; camera: Camera; t: number; total: number};
+type Props = {spec: WorldSpec3d; theme: ThemeName; camera: Camera; t: number; total: number};
 
 /** Lapisan belakang: langit, cakrawala, tanah dan benda di panggung. Digambar di bawah tokoh. */
 export const World3D: React.FC<Props> = (p) => (
@@ -673,7 +612,7 @@ export const World3D: React.FC<Props> = (p) => (
 	</AbsoluteFill>
 );
 
-/** Lapisan depan yang blur kuat (rumput depan). Digambar di atas tokoh. */
+/** Lapisan depan yang blur kuat. Digambar di atas tokoh. */
 export const World3DNear: React.FC<Props> = (p) => (
 	<AbsoluteFill style={{pointerEvents: 'none'}}>
 		<Layer layer="near" {...p} />

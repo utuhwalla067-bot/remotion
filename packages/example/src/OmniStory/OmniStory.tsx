@@ -15,7 +15,7 @@ import {
 import {Character} from './Character';
 import {ZombieAntInset} from './Insets';
 import {Foreground, Scenery} from './Scenery';
-import {WORLDS_3D, World3D, World3DNear} from './World3D';
+import {resolveSpec3d, World3D, World3DNear} from './World3D';
 import type {Camera} from './Scenery';
 import {SocialBar} from './SocialBar';
 import {
@@ -237,6 +237,7 @@ const SceneView: React.FC<{
 	};
 	const roll = from.r + (to.r - from.r) * p;
 	const world = scene.world ?? props.world;
+	const spec3d = resolveSpec3d(scene.world3d ?? props.world3d ?? world, props.worlds3d);
 
 	const speakingNow = frame >= 4 && frame < duration * 0.85;
 	const lastScene = index === props.scenes.length - 1;
@@ -249,9 +250,9 @@ const SceneView: React.FC<{
 					transform: `rotate(${roll}deg) scale(${1 + Math.abs(roll) * 0.04})`,
 				}}
 			>
-			{WORLDS_3D.includes(world) ? (
+			{spec3d ? (
 				<World3D
-					world={world}
+					spec={spec3d}
 					theme={props.theme}
 					camera={camera}
 					t={t}
@@ -299,9 +300,9 @@ const SceneView: React.FC<{
 					/>
 				</g>
 			</svg>
-			{WORLDS_3D.includes(world) ? (
+			{spec3d ? (
 				<World3DNear
-					world={world}
+					spec={spec3d}
 					theme={props.theme}
 					camera={camera}
 					t={t}

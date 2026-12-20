@@ -57,8 +57,16 @@ Aturan kalimat: bahasa santai sesuai user, maks 12 kata per scene, satu ide per 
 
 Aturan: minimal 3 jenis kamera berbeda, tidak ada dua scene berurutan dengan kamera sama, hook memakai `closeA/closeB/pushIn`, punchline memakai `closeX` atau `pushIn`, ekspresi mengikuti isi kalimat (`shock`, `smug`, `laugh`, `grumpy`, `happy`, `neutral`).
 
-### Dunia 3D (Sculta)
-Semua dunia (`sawah, kota, hutan, pantai, rumah, angkasa`) dirender 3D oleh `World3D.tsx` dengan fondasi yang sama dengan video referensi: kamera rendah, langit + awan, cakrawala datar dengan kelapa, tanah berkerikil, rumput padat, rumput depan blur (depth of field). Tema cerita hanya mengganti set dressing (model `.glb` dari Sculta di `public/omni3d/`). Untuk tema baru: buat modelnya dengan Sculta (`mcp__sculta__eval`, ekspor `.glb` Y-up ke `public/omni3d/`), daftarkan di `MODELS` dan buat fungsi `place<Tema>` di `World3D.tsx`. Render 3D lambat (~1 frame/detik di 4 core); jalankan di latar belakang.
+### Dunia 3D per cerita (Sculta) — WAJIB
+Dunia 3D HARUS mengikuti tema/alur cerita dan dibuat dengan Sculta untuk setiap cerita. Jangan memakai dunia kebun pepaya dari video contoh dan jangan hanya memilih preset; preset (`Worlds3dPresets.ts`) hanyalah titik awal/cadangan. Yang diambil dari video contoh hanyalah GRAFIKNYA: kamera rendah, cahaya semi-realistis dengan bayangan lembut, langit + awan, tanah bertekstur dan kerikil, kabut jauh, depth of field (lapis jauh blur ringan, lapis depan blur kuat), rumput/gulma bergoyang bila cocok. Semua itu sudah ditangani `World3D.tsx`; kamu hanya menentukan isinya.
+
+Langkah (setelah naskah jadi, sebelum render):
+1. Tulis daftar isi dunia dari alur cerita (tempat tiap scene, benda khas, suasana). Contoh zombie: jalan kota sepi, ruko, bus mogok, barikade karung pasir, puing, kantong sampah, lampu lalu lintas, asap di cakrawala, sosok zombie di kejauhan, langit mendung.
+2. Buat model benda khas dengan `mcp__sculta__eval` (Z-up, meter; satu `union` per benda; gunakan `mat(...)` untuk warna, `emissive` untuk lampu/jendela). Catatan sintaks: tidak ada list comprehension bersarang dan tidak ada indeks literal list; pakai satu loop `range(n)` dengan `//` dan `%`. Ekspor tiap benda dengan `mcp__sculta__export` ke `packages/example/public/omni3d/<slug>/<nama>.glb`. Model generik yang sudah ada (`bld, b_wide, tower, lamp, car, trcone, barr, dump, pine, rock, mush, gmush, logb, bush, palm, house, papaya, boat, umb, crate, fence, rocket, crystal, antenna`) boleh dipakai ulang, tetapi dunia harus punya benda khas cerita buatan baru.
+3. Tulis spesifikasi dunia di `props.worlds3d.<kunci>` (skema `worldSpec3dSchema`): `models`, `sky` (day/overcast/sunset/night/space), `ground` (dirt/asphalt/sand/grass/regolith), `road`, `sea`, `grass`, `smoke`, `props` (penempatan satu per satu), `scatter` (sebaran acak). x ke kanan, z negatif = di belakang panggung, z=0 tempat tokoh, z>2.5 = depan tokoh (blur). Pasang `props.world3d` = kunci itu, dan `scenes[i].world3d` bila scene pindah tempat (buat spesifikasi kedua untuk tempat itu).
+4. Render still beberapa scene dan LIHAT hasilnya: tokoh tidak tertutup benda, tema terbaca jelas, tidak ada langit/tanah kosong.
+Contoh lengkap: `examples/zombie-props.json` (kunci `zombieCity`, model di `public/omni3d/zombie/`).
+Render 3D lambat (~1 frame/detik di 4 core): jalankan di latar belakang dengan `setsid nohup`.
 
 ### Inset visual (opsional)
 `scenes[i].inset` memunculkan gelembung "kaca pembesar" di atas adegan untuk objek yang dibahas. Saat ini tersedia `"zombieAnt"` (semut zombie + jamur Ophiocordyceps, muncul di frame lokal 44). Bawaan `null`.

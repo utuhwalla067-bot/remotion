@@ -1,6 +1,366 @@
 {
   "channel": "OmniSpotClips",
   "world": "kota",
+  "world3d": "zombieCity",
+  "worlds3d": {
+    "zombieCity": {
+      "models": [
+        "zombie/shop",
+        "zombie/bus",
+        "zombie/tlight",
+        "zombie/rubble",
+        "zombie/sandwall",
+        "zombie/sign",
+        "zombie/tbag",
+        "zombie/zombie",
+        "bld",
+        "b_wide",
+        "tower",
+        "lamp",
+        "car",
+        "trcone",
+        "barr",
+        "dump"
+      ],
+      "sky": "overcast",
+      "ground": "asphalt",
+      "road": true,
+      "sea": false,
+      "grass": {
+        "density": 0.12,
+        "tip": "#a8b060",
+        "base": "#3a4a22"
+      },
+      "smoke": [
+        -45,
+        20,
+        75
+      ],
+      "props": [
+        {
+          "m": "zombie/shop",
+          "x": -26,
+          "z": -17,
+          "s": 1.2,
+          "ry": 0
+        },
+        {
+          "m": "zombie/shop",
+          "x": -17.5,
+          "z": -17,
+          "s": 1.3,
+          "ry": 0
+        },
+        {
+          "m": "zombie/shop",
+          "x": -9,
+          "z": -17,
+          "s": 1.2,
+          "ry": 0
+        },
+        {
+          "m": "zombie/shop",
+          "x": -0.5,
+          "z": -17,
+          "s": 1.3,
+          "ry": 0
+        },
+        {
+          "m": "zombie/shop",
+          "x": 8,
+          "z": -17,
+          "s": 1.2,
+          "ry": 0
+        },
+        {
+          "m": "zombie/shop",
+          "x": 16.5,
+          "z": -17,
+          "s": 1.3,
+          "ry": 0
+        },
+        {
+          "m": "zombie/shop",
+          "x": 25,
+          "z": -17,
+          "s": 1.2,
+          "ry": 0
+        },
+        {
+          "m": "zombie/bus",
+          "x": 15,
+          "z": -8.5,
+          "s": 1.15,
+          "ry": 2.95
+        },
+        {
+          "m": "car",
+          "x": -12,
+          "z": -7,
+          "s": 1.15,
+          "ry": 0.3
+        },
+        {
+          "m": "car",
+          "x": 2,
+          "z": -9.2,
+          "s": 1.15,
+          "ry": 3
+        },
+        {
+          "m": "car",
+          "x": -26,
+          "z": -8,
+          "s": 1.15,
+          "ry": -0.2
+        },
+        {
+          "m": "zombie/sandwall",
+          "x": -6,
+          "z": -5.4,
+          "s": 1.3,
+          "ry": 0
+        },
+        {
+          "m": "zombie/sandwall",
+          "x": 7,
+          "z": -5.6,
+          "s": 1.3,
+          "ry": 0.15
+        },
+        {
+          "m": "barr",
+          "x": -1,
+          "z": -5.2,
+          "s": 1.3,
+          "ry": 0.2
+        },
+        {
+          "m": "zombie/tlight",
+          "x": 20,
+          "z": -5.5,
+          "s": 1,
+          "ry": 0
+        },
+        {
+          "m": "zombie/sign",
+          "x": -16,
+          "z": -5,
+          "s": 1,
+          "ry": 0
+        },
+        {
+          "m": "lamp",
+          "x": -20,
+          "z": -5.5,
+          "s": 1,
+          "ry": 0
+        },
+        {
+          "m": "lamp",
+          "x": -3,
+          "z": -6,
+          "s": 1,
+          "ry": 0
+        },
+        {
+          "m": "lamp",
+          "x": 12,
+          "z": -5.5,
+          "s": 1,
+          "ry": 0
+        },
+        {
+          "m": "dump",
+          "x": -14,
+          "z": -6.8,
+          "s": 1.2,
+          "ry": 0
+        },
+        {
+          "m": "dump",
+          "x": 22,
+          "z": -7.5,
+          "s": 1.2,
+          "ry": 0
+        },
+        {
+          "m": "zombie/rubble",
+          "x": -9.5,
+          "z": -4.5,
+          "s": 1.3,
+          "ry": 0
+        },
+        {
+          "m": "zombie/rubble",
+          "x": 10,
+          "z": -4.6,
+          "s": 1.2,
+          "ry": 0
+        },
+        {
+          "m": "zombie/zombie",
+          "x": -14,
+          "z": -9,
+          "s": 1.5,
+          "ry": 0.3
+        },
+        {
+          "m": "zombie/zombie",
+          "x": -4,
+          "z": -12,
+          "s": 1.4,
+          "ry": -0.4
+        },
+        {
+          "m": "zombie/zombie",
+          "x": 8,
+          "z": -10.5,
+          "s": 1.5,
+          "ry": 0.2
+        },
+        {
+          "m": "zombie/zombie",
+          "x": 19,
+          "z": -12,
+          "s": 1.4,
+          "ry": 0.6
+        },
+        {
+          "m": "zombie/zombie",
+          "x": -24,
+          "z": -11,
+          "s": 1.5,
+          "ry": 0
+        },
+        {
+          "m": "zombie/tbag",
+          "x": -6.4,
+          "z": 6,
+          "s": 1.8,
+          "ry": 0
+        },
+        {
+          "m": "zombie/rubble",
+          "x": 9,
+          "z": 6.5,
+          "s": 1.6,
+          "ry": 0.4
+        },
+        {
+          "m": "trcone",
+          "x": -9,
+          "z": 7,
+          "s": 1.6,
+          "ry": 0
+        }
+      ],
+      "scatter": [
+        {
+          "m": "b_wide",
+          "count": 8,
+          "x": [
+            -50,
+            50
+          ],
+          "z": [
+            -30,
+            -24
+          ],
+          "s": [
+            1.4,
+            2
+          ],
+          "seed": 3
+        },
+        {
+          "m": "bld",
+          "count": 10,
+          "x": [
+            -60,
+            60
+          ],
+          "z": [
+            -52,
+            -36
+          ],
+          "s": [
+            1.5,
+            2.4
+          ],
+          "seed": 4
+        },
+        {
+          "m": "tower",
+          "count": 9,
+          "x": [
+            -70,
+            70
+          ],
+          "z": [
+            -120,
+            -70
+          ],
+          "s": [
+            1.8,
+            3
+          ],
+          "seed": 5
+        },
+        {
+          "m": "zombie/tbag",
+          "count": 16,
+          "x": [
+            -22,
+            22
+          ],
+          "z": [
+            -6.5,
+            -2.5
+          ],
+          "s": [
+            0.8,
+            1.2
+          ],
+          "seed": 6
+        },
+        {
+          "m": "trcone",
+          "count": 5,
+          "x": [
+            -12,
+            12
+          ],
+          "z": [
+            -4.5,
+            -2
+          ],
+          "s": [
+            1,
+            1.3
+          ],
+          "seed": 7
+        },
+        {
+          "m": "zombie/zombie",
+          "count": 6,
+          "x": [
+            -30,
+            30
+          ],
+          "z": [
+            -26,
+            -20
+          ],
+          "s": [
+            1.1,
+            1.3
+          ],
+          "seed": 8
+        }
+      ]
+    }
+  },
   "theme": "day",
   "musicSrc": "omni/zombie/music60.mp3",
   "musicVolume": 0.4,
@@ -29,6 +389,7 @@
       "expressionB": "smug",
       "camera": "closeA",
       "world": null,
+      "world3d": null,
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/s1.mp3",
       "voiceDurationInFrames": null,
@@ -57,6 +418,7 @@
       "expressionB": "smug",
       "camera": "medium",
       "world": null,
+      "world3d": null,
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/s2.mp3",
       "voiceDurationInFrames": null,
@@ -86,6 +448,7 @@
       "expressionB": "smug",
       "camera": "high",
       "world": null,
+      "world3d": null,
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/s3.mp3",
       "voiceDurationInFrames": null,
@@ -112,6 +475,7 @@
       "expressionB": "smug",
       "camera": "closeB",
       "world": null,
+      "world3d": null,
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/n1.mp3",
       "voiceDurationInFrames": null,
@@ -139,6 +503,7 @@
       "expressionB": "happy",
       "camera": "over",
       "world": null,
+      "world3d": null,
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/s4.mp3",
       "voiceDurationInFrames": null,
@@ -168,6 +533,7 @@
       "expressionB": "smug",
       "camera": "medium",
       "world": null,
+      "world3d": null,
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/s5.mp3",
       "voiceDurationInFrames": null,
@@ -197,6 +563,7 @@
       "expressionB": "smug",
       "camera": "low",
       "world": null,
+      "world3d": null,
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/n2.mp3",
       "voiceDurationInFrames": null,
@@ -223,6 +590,7 @@
       "expressionB": "happy",
       "camera": "pushIn",
       "world": null,
+      "world3d": null,
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/n3.mp3",
       "voiceDurationInFrames": null,
@@ -253,6 +621,7 @@
       "expressionB": "neutral",
       "camera": "dutch",
       "world": null,
+      "world3d": null,
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/s6.mp3",
       "voiceDurationInFrames": null,
@@ -286,6 +655,7 @@
       "expressionB": "smug",
       "camera": "closeB",
       "world": null,
+      "world3d": null,
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/s7.mp3",
       "voiceDurationInFrames": null,
@@ -315,6 +685,7 @@
       "expressionB": "smug",
       "camera": "medium",
       "world": null,
+      "world3d": null,
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/n5.mp3",
       "voiceDurationInFrames": null,
@@ -341,6 +712,7 @@
       "expressionB": "smug",
       "camera": "over",
       "world": null,
+      "world3d": null,
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/n6.mp3",
       "voiceDurationInFrames": null,
@@ -373,6 +745,7 @@
       "expressionB": "laugh",
       "camera": "pullOut",
       "world": "hutan",
+      "world3d": "hutan",
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/s8.mp3",
       "voiceDurationInFrames": null,
@@ -402,6 +775,7 @@
       "expressionB": "laugh",
       "camera": "closeA",
       "world": null,
+      "world3d": null,
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/n7.mp3",
       "voiceDurationInFrames": null,
@@ -429,6 +803,7 @@
       "expressionB": "smug",
       "camera": "closeB",
       "world": null,
+      "world3d": null,
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/s9.mp3",
       "voiceDurationInFrames": null,

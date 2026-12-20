@@ -22,6 +22,46 @@ export const worldSchema = z.enum([
 	'angkasa',
 ]);
 
+const rangeSchema = z.tuple([z.number(), z.number()]);
+
+/**
+ * Spesifikasi dunia 3D untuk SATU cerita. Model benda dibuat dengan Sculta per
+ * cerita (public/omni3d/<slug>/*.glb); di sini hanya ditata. Grafik (cahaya,
+ * bayangan, depth of field, tekstur tanah, langit) tetap bergaya video referensi,
+ * tetapi isi dunianya mengikuti tema cerita.
+ */
+export const worldSpec3dSchema = z.object({
+	/** Nama file model tanpa ekstensi, relatif ke public/omni3d/ (mis. "zombie/shop") */
+	models: z.array(z.string()),
+	/** `null` = ikut `theme` (day / sunset / night) */
+	sky: z.enum(['day', 'overcast', 'sunset', 'night', 'space']).nullable(),
+	ground: z.enum(['dirt', 'asphalt', 'sand', 'grass', 'regolith']),
+	/** Marka jalan + trotoar di belakang panggung */
+	road: z.boolean(),
+	sea: z.boolean(),
+	/** `null` = tanpa rumput. density 0-1 */
+	grass: z
+		.object({density: z.number().min(0).max(1), tip: z.string().nullable(), base: z.string().nullable()})
+		.nullable(),
+	/** Posisi x kolom asap hitam di cakrawala */
+	smoke: z.array(z.number()),
+	/** Penempatan satu per satu. x kanan, z menjauh dari kamera (negatif = belakang panggung; 0 = tempat tokoh) */
+	props: z.array(
+		z.object({m: z.string(), x: z.number(), z: z.number(), s: z.number(), ry: z.number()}),
+	),
+	/** Sebaran acak */
+	scatter: z.array(
+		z.object({
+			m: z.string(),
+			count: z.number().int().min(1).max(200),
+			x: rangeSchema,
+			z: rangeSchema,
+			s: rangeSchema,
+			seed: z.number().int(),
+		}),
+	),
+});
+
 export const sfxSchema = z.object({
 	/** Path relatif ke folder public/ atau URL */
 	src: z.string(),
@@ -51,6 +91,8 @@ export const sceneSchema = z.object({
 	]),
 	/** `null` = ikut dunia global (`world` di props) */
 	world: worldSchema.nullable(),
+	/** Kunci dunia 3D (di `worlds3d` atau preset). `null` = ikut `world3d` global */
+	world3d: z.string().nullable(),
 	/** `null` = durasi dihitung otomatis (dari voice over kalau ada, kalau tidak dari panjang teks) */
 	durationInFrames: z.number().int().min(15).nullable(),
 	/** File voice over scene ini. `null` = tanpa suara */
@@ -83,6 +125,10 @@ export const omniStorySchema = z.object({
 	characterB: characterSchema,
 	/** Dunia default. Tiap scene boleh menimpa lewat `world` miliknya. */
 	world: worldSchema,
+	/** Kunci dunia 3D default. `null` = pakai preset sesuai `world` */
+	world3d: z.string().nullable(),
+	/** Dunia 3D khusus cerita ini (dibuat per cerita dengan Sculta) */
+	worlds3d: z.record(z.string(), worldSpec3dSchema),
 	theme: z.enum(['day', 'sunset', 'night']),
 	/** File musik latar (di-loop otomatis). `null` = tanpa musik */
 	musicSrc: z.string().nullable(),
@@ -98,6 +144,7 @@ export const omniStorySchema = z.object({
 	bottomSafe: z.number().min(0).max(600),
 });
 
+export type WorldSpec3d = z.infer<typeof worldSpec3dSchema>;
 export type OmniWorld = z.infer<typeof worldSchema>;
 export type OmniScene = z.infer<typeof sceneSchema>;
 export type OmniStoryProps = z.infer<typeof omniStorySchema>;
@@ -105,6 +152,8 @@ export type OmniStoryProps = z.infer<typeof omniStorySchema>;
 export const omniStoryDefaultProps: OmniStoryProps = {
 	channel: 'OmniSpotClips',
 	world: 'sawah',
+	world3d: null,
+	worlds3d: {},
 	theme: 'day',
 	musicSrc: null,
 	musicVolume: 0.5,
@@ -133,6 +182,7 @@ export const omniStoryDefaultProps: OmniStoryProps = {
 			expressionB: 'smug',
 			camera: 'wide',
 			world: null,
+			world3d: null,
 			durationInFrames: null,
 			voiceSrc: null,
 			voiceDurationInFrames: null,
@@ -147,6 +197,7 @@ export const omniStoryDefaultProps: OmniStoryProps = {
 			expressionB: 'happy',
 			camera: 'medium',
 			world: null,
+			world3d: null,
 			durationInFrames: null,
 			voiceSrc: null,
 			voiceDurationInFrames: null,
@@ -161,6 +212,7 @@ export const omniStoryDefaultProps: OmniStoryProps = {
 			expressionB: 'grumpy',
 			camera: 'closeA',
 			world: null,
+			world3d: null,
 			durationInFrames: null,
 			voiceSrc: null,
 			voiceDurationInFrames: null,
@@ -175,6 +227,7 @@ export const omniStoryDefaultProps: OmniStoryProps = {
 			expressionB: 'smug',
 			camera: 'closeB',
 			world: null,
+			world3d: null,
 			durationInFrames: null,
 			voiceSrc: null,
 			voiceDurationInFrames: null,
@@ -189,6 +242,7 @@ export const omniStoryDefaultProps: OmniStoryProps = {
 			expressionB: 'happy',
 			camera: 'low',
 			world: null,
+			world3d: null,
 			durationInFrames: null,
 			voiceSrc: null,
 			voiceDurationInFrames: null,
@@ -203,6 +257,7 @@ export const omniStoryDefaultProps: OmniStoryProps = {
 			expressionB: 'smug',
 			camera: 'medium',
 			world: null,
+			world3d: null,
 			durationInFrames: null,
 			voiceSrc: null,
 			voiceDurationInFrames: null,
