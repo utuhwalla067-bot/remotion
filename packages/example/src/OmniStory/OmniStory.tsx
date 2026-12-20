@@ -161,7 +161,14 @@ const Caption: React.FC<{
 				}}
 			>
 				{words.map((word, i) => {
-					const start = 4 + (i / words.length) * revealSpan;
+					// Sinkron dengan suara bila ada timestamp per kata; kalau tidak, rata.
+					const start =
+						scene.wordStartSeconds !== null &&
+						scene.wordStartSeconds.length === words.length
+							? VOICE_LEAD_FRAMES +
+								Math.round(scene.wordStartSeconds[i] * OMNI_FPS) -
+								2
+							: 4 + (i / words.length) * revealSpan;
 					const pop = interpolate(frame - start, [0, 7], [0, 1], {
 						extrapolateLeft: 'clamp',
 						extrapolateRight: 'clamp',

@@ -32,6 +32,15 @@
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/s1.mp3",
       "voiceDurationInFrames": null,
+      "wordStartSeconds": [
+        0,
+        0.8,
+        1.28,
+        1.52,
+        1.84,
+        2,
+        2.32
+      ],
       "sfx": [
         {
           "src": "omni/zombie/groan.mp3",
@@ -50,6 +59,16 @@
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/s2.mp3",
       "voiceDurationInFrames": null,
+      "wordStartSeconds": [
+        0,
+        1.2,
+        1.68,
+        2.32,
+        2.64,
+        3,
+        3.68,
+        4
+      ],
       "sfx": [
         {
           "src": "omni/zombie/whoosh.mp3",
@@ -68,6 +87,13 @@
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/s3.mp3",
       "voiceDurationInFrames": null,
+      "wordStartSeconds": [
+        0,
+        0.64,
+        1.2,
+        1.92,
+        2.4
+      ],
       "sfx": [
         {
           "src": "omni/zombie/whoosh.mp3",
@@ -86,6 +112,16 @@
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/s4.mp3",
       "voiceDurationInFrames": null,
+      "wordStartSeconds": [
+        0,
+        0.56,
+        0.88,
+        1.2,
+        1.6,
+        1.76,
+        2.44,
+        2.88
+      ],
       "sfx": [
         {
           "src": "omni/zombie/pop.mp3",
@@ -104,6 +140,16 @@
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/s5.mp3",
       "voiceDurationInFrames": null,
+      "wordStartSeconds": [
+        0,
+        0.4,
+        0.8,
+        1.52,
+        2.4,
+        2.64,
+        3.4,
+        3.68
+      ],
       "sfx": [
         {
           "src": "omni/zombie/pop.mp3",
@@ -122,6 +168,15 @@
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/s6.mp3",
       "voiceDurationInFrames": null,
+      "wordStartSeconds": [
+        0,
+        0.64,
+        0.96,
+        1.4,
+        1.6,
+        1.72,
+        2
+      ],
       "sfx": [
         {
           "src": "omni/zombie/impact.mp3",
@@ -145,6 +200,16 @@
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/s7.mp3",
       "voiceDurationInFrames": null,
+      "wordStartSeconds": [
+        0,
+        0.6,
+        0.96,
+        1.88,
+        2.24,
+        2.56,
+        3.08,
+        3.36
+      ],
       "sfx": [
         {
           "src": "omni/zombie/whoosh.mp3",
@@ -163,6 +228,16 @@
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/s8.mp3",
       "voiceDurationInFrames": null,
+      "wordStartSeconds": [
+        0,
+        0.48,
+        0.88,
+        1.68,
+        2.08,
+        3.173,
+        3.84,
+        4.16
+      ],
       "sfx": [
         {
           "src": "omni/zombie/impact.mp3",
@@ -181,6 +256,16 @@
       "durationInFrames": null,
       "voiceSrc": "omni/zombie/s9.mp3",
       "voiceDurationInFrames": null,
+      "wordStartSeconds": [
+        0,
+        0.8,
+        1.04,
+        1.36,
+        1.56,
+        1.88,
+        2.6,
+        2.88
+      ],
       "sfx": [
         {
           "src": "omni/zombie/whoosh.mp3",

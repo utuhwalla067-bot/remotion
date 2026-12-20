@@ -57,6 +57,12 @@ export const sceneSchema = z.object({
 	voiceSrc: z.string().nullable(),
 	/** Diisi otomatis oleh calculateMetadata dari panjang file voiceSrc. Isi `null`. */
 	voiceDurationInFrames: z.number().int().nullable(),
+	/**
+	 * Detik mulai tiap kata (dihitung dari awal file voice), urut sesuai `text` yang
+	 * dipecah per spasi. Ambil dari `words[].start` hasil ElevenLabs. `null` = caption
+	 * muncul dengan kecepatan rata.
+	 */
+	wordStartSeconds: z.array(z.number().min(0)).nullable(),
 	sfx: z.array(sfxSchema),
 });
 
@@ -128,6 +134,7 @@ export const omniStoryDefaultProps: OmniStoryProps = {
 			durationInFrames: null,
 			voiceSrc: null,
 			voiceDurationInFrames: null,
+			wordStartSeconds: null,
 			sfx: [],
 		},
 		{
@@ -140,6 +147,7 @@ export const omniStoryDefaultProps: OmniStoryProps = {
 			durationInFrames: null,
 			voiceSrc: null,
 			voiceDurationInFrames: null,
+			wordStartSeconds: null,
 			sfx: [],
 		},
 		{
@@ -152,6 +160,7 @@ export const omniStoryDefaultProps: OmniStoryProps = {
 			durationInFrames: null,
 			voiceSrc: null,
 			voiceDurationInFrames: null,
+			wordStartSeconds: null,
 			sfx: [],
 		},
 		{
@@ -164,6 +173,7 @@ export const omniStoryDefaultProps: OmniStoryProps = {
 			durationInFrames: null,
 			voiceSrc: null,
 			voiceDurationInFrames: null,
+			wordStartSeconds: null,
 			sfx: [],
 		},
 		{
@@ -176,6 +186,7 @@ export const omniStoryDefaultProps: OmniStoryProps = {
 			durationInFrames: null,
 			voiceSrc: null,
 			voiceDurationInFrames: null,
+			wordStartSeconds: null,
 			sfx: [],
 		},
 		{
@@ -188,6 +199,7 @@ export const omniStoryDefaultProps: OmniStoryProps = {
 			durationInFrames: null,
 			voiceSrc: null,
 			voiceDurationInFrames: null,
+			wordStartSeconds: null,
 			sfx: [],
 		},
 	],
