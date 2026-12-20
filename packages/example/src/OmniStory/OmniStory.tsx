@@ -1,22 +1,26 @@
 import React from 'react';
+import {getAudioDurationInSeconds} from '@remotion/media-utils';
 import {
 	AbsoluteFill,
+	Audio,
 	CalculateMetadataFunction,
 	Easing,
 	Sequence,
 	interpolate,
 	spring,
+	staticFile,
 	useCurrentFrame,
 	useVideoConfig,
 } from 'remotion';
 import {Character} from './Character';
-import {ForegroundGrass, Scenery} from './Scenery';
+import {Foreground, Scenery} from './Scenery';
 import type {Camera} from './Scenery';
 import {SocialBar} from './SocialBar';
 import {
 	OMNI_FPS,
 	OMNI_HEIGHT,
 	OMNI_WIDTH,
+	VOICE_LEAD_FRAMES,
 	computeSceneDurations,
 	computeTotalFrames,
 } from './schema';
@@ -26,28 +30,53 @@ const FEET_Y = 1340;
 const A_X = 290;
 const B_X = 790;
 
-const cameras: Record<OmniScene['camera'], [Camera, Camera]> = {
+type Cam = Camera & {r: number};
+
+const cameras: Record<OmniScene['camera'], [Cam, Cam]> = {
 	wide: [
-		{s: 1, fx: 540, fy: 960},
-		{s: 1.1, fx: 540, fy: 1010},
+		{s: 1, fx: 540, fy: 960, r: 0},
+		{s: 1.1, fx: 540, fy: 1010, r: 0},
 	],
 	medium: [
-		{s: 1.55, fx: 540, fy: 1040},
-		{s: 1.7, fx: 540, fy: 1030},
+		{s: 1.55, fx: 540, fy: 1040, r: 0},
+		{s: 1.7, fx: 540, fy: 1030, r: 0},
 	],
 	closeA: [
-		{s: 2.4, fx: A_X + 30, fy: 980},
-		{s: 2.7, fx: A_X + 20, fy: 960},
+		{s: 2.4, fx: A_X + 30, fy: 980, r: 0},
+		{s: 2.7, fx: A_X + 20, fy: 960, r: 0},
 	],
 	closeB: [
-		{s: 2.4, fx: B_X - 30, fy: 980},
-		{s: 2.7, fx: B_X - 20, fy: 960},
+		{s: 2.4, fx: B_X - 30, fy: 980, r: 0},
+		{s: 2.7, fx: B_X - 20, fy: 960, r: 0},
 	],
 	low: [
-		{s: 1.25, fx: 540, fy: 1260},
-		{s: 1.38, fx: 540, fy: 1190},
+		{s: 1.25, fx: 540, fy: 1260, r: 0},
+		{s: 1.38, fx: 540, fy: 1190, r: 0},
+	],
+	high: [
+		{s: 1.2, fx: 540, fy: 1180, r: 0},
+		{s: 1.32, fx: 540, fy: 1230, r: 0},
+	],
+	dutch: [
+		{s: 1.6, fx: 540, fy: 1040, r: -5},
+		{s: 1.75, fx: 540, fy: 1030, r: -9},
+	],
+	pushIn: [
+		{s: 1, fx: 540, fy: 1000, r: 0},
+		{s: 2.1, fx: 540, fy: 1000, r: 0},
+	],
+	pullOut: [
+		{s: 2.3, fx: 540, fy: 1000, r: 0},
+		{s: 1, fx: 540, fy: 1000, r: 0},
+	],
+	over: [
+		{s: 1.95, fx: 470, fy: 1010, r: 0},
+		{s: 2.1, fx: 500, fy: 1000, r: 0},
 	],
 };
+
+const resolveSrc = (src: string) =>
+	src.startsWith('http') ? src : staticFile(src);
 
 const FONT =
 	'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
@@ -197,13 +226,25 @@ const SceneView: React.FC<{
 		fx: from.fx + (to.fx - from.fx) * p,
 		fy: from.fy + (to.fy - from.fy) * p,
 	};
+	const roll = from.r + (to.r - from.r) * p;
+	const world = scene.world ?? props.world;
 
 	const speakingNow = frame >= 4 && frame < duration * 0.85;
 	const lastScene = index === props.scenes.length - 1;
 
 	return (
-		<AbsoluteFill>
-			<Scenery theme={props.theme} camera={camera} t={t} total={total} />
+		<AbsoluteFill
+			style={{
+				transform: `rotate(${roll}deg) scale(${1 + Math.abs(roll) * 0.025})`,
+			}}
+		>
+			<Scenery
+				world={world}
+				theme={props.theme}
+				camera={camera}
+				t={t}
+				total={total}
+			/>
 			<svg
 				width={OMNI_WIDTH}
 				height={OMNI_HEIGHT}
@@ -237,7 +278,8 @@ const SceneView: React.FC<{
 					/>
 				</g>
 			</svg>
-			<ForegroundGrass
+			<Foreground
+				world={world}
 				theme={props.theme}
 				camera={camera}
 				t={t}
@@ -264,16 +306,32 @@ const SceneSequenceItem: React.FC<{
 	total: number;
 }> = ({props, index, start, duration, total}) => {
 	const frame = useCurrentFrame();
+	const scene = props.scenes[index];
 	return (
-		<SceneView
-			props={props}
-			index={index}
-			frame={frame}
-			duration={duration}
-			t={start + frame}
-			total={total}
-			showCaption
-		/>
+		<>
+			<SceneView
+				props={props}
+				index={index}
+				frame={frame}
+				duration={duration}
+				t={start + frame}
+				total={total}
+				showCaption
+			/>
+			{scene.voiceSrc ? (
+				<Sequence from={VOICE_LEAD_FRAMES} layout="none">
+					<Audio
+						src={resolveSrc(scene.voiceSrc)}
+						volume={props.voiceVolume}
+					/>
+				</Sequence>
+			) : null}
+			{scene.sfx.map((fx, i) => (
+				<Sequence key={i} from={fx.atFrame} layout="none">
+					<Audio src={resolveSrc(fx.src)} volume={fx.volume} />
+				</Sequence>
+			))}
+		</>
 	);
 };
 
@@ -345,6 +403,39 @@ export const OmniStory: React.FC<OmniStoryProps> = (props) => {
 					total={total}
 				/>
 			</Sequence>
+			{props.musicSrc ? (
+				<Audio
+					src={resolveSrc(props.musicSrc)}
+					loop
+					volume={(f) => {
+						// Musik menunduk saat ada voice over, dan di-fade 3 frame
+						// di awal / akhir agar loop tidak berbunyi "klik".
+						let duck = 1;
+						durations.forEach((d, i) => {
+							const sc = props.scenes[i];
+							if (sc.voiceSrc && sc.voiceDurationInFrames !== null) {
+								const a = starts[i] + VOICE_LEAD_FRAMES;
+								const b = a + sc.voiceDurationInFrames;
+								duck = Math.min(
+									duck,
+									interpolate(f, [a - 8, a, b, b + 12], [1, 0.38, 0.38, 1], {
+										extrapolateLeft: 'clamp',
+										extrapolateRight: 'clamp',
+									}),
+								);
+							}
+						});
+						const edge = Math.min(
+							1,
+							interpolate(f, [0, 3], [0, 1], {extrapolateRight: 'clamp'}),
+							interpolate(f, [total - 3, total - 1], [1, 0], {
+								extrapolateLeft: 'clamp',
+							}),
+						);
+						return props.musicVolume * duck * edge;
+					}}
+				/>
+			) : null}
 			{/* Di luar semua Sequence: tampil konstan dari awal sampai akhir */}
 			<SocialBar channel={props.channel} topOffset={props.socialTopOffset} />
 		</AbsoluteFill>
@@ -353,11 +444,30 @@ export const OmniStory: React.FC<OmniStoryProps> = (props) => {
 
 export const calculateOmniStoryMetadata: CalculateMetadataFunction<
 	OmniStoryProps
-> = ({props}) => {
+> = async ({props}) => {
+	// Ukur panjang tiap file voice over supaya durasi scene mengikuti suara.
+	const scenes = await Promise.all(
+		props.scenes.map(async (scene) => {
+			if (!scene.voiceSrc) {
+				return {...scene, voiceDurationInFrames: null};
+			}
+
+			const seconds = await getAudioDurationInSeconds(
+				resolveSrc(scene.voiceSrc),
+			);
+			return {
+				...scene,
+				voiceDurationInFrames: Math.ceil(seconds * OMNI_FPS),
+			};
+		}),
+	);
+	const nextProps = {...props, scenes};
+
 	return {
-		durationInFrames: computeTotalFrames(props),
+		durationInFrames: computeTotalFrames(nextProps),
 		fps: OMNI_FPS,
 		width: OMNI_WIDTH,
 		height: OMNI_HEIGHT,
+		props: nextProps,
 	};
 };
