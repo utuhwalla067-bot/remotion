@@ -281,37 +281,6 @@
     },
     {
       "speaker": "B",
-      "text": "Tapi yang paling penting: jangan panik, karena panik bikin ngawur.",
-      "expressionA": "grumpy",
-      "expressionB": "smug",
-      "camera": "wide",
-      "world": null,
-      "durationInFrames": null,
-      "voiceSrc": "omni/zombie/n4.mp3",
-      "voiceDurationInFrames": null,
-      "wordStartSeconds": [
-        0,
-        0.4,
-        0.56,
-        0.84,
-        1.64,
-        2,
-        2.84,
-        3.2,
-        3.68,
-        4
-      ],
-      "inset": null,
-      "sfx": [
-        {
-          "src": "omni/zombie/whoosh.mp3",
-          "atFrame": 0,
-          "volume": 0.5
-        }
-      ]
-    },
-    {
-      "speaker": "B",
       "text": "Susun rencana keluarga: kumpul di mana, telepon siapa.",
       "expressionA": "grumpy",
       "expressionB": "smug",
@@ -336,6 +305,64 @@
           "src": "omni/zombie/whoosh.mp3",
           "atFrame": 0,
           "volume": 0.5
+        }
+      ]
+    },
+    {
+      "speaker": "A",
+      "text": "Kenapa CDC pakai zombie, sih?",
+      "expressionA": "shock",
+      "expressionB": "smug",
+      "camera": "medium",
+      "world": null,
+      "durationInFrames": null,
+      "voiceSrc": "omni/zombie/n5.mp3",
+      "voiceDurationInFrames": null,
+      "wordStartSeconds": [
+        0,
+        0.48,
+        1.12,
+        1.44,
+        2
+      ],
+      "inset": null,
+      "sfx": [
+        {
+          "src": "omni/zombie/pop.mp3",
+          "atFrame": 0,
+          "volume": 0.5
+        }
+      ]
+    },
+    {
+      "speaker": "B",
+      "text": "Biar orang mau siap-siap. Isinya sama untuk banjir, gempa, atau pandemi.",
+      "expressionA": "happy",
+      "expressionB": "smug",
+      "camera": "over",
+      "world": null,
+      "durationInFrames": null,
+      "voiceSrc": "omni/zombie/n6.mp3",
+      "voiceDurationInFrames": null,
+      "wordStartSeconds": [
+        0,
+        0.36,
+        0.52,
+        0.72,
+        1.84,
+        2.373,
+        2.8,
+        3.12,
+        3.88,
+        4.56,
+        4.72
+      ],
+      "inset": null,
+      "sfx": [
+        {
+          "src": "omni/zombie/pop.mp3",
+          "atFrame": 2,
+          "volume": 0.6
         }
       ]
     },
