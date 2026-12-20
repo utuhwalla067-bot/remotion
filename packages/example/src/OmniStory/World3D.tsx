@@ -408,6 +408,83 @@ const Smoke: React.FC<{xs: number[]; t: number; total: number}> = ({xs, t, total
 	);
 };
 
+const Particles: React.FC<{kind: 'leaves' | 'ash' | 'dust' | 'snow'; t: number; total: number}> = ({kind, t, total}) => {
+	const tex = useMemo(() => {
+		const c = document.createElement('canvas');
+		c.width = c.height = 64;
+		const g = c.getContext('2d')!;
+		const grad = g.createRadialGradient(32, 32, 2, 32, 32, 30);
+		grad.addColorStop(0, 'rgba(255,255,255,1)');
+		grad.addColorStop(1, 'rgba(255,255,255,0)');
+		g.fillStyle = grad;
+		g.fillRect(0, 0, 64, 64);
+		return new THREE.CanvasTexture(c);
+	}, []);
+	const cfg = {leaves: {c: '#d8a24a', s: 0.34, fall: 1}, ash: {c: '#8a8a90', s: 0.26, fall: 1}, dust: {c: '#e8d9b0', s: 0.2, fall: -0.35}, snow: {c: '#ffffff', s: 0.28, fall: 1}}[kind];
+	const n = 120;
+	const geo = useMemo(() => {
+		const g = new THREE.BufferGeometry();
+		g.setAttribute('position', new THREE.Float32BufferAttribute(new Array(n * 3).fill(0), 3));
+		return g;
+	}, []);
+	const pos = geo.getAttribute('position') as THREE.BufferAttribute;
+	for (let i = 0; i < n; i++) {
+		const ph = (rand(i + 5) + (t / total) * (cfg.fall >= 0 ? 6 : 3) * (1 + rand(i) * 0.5 > 1.2 ? 1 : 1)) % 1;
+		const y = cfg.fall >= 0 ? 12 - ph * 18 : -3 + ph * 9;
+		pos.setXYZ(i, -14 + rand(i + 1) * 28 + Math.sin(ph * 6.28 * 2 + i) * 1.2, GROUND_Y + y + 3, -8 + rand(i + 2) * 22);
+	}
+	pos.needsUpdate = true;
+	return (
+		<points geometry={geo} frustumCulled={false}>
+			<pointsMaterial map={tex} color={cfg.c} size={cfg.s} sizeAttenuation transparent depthWrite={false} opacity={0.85} />
+		</points>
+	);
+};
+
+const Birds: React.FC<{t: number; total: number}> = ({t, total}) => {
+	const geo = useMemo(() => {
+		const g = new THREE.BufferGeometry();
+		g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, -1.2, 0.5, 0, -0.5, 0, 0, 0, 0, 0, 1.2, 0.5, 0, 0.5, 0, 0], 3));
+		return g;
+	}, []);
+	return (
+		<group position={[0, 0, -190]}>
+			{new Array(7).fill(0).map((_, i) => {
+				const x = ((rand(i) * 240 + (t / total) * 240 * (1 + (i % 3) * 0.0)) % 240) - 120;
+				const y = 28 + rand(i + 9) * 26 + Math.sin((t / total) * Math.PI * 2 * 2 + i) * 2;
+				const flap = 0.6 + 0.4 * Math.sin((t / total) * Math.PI * 2 * 90 + i * 2);
+				return (
+					<mesh key={i} geometry={geo} position={[x, y, 0]} scale={[2.2, 2.2 * flap, 1]}>
+						<meshBasicMaterial color="#2a2c33" side={THREE.DoubleSide} fog={false} />
+					</mesh>
+				);
+			})}
+		</group>
+	);
+};
+
+const Wires: React.FC<{places: Place[]}> = ({places}) => {
+	const poles = places.filter((p) => p.m.endsWith('powerpole')).sort((a, b) => a.x - b.x);
+	const meshes = [];
+	for (let i = 0; i < poles.length - 1; i++) {
+		for (const dx of [-1, 0, 1]) {
+			const a = poles[i];
+			const b = poles[i + 1];
+			const ya = GROUND_Y + 7.3 * a.s;
+			const yb = GROUND_Y + 7.3 * b.s;
+			const mid = new THREE.Vector3((a.x + b.x) / 2 + dx, (ya + yb) / 2 - 1.1, (a.z + b.z) / 2);
+			const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(a.x + dx * a.s, ya, a.z), mid, new THREE.Vector3(b.x + dx * b.s, yb, b.z));
+			meshes.push(
+				<mesh key={`${i}${dx}`}>
+					<tubeGeometry args={[curve, 20, 0.03, 4, false]} />
+					<meshStandardMaterial color="#15161a" roughness={0.6} />
+				</mesh>,
+			);
+		}
+	}
+	return <>{meshes}</>;
+};
+
 const Content: React.FC<{
 	layer: LayerName;
 	spec: WorldSpec3d;
@@ -509,6 +586,7 @@ const Content: React.FC<{
 						</mesh>
 					) : null}
 					{spec.smoke.length ? <Smoke xs={spec.smoke} t={t} total={total} /> : null}
+					{spec.birds ? <Birds t={t} total={total} /> : null}
 					<mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y - 0.02, -170]}>
 						<planeGeometry args={[900, 270]} />
 						{spec.sea ? water : <meshStandardMaterial color={fieldColor} roughness={1} />}
@@ -569,6 +647,8 @@ const Content: React.FC<{
 				<Grass count={Math.round(2600 * d)} x={[-13, 13]} z={[6, 17]} h={[0.3, 1.0]} w={0.15} seed={20000} t={t} total={total} tip={tip} base={base} phase={3} />
 			) : null}
 
+			{layer === 'mid' && spec.wires ? <Wires places={mine} /> : null}
+			{layer === 'near' && spec.particles ? <Particles kind={spec.particles} t={t} total={total} /> : null}
 			{mine.map((p, i) => (
 				<Prop key={i} scene={models[p.m]} p={p} shadows={layer === 'mid'} />
 			))}
@@ -616,5 +696,7 @@ export const World3D: React.FC<Props> = (p) => (
 export const World3DNear: React.FC<Props> = (p) => (
 	<AbsoluteFill style={{pointerEvents: 'none'}}>
 		<Layer layer="near" {...p} />
+		{/* Vinyet lembut + sedikit hangat, memberi nuansa sinematik seperti video referensi */}
+		<AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(10,8,20,0.38) 100%)'}} />
 	</AbsoluteFill>
 );

@@ -13,6 +13,8 @@
         "zombie/sign",
         "zombie/tbag",
         "zombie/zombie",
+        "zombie/deadtree",
+        "powerpole",
         "bld",
         "b_wide",
         "tower",
@@ -36,6 +38,9 @@
         20,
         75
       ],
+      "particles": "ash",
+      "birds": true,
+      "wires": true,
       "props": [
         {
           "m": "zombie/shop",
@@ -232,6 +237,48 @@
           "z": -11,
           "s": 1.5,
           "ry": 0
+        },
+        {
+          "m": "powerpole",
+          "x": -30,
+          "z": -6.8,
+          "s": 1,
+          "ry": 0
+        },
+        {
+          "m": "powerpole",
+          "x": -12,
+          "z": -6.8,
+          "s": 1,
+          "ry": 0
+        },
+        {
+          "m": "powerpole",
+          "x": 6,
+          "z": -6.8,
+          "s": 1,
+          "ry": 0
+        },
+        {
+          "m": "powerpole",
+          "x": 24,
+          "z": -6.8,
+          "s": 1,
+          "ry": 0
+        },
+        {
+          "m": "zombie/deadtree",
+          "x": -18,
+          "z": -6.3,
+          "s": 1.3,
+          "ry": 0
+        },
+        {
+          "m": "zombie/deadtree",
+          "x": 16.5,
+          "z": -6.5,
+          "s": 1.2,
+          "ry": 2
         },
         {
           "m": "zombie/tbag",

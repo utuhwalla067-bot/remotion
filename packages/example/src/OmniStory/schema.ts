@@ -45,6 +45,12 @@ export const worldSpec3dSchema = z.object({
 		.nullable(),
 	/** Posisi x kolom asap hitam di cakrawala */
 	smoke: z.array(z.number()),
+	/** Partikel melayang di depan panggung (dibuat blur): daun gugur, abu, debu, salju. `null` = tanpa */
+	particles: z.enum(['leaves', 'ash', 'dust', 'snow']).nullable(),
+	/** Kawanan burung terbang melintas di langit */
+	birds: z.boolean(),
+	/** Kabel listrik menyambung antar model `powerpole` */
+	wires: z.boolean(),
 	/** Penempatan satu per satu. x kanan, z menjauh dari kamera (negatif = belakang panggung; 0 = tempat tokoh) */
 	props: z.array(
 		z.object({m: z.string(), x: z.number(), z: z.number(), s: z.number(), ry: z.number()}),
