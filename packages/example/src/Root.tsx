@@ -17,6 +17,14 @@ import {
 import {UseanimatedEmojis} from './AnimatedEmojis';
 import {BarChart} from './BarChart';
 import BetaText, {betaTextSchema} from './BetaText';
+import {OmniStory, calculateOmniStoryMetadata} from './OmniStory/OmniStory';
+import {
+	OMNI_FPS,
+	OMNI_HEIGHT,
+	OMNI_WIDTH,
+	omniStoryDefaultProps,
+	omniStorySchema,
+} from './OmniStory/schema';
 import {NativeBufferStateForImage} from './BufferState/Image';
 import {NativeBufferState} from './BufferState/Simple';
 import {NativeBufferStateForVideo} from './BufferState/Video';
@@ -504,6 +512,17 @@ export const Index: React.FC = () => {
 
 	return (
 		<>
+			<Composition
+				id="OmniStory"
+				component={OmniStory}
+				width={OMNI_WIDTH}
+				height={OMNI_HEIGHT}
+				fps={OMNI_FPS}
+				durationInFrames={600}
+				schema={omniStorySchema}
+				defaultProps={omniStoryDefaultProps}
+				calculateMetadata={calculateOmniStoryMetadata}
+			/>
 			<Composition
 				id="CommittedRenderHolds"
 				component={CommittedRenderHolds}
