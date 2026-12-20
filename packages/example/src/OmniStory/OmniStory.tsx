@@ -15,6 +15,7 @@ import {
 import {Character} from './Character';
 import {ZombieAntInset} from './Insets';
 import {Foreground, Scenery} from './Scenery';
+import {WORLDS_3D, World3D, World3DNear} from './World3D';
 import type {Camera} from './Scenery';
 import {SocialBar} from './SocialBar';
 import {
@@ -248,13 +249,23 @@ const SceneView: React.FC<{
 					transform: `rotate(${roll}deg) scale(${1 + Math.abs(roll) * 0.04})`,
 				}}
 			>
-			<Scenery
-				world={world}
-				theme={props.theme}
-				camera={camera}
-				t={t}
-				total={total}
-			/>
+			{WORLDS_3D.includes(world) ? (
+				<World3D
+					world={world}
+					theme={props.theme}
+					camera={camera}
+					t={t}
+					total={total}
+				/>
+			) : (
+				<Scenery
+					world={world}
+					theme={props.theme}
+					camera={camera}
+					t={t}
+					total={total}
+				/>
+			)}
 			<svg
 				width={OMNI_WIDTH}
 				height={OMNI_HEIGHT}
@@ -288,13 +299,23 @@ const SceneView: React.FC<{
 					/>
 				</g>
 			</svg>
-			<Foreground
-				world={world}
-				theme={props.theme}
-				camera={camera}
-				t={t}
-				total={total}
-			/>
+			{WORLDS_3D.includes(world) ? (
+				<World3DNear
+					world={world}
+					theme={props.theme}
+					camera={camera}
+					t={t}
+					total={total}
+				/>
+			) : (
+				<Foreground
+					world={world}
+					theme={props.theme}
+					camera={camera}
+					t={t}
+					total={total}
+				/>
+			)}
 			</AbsoluteFill>
 			{showCaption && scene.inset === 'zombieAnt' ? (
 				<ZombieAntInset frame={frame} top={props.socialTopOffset + 120} />
