@@ -287,7 +287,12 @@ const SceneView: React.FC<{
 						? null
 						: (() => {
 								// Letakkan zombie di bagian layar yang tidak tertutup tokoh, supaya selalu terlihat.
-								const sx = (wx: number) => (wx - camera.fx) * camera.s / OMNI_WIDTH + 0.5;
+								// Pakai kamera rata-rata scene (bukan kamera per frame) supaya zombie diam di dunia dan tidak loncat.
+								const mid = {
+									s: (from.s + to.s) / 2,
+									fx: (from.fx + to.fx) / 2,
+								};
+								const sx = (wx: number) => (wx - mid.fx) * mid.s / OMNI_WIDTH + 0.5;
 								const pa = sx(A_X);
 								const pb = sx(B_X);
 								const slots = [0.08, 0.5, 0.92]
@@ -298,7 +303,7 @@ const SceneView: React.FC<{
 								return slots.map((slot, zi) => (
 									<ZombieCharacter
 										key={zi}
-										x={camera.fx + (slot.p - 0.5) * (OMNI_WIDTH / camera.s)}
+										x={mid.fx + (slot.p - 0.5) * (OMNI_WIDTH / mid.s)}
 										feetY={FEET_Y - 26}
 										scale={scene.zombies![zi].scale}
 										facing={slot.p < 0.5 ? 1 : -1}
