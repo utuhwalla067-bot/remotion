@@ -285,17 +285,28 @@ const SceneView: React.FC<{
 				>
 					{scene.zombies === null
 						? null
-						: scene.zombies.map((z, zi) => (
-								<ZombieCharacter
-									key={zi}
-									x={z.x}
-									feetY={FEET_Y - 26}
-									scale={z.scale}
-									facing={z.facing}
-									t={t}
-									phase={zi * 2.3}
-								/>
-							))}
+						: (() => {
+								// Letakkan zombie di bagian layar yang tidak tertutup tokoh, supaya selalu terlihat.
+								const sx = (wx: number) => (wx - camera.fx) * camera.s / OMNI_WIDTH + 0.5;
+								const pa = sx(A_X);
+								const pb = sx(B_X);
+								const slots = [0.08, 0.5, 0.92]
+									.map((p) => ({p, gap: Math.min(Math.abs(p - pa), Math.abs(p - pb))}))
+									.sort((m, n) => n.gap - m.gap)
+									.slice(0, scene.zombies.length)
+									.sort((m, n) => m.p - n.p);
+								return slots.map((slot, zi) => (
+									<ZombieCharacter
+										key={zi}
+										x={camera.fx + (slot.p - 0.5) * (OMNI_WIDTH / camera.s)}
+										feetY={FEET_Y - 26}
+										scale={scene.zombies![zi].scale}
+										facing={slot.p < 0.5 ? 1 : -1}
+										t={t}
+										phase={zi * 2.3}
+									/>
+								));
+							})()}
 					<Character
 						look={props.characterA}
 						x={A_X}

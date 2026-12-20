@@ -116,7 +116,7 @@ export const sceneSchema = z.object({
 	inset: z.enum(['zombieAnt']).nullable(),
 	/** Kata kunci (huruf kecil, tanpa tanda baca) yang diberi warna kuning di caption. `null` = tanpa highlight. */
 	highlight: z.array(z.string()).nullable(),
-	/** Zombie 2D di belakang kedua tokoh (x ruang dunia 1080 lebar, scale 1 = ukuran tokoh). `null` = tanpa zombie. */
+	/** Zombie 2D di belakang kedua tokoh. `x` = posisi di layar (0 kiri, 1 kanan) sehingga selalu terlihat di kamera apa pun; scale 1 = ukuran tokoh. `null` = tanpa zombie. */
 	zombies: z
 		.array(z.object({x: z.number(), scale: z.number(), facing: z.union([z.literal(1), z.literal(-1)])}))
 		.nullable(),
