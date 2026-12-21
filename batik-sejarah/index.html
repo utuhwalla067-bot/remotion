@@ -79,29 +79,39 @@ let NOW = 0;   // global film time, read by the characters' idle motion
 function person(c, d, x, y, s, o = {}) {
   const f = o.g === 'f', fl = o.flip ? -1 : 1, skin = o.skin || '#d9a066', top = o.top || '#c0493a', kain = o.kain || '#6a3414';
   const al = o.a ?? 1; if (al <= 0) return;
-  const ph = (o.ph ?? hash(x * .013 + y * .007 + (o.g === 'f' ? 3 : 0))) * TAU, act = o.act ?? 1, T = NOW;
-  // life: breathing bob, body sway, head tilt, arms that never hang dead; o.cheer makes the arms wave, o.bounce makes the body hop
-  const bob = (o.bounce ? -Math.abs(Math.sin(T * o.bounce + ph)) * 14 : Math.sin(T * 2.2 + ph) * 3) * s;
-  const sway = Math.sin(T * 1.3 + ph) * .028 * act + (o.bounce ? Math.sin(T * o.bounce * .5 + ph) * .04 : 0);
-  const tilt = Math.sin(T * 1.1 + ph * 2) * .07 * act + (o.look || 0), nod = o.nod ? Math.sin(T * 1.6 + ph) * .06 : 0;
-  const cw = o.cheer ? Math.sin(T * (o.ws || 5) + ph) * .32 : 0;
-  const la = (o.la ?? .12) + Math.sin(T * 1.7 + ph) * .09 * act + cw, ra = (o.ra ?? .12) + Math.sin(T * 1.9 + ph + 1.3) * .09 * act - cw + (o.write ? Math.sin(T * 3.2) * .14 : 0);
-  const P = fn => cc => XF(cc, x, y + bob, s, sway, c2 => { c2.scale(fl, 1); fn(c2); });
-  const arm = (c2, sx, ang) => XF(c2, sx, -262, 1, ang, c3 => rr(c3, -12, -6, 24, 114, 12));
-  const hand = (sx, ang) => [sx - Math.sin(ang) * 126, -262 + Math.cos(ang) * 126];
-  const head = (c2, fn) => { c2.save(); c2.translate(0, -290); c2.rotate(tilt + nod); c2.translate(0, 290); fn(c2); c2.restore(); };
-  const opt = { a: al };
-  paper(c, d, kain, P(c2 => { if (o.sit) { c2.moveTo(-50, -150); c2.lineTo(50, -150); c2.lineTo(125, -8); c2.quadraticCurveTo(0, 24, -125, -8); c2.closePath(); } else { const k = Math.sin(T * 2.2 + ph) * 3; c2.moveTo(-46, -150); c2.lineTo(46, -150); c2.lineTo((f ? 60 : 54) + k, 0); c2.lineTo((f ? -60 : -54) - k, 0); c2.closePath(); } }), opt);
-  with_(c, d, cc => { cc.save(); cc.globalAlpha *= al; cc.translate(x, y + bob); cc.rotate(sway); cc.scale(fl * s, s); cc.fillStyle = 'rgba(255,232,176,.6)'; for (const [dx, dy] of o.sit ? [[-70, -50], [-20, -30], [30, -55], [80, -35]] : [[-22, -112], [18, -92], [-16, -56], [22, -30], [-2, -16]]) { cc.beginPath(); cc.arc(dx, dy, 7, 0, TAU); cc.fill(); } cc.restore(); });
-  paper(c, d, top, P(c2 => { rr(c2, -46, -282, 92, 138, 20); arm(c2, -44, la); arm(c2, 44, -ra); }), opt);
-  paper(c, d, skin, P(c2 => { rr(c2, -9, -302, 18, 30, 6); const [h1x, h1y] = hand(-44, la); ell(c2, h1x, h1y, 14, 14); const [h2x, h2y] = hand(44, -ra); ell(c2, h2x, h2y, 14, 14); head(c2, c3 => ell(c3, 0, -318, 32, 35)); }), opt);
-  if (f || !o.hat) paper(c, d, '#1c100a', P(c2 => head(c2, c3 => { c3.moveTo(-34, -320); c3.ellipse(0, -320, 34, 36, 0, Math.PI, TAU); c3.closePath(); if (f) ell(c3, -16, -364, 20, 18); })), opt);
+  const ph = (o.ph ?? hash(x * .013 + y * .007 + (f ? 3 : 0))) * TAU, act = o.act ?? 1, T = NOW;
+  // hop (o.bounce): feet leave the ground, squash on landing, stretch in the air; otherwise slow breathing
+  const hop = o.bounce ? Math.abs(Math.sin(T * o.bounce + ph)) : 0, breathe = Math.sin(T * 2.2 + ph);
+  const lift = hop * 20 * s, sqy = o.bounce ? hop * .04 - Math.pow(1 - hop, 10) * .08 : breathe * .01, sqx = -sqy * .8;
+  const sway = Math.sin(T * 1.3 + ph) * .03 * act + (o.bounce ? Math.sin(T * o.bounce * .5 + ph) * .05 : 0);
+  const tilt = Math.sin(T * 1.1 + ph * 2) * .08 * act + (o.look || 0) + (o.nod ? Math.sin(T * 1.6 + ph) * .06 : 0);
+  const wv = k => Math.sin(T * (o.ws || 5) + ph + k);
+  const a1L = (o.la ?? .12) + Math.sin(T * 1.7 + ph) * .06 * act + (o.cheer ? wv(0) * .12 : 0);
+  const a1R = -((o.ra ?? .12) + Math.sin(T * 1.9 + ph + 1.3) * .06 * act + (o.cheer ? wv(Math.PI) * .12 : 0) + (o.write ? Math.sin(T * 3.2) * .1 : 0));
+  const bL = o.cheer ? .35 + wv(0) * .8 : .28 + Math.sin(T * 1.4 + ph) * .1, bR = o.cheer ? .35 + wv(Math.PI) * .8 : .28 + Math.sin(T * 1.5 + ph + 2) * .1 + (o.write ? Math.sin(T * 3.2) * .22 : 0);
+  const a2L = -bL, a2R = bR;
+  const P = fn => cc => XF(cc, x, y - lift, s, sway, c2 => { c2.scale(fl * (1 + sqx), 1 + sqy); fn(c2); });
+  const arm2 = (c2, sx, a1, a2) => { XF(c2, sx, -262, 1, a1, c3 => rr(c3, -12, -6, 24, 66, 12)); const ex = sx - Math.sin(a1) * 60, ey = -262 + Math.cos(a1) * 60; XF(c2, ex, ey, 1, a1 + a2, c3 => rr(c3, -10, -8, 20, 70, 10)); };
+  const handAt = (sx, a1, a2) => { const ex = sx - Math.sin(a1) * 60, ey = -262 + Math.cos(a1) * 60, aa = a1 + a2; return [ex - Math.sin(aa) * 68, ey + Math.cos(aa) * 68]; };
+  const head = (c2, fn) => { c2.save(); c2.translate(0, -290); c2.rotate(tilt); c2.translate(0, 290); fn(c2); c2.restore(); };
+  const opt = { a: al }, flat = { a: al, flat: 1, norim: 1 };
+  with_(c, d, cc => { cc.save(); cc.globalAlpha *= al * .32 * (1 - hop * .45); cc.fillStyle = '#0a0400'; cc.beginPath(); cc.ellipse(x, y + 4, 66 * s * (1 - .25 * hop), 11 * s, 0, 0, TAU); cc.fill(); cc.restore(); });
+  paper(c, d, skin, P(c2 => { ell(c2, -22, 4, 18, 10); ell(c2, 22, 4, 18, 10); }), { a: al, norim: 1 });
+  paper(c, d, kain, P(c2 => { if (o.sit) { c2.moveTo(-50, -150); c2.lineTo(50, -150); c2.lineTo(125, -8); c2.quadraticCurveTo(0, 24, -125, -8); c2.closePath(); } else { const k = Math.sin(T * 2.2 + ph) * 3 + (o.bounce ? hop * 6 : 0); c2.moveTo(-46, -150); c2.lineTo(46, -150); c2.lineTo((f ? 60 : 54) + k, -6); c2.quadraticCurveTo(0, 8, (f ? -60 : -54) - k, -6); c2.closePath(); } }), opt);
+  with_(c, d, cc => { cc.save(); cc.globalAlpha *= al; cc.translate(x, y - lift); cc.rotate(sway); cc.scale(fl * s * (1 + sqx), s * (1 + sqy)); cc.fillStyle = 'rgba(255,232,176,.6)'; for (const [dx, dy] of o.sit ? [[-70, -50], [-20, -30], [30, -55], [80, -35]] : [[-22, -112], [18, -92], [-16, -56], [22, -30], [-2, -16]]) { cc.beginPath(); cc.arc(dx, dy, 7, 0, TAU); cc.fill(); } cc.restore(); });
+  paper(c, d, top, P(c2 => { c2.moveTo(-34, -284); c2.quadraticCurveTo(0, -292, 34, -284); c2.quadraticCurveTo(50, -270, 46, -230); c2.lineTo(40, -134); c2.lineTo(-40, -134); c2.lineTo(-46, -230); c2.quadraticCurveTo(-50, -270, -34, -284); c2.closePath(); arm2(c2, -44, a1L, a2L); arm2(c2, 44, a1R, a2R); }), opt);
+  paper(c, d, o.sash || '#ecd9a8', P(c2 => rr(c2, -44, -170, 88, 28, 10)), opt);
+  paper(c, d, skin, P(c2 => { rr(c2, -9, -302, 18, 30, 6); const [h1x, h1y] = handAt(-44, a1L, a2L); ell(c2, h1x, h1y, 14, 14); const [h2x, h2y] = handAt(44, a1R, a2R); ell(c2, h2x, h2y, 14, 14); head(c2, c3 => ell(c3, 0, -318, 32, 35)); }), opt);
+  const blink = ((T + ph) % 3.3) < .12 ? .15 : 1;
+  paper(c, d, '#2a140a', P(c2 => head(c2, c3 => { ell(c3, -11, -318, 3.6, 5 * blink); ell(c3, 11, -318, 3.6, 5 * blink); })), flat);
+  paper(c, d, '#b4503a', P(c2 => head(c2, c3 => { c3.moveTo(-8, -303); c3.quadraticCurveTo(0, -296, 8, -303); c3.quadraticCurveTo(0, -300, -8, -303); c3.closePath(); })), flat);
+  if (f || !o.hat) paper(c, d, '#1c100a', P(c2 => head(c2, c3 => { c3.moveTo(-34, -322); c3.ellipse(0, -322, 34, 34, 0, Math.PI, TAU); c3.closePath(); if (f) ell(c3, -16, -364, 20, 18); })), opt);
   if (o.hat) paper(c, d, o.hatc || '#5a3a1e', P(c2 => head(c2, c3 => {
-    if (o.hat === 'blangkon') { c3.moveTo(-35, -318); c3.ellipse(0, -318, 35, 40, 0, Math.PI, TAU); c3.closePath(); ell(c3, -30, -332, 13, 14); }
-    else if (o.hat === 'caping') { c3.moveTo(-78, -330); c3.lineTo(0, -418); c3.lineTo(78, -330); c3.closePath(); }
+    if (o.hat === 'blangkon') { c3.moveTo(-35, -322); c3.ellipse(0, -322, 35, 38, 0, Math.PI, TAU); c3.closePath(); ell(c3, -30, -334, 13, 14); }
+    else if (o.hat === 'caping') { c3.moveTo(-78, -332); c3.lineTo(0, -418); c3.lineTo(78, -332); c3.closePath(); }
     else if (o.hat === 'crown') { c3.moveTo(-32, -338); c3.lineTo(-38, -386); c3.lineTo(-16, -362); c3.lineTo(0, -402); c3.lineTo(16, -362); c3.lineTo(38, -386); c3.lineTo(32, -338); c3.closePath(); }
   })), opt);
-  if (o.cloth) { const [hx, hy] = hand(44, -ra), wx = x + fl * s * hx, wy = y + bob + s * hy; paper(c, d + .02, o.cloth, c2 => rr(c2, wx - 46 * s * 1.6, wy - 6, 92 * s * 1.6, 150 * s * 1.6, 6), { a: al, rot: Math.sin(T * 2 + (o.sw || 0)) * .06, px: wx, py: wy }); }
+  if (o.cloth) { const [hx, hy] = handAt(44, a1R, a2R), wx = x + fl * s * hx, wy = y - lift + s * hy; paper(c, d + .02, o.cloth, c2 => rr(c2, wx - 46 * s * 1.6, wy - 6, 92 * s * 1.6, 150 * s * 1.6, 6), { a: al, rot: Math.sin(T * 2.4 + (o.sw || 0)) * .08, px: wx, py: wy }); }
 }
 
 // ---------- SCENES ----------
@@ -118,12 +128,12 @@ function S1(c, t, tau) {
   with_(c, .9, c => { const g = c.createRadialGradient(540, 940, 0, 540, 940, r); g.addColorStop(0, '#fff6d0'); g.addColorStop(.6, '#ffc24a'); g.addColorStop(1, '#e8861c'); c.fillStyle = g; c.beginPath(); c.arc(540, 940, r, 0, TAU); c.fill(); });
   const p = ap(tau, 1.2, 1.6), p2 = ap(tau, 4.3, 1.0);
   if (p > 0 && p2 < 1) {
-    const ox = (1 - p) * 460 + p2 * 320, oy = -(1 - p) * 620 - p2 * 520, jig = p > .95 ? Math.sin(tau * 9) * 2 : 0;
+    const ox = -(1 - p + p2) * 451, oy = -(1 - p + p2) * 535, jig = p > .95 ? Math.sin(tau * 9) * 2 : 0;
     canting(c, 540 + ox, 940 - r * .55 + oy + jig, 1);
     if (p > .96 && tau < 4.4) { c.save(); camT(c, .9); c.strokeStyle = '#ffc24a'; c.lineWidth = 5; c.beginPath(); c.moveTo(540, 940 - r); c.lineTo(540, 940 - r * .3); c.stroke(); c.restore(); }
   }
-  const k = back(seg(tau, 3.9, 4.8), 1.5);
-  if (k > 0) { ptxt(c, 'BATIK', 540, 590, `bold 250px ${SERIF}`, '#f6e3b5', seg(tau, 3.9, 4.3), k, { ls: '10px', blur: 26, off: 14 }); ptxt(c, 'SEJARAH', 540, 690, `bold 64px ${SERIF}`, '#ffc24a', seg(tau, 4.3, 4.9), 1, { ls: '26px' }); }
+  const k = back(seg(tau, 4.1, 5.0), 1.5);
+  if (k > 0) { ptxt(c, 'SEJARAH', 540, 470, `bold 70px ${SERIF}`, '#ffc24a', seg(tau, 3.8, 4.4), 1, { ls: '30px' }); ptxt(c, 'BATIK', 540, 690, `bold 250px ${SERIF}`, '#f6e3b5', seg(tau, 4.1, 4.6), k, { ls: '10px', blur: 26, off: 14 }); }
 }
 function S2(c, t, tau) {
   const a = A(2), D = B[2] - B[1], pr = tau / D;
@@ -324,7 +334,7 @@ function S9(c, t, tau) {
   halo(c, 540, 940, cr * 4.5, '#ffd27a', .8);
   let k0 = -1; for (let i = 0; i < 12; i++) if (t >= T[i]) k0 = i;
   const cant = ap(t, T[0] - 1.2, 1.0) * (1 - ap(t, T[4] + 1.0, 1.0));
-  if (cant > 0) { const j = Math.max(0, Math.min(k0, pts.length - 1)); canting(c, pts[k0 < 0 ? 0 : j][0] + (1 - cant) * 420, pts[k0 < 0 ? 0 : j][1] - 10 - (1 - cant) * 620, .8); }
+  if (cant > 0) { const j = Math.max(0, Math.min(k0, pts.length - 1)); canting(c, pts[k0 < 0 ? 0 : j][0] - (1 - cant) * 451, pts[k0 < 0 ? 0 : j][1] - 10 - (1 - cant) * 535, .8); }
   paper(c, 1, '#1e1007', c => { cover(c); blob(c, 540, 940, 570, 860, 12, .02); }, { eo: 1 });
 }
 const SCENES = [S1, S2, S3, S4, S5, S6, S7, S8, S9];

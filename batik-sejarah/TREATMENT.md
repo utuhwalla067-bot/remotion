@@ -3,7 +3,7 @@
 Style: Paper-cut Lightbox. Layered cut-paper sheets in a tunnel-book arrangement, lit from behind; back sheets light, front sheets dark; slow parallax camera; warm amber light with one accent colour per scene.
 
 Structure (one line of narration per scene):
-1. A single point of warm wax glows in a paper tunnel; a canting touches it; title BATIK / SEJARAH.
+1. A single point of warm wax glows in a paper tunnel; a canting touches it; title SEJARAH BATIK.
 2. "amba" (to write) and "titik" (dot): ink line and dots on a scroll.
 3. Cloths hang on a line (many lands), then Java: volcano gets a kawung pattern.
 4. Keraton pendopo, parang band, the red "forbidden" seal.
