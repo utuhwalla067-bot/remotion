@@ -18,6 +18,47 @@ const Stars: React.FC<{t: number}> = ({t}) => (
   </svg>
 );
 
+// The ink filter is far too slow to run on every video frame, so each scene's art is baked once
+// into a few poses (see bake.mjs) and the poses are played back like stop motion.
+export const POSES = 12;
+export const PROGRESSIVE = ['handfade', 'terraform', 'ominous', 'dyingsun', 'dawn'];
+const pose = (name: string, f: number, dur: number, fps: number) => {
+  if (PROGRESSIVE.includes(name)) return Math.min(POSES - 1, Math.floor((f / dur) * POSES));
+  const i = Math.floor((f / fps) * 6) % (2 * POSES - 2);
+  return i < POSES ? i : 2 * POSES - 2 - i;
+};
+
+export const Art: React.FC<{name: string; t: number}> = ({name, t}) => {
+  const art = SCENES[name].art(t);
+  return (
+    <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+      <defs>
+        <filter id="ink" filterUnits="userSpaceOnUse" x="-20" y="-20" width="1960" height="1120" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="11" xChannelSelector="R" yChannelSelector="G" result="d" />
+          <feComponentTransfer in="d" result="solid"><feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 0 0 1" /></feComponentTransfer>
+          <feMorphology in="solid" operator="dilate" radius="3" result="fat" />
+          <feFlood floodColor="#160e09" /><feComposite in2="fat" operator="in" result="line" />
+          <feColorMatrix in="d" type="matrix" values="0.56 0.33 0.07 0 0.02  0.20 0.66 0.07 0 0.005  0.17 0.29 0.44 0 0  0 0 0 1 0" result="muted" />
+          <feOffset in="solid" dx="-26" dy="-30" result="o1" />
+          <feComposite in="solid" in2="o1" operator="out" result="rim1" />
+          <feGaussianBlur in="rim1" stdDeviation="9" result="rim1b" />
+          <feFlood floodColor="#1b0f08" floodOpacity="0.75" /><feComposite in2="rim1b" operator="in" /><feComposite in2="solid" operator="in" result="shade" />
+          <feOffset in="solid" dx="14" dy="17" result="o2" />
+          <feComposite in="solid" in2="o2" operator="out" result="rim2" />
+          <feGaussianBlur in="rim2" stdDeviation="6" result="rim2b" />
+          <feFlood floodColor="#fff0cc" floodOpacity="0.5" /><feComposite in2="rim2b" operator="in" /><feComposite in2="solid" operator="in" result="light" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="9" />
+          <feColorMatrix type="matrix" values="0 0 0 0 0.10  0 0 0 0 0.06  0 0 0 0 0.03  1.6 0 0 0 -0.72" />
+          <feComposite in2="solid" operator="in" result="skin" />
+          <feMerge><feMergeNode in="line" /><feMergeNode in="muted" /><feMergeNode in="skin" /><feMergeNode in="shade" /><feMergeNode in="light" /></feMerge>
+        </filter>
+      </defs>
+      <g filter="url(#ink)">{art}</g>
+    </svg>
+  );
+};
+
 const Scene: React.FC<{name: string; label: string; dur: number; index: number}> = ({name, label, dur, index}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
@@ -33,31 +74,7 @@ const Scene: React.FC<{name: string; label: string; dur: number; index: number}>
       <AbsoluteFill style={{background: `linear-gradient(180deg, ${s.bg[0]}, ${s.bg[1]})`, filter: 'sepia(0.62) saturate(0.85) brightness(1.08)'}} />
       <Stars t={t + index * 37} />
       <AbsoluteFill style={{transform: `translateX(${pan}px) scale(${zoom})`}}>
-        <svg width={1920} height={1080} viewBox="0 0 1920 1080">
-          <defs>
-            <filter id="ink" filterUnits="userSpaceOnUse" x="-20" y="-20" width="1960" height="1120" colorInterpolationFilters="sRGB">
-              <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n" />
-              <feDisplacementMap in="SourceGraphic" in2="n" scale="11" xChannelSelector="R" yChannelSelector="G" result="d" />
-              <feComponentTransfer in="d" result="solid"><feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 0 0 1" /></feComponentTransfer>
-              <feMorphology in="solid" operator="dilate" radius="3" result="fat" />
-              <feFlood floodColor="#160e09" /><feComposite in2="fat" operator="in" result="line" />
-              <feColorMatrix in="d" type="matrix" values="0.56 0.33 0.07 0 0.02  0.20 0.66 0.07 0 0.005  0.17 0.29 0.44 0 0  0 0 0 1 0" result="muted" />
-              <feOffset in="solid" dx="-26" dy="-30" result="o1" />
-              <feComposite in="solid" in2="o1" operator="out" result="rim1" />
-              <feGaussianBlur in="rim1" stdDeviation="9" result="rim1b" />
-              <feFlood floodColor="#1b0f08" floodOpacity="0.75" /><feComposite in2="rim1b" operator="in" /><feComposite in2="solid" operator="in" result="shade" />
-              <feOffset in="solid" dx="14" dy="17" result="o2" />
-              <feComposite in="solid" in2="o2" operator="out" result="rim2" />
-              <feGaussianBlur in="rim2" stdDeviation="6" result="rim2b" />
-              <feFlood floodColor="#fff0cc" floodOpacity="0.5" /><feComposite in2="rim2b" operator="in" /><feComposite in2="solid" operator="in" result="light" />
-              <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="9" />
-              <feColorMatrix type="matrix" values="0 0 0 0 0.10  0 0 0 0 0.06  0 0 0 0 0.03  1.6 0 0 0 -0.72" />
-              <feComposite in2="solid" operator="in" result="skin" />
-              <feMerge><feMergeNode in="line" /><feMergeNode in="muted" /><feMergeNode in="skin" /><feMergeNode in="shade" /><feMergeNode in="light" /></feMerge>
-            </filter>
-          </defs>
-          <g filter="url(#ink)">{s.art(t)}</g>
-        </svg>
+        <Img src={staticFile(`baked/${name}-${pose(name, f, dur, fps)}.webp`)} style={{width: 1920, height: 1080}} />
       </AbsoluteFill>
       {label ? (
         <div style={{position: 'absolute', left: 90, top: 80, fontFamily: SERIF, color: '#fff', fontSize: 54, fontWeight: 700,
@@ -87,6 +104,31 @@ const Brand: React.FC = () => (
     <span style={{fontFamily: FONT, fontSize: 30, fontWeight: 700, color: '#fff', marginLeft: 4}}>OmniSpotClips</span>
   </div>
 );
+
+// Subscribe call-to-action in the opening seconds: slides in, gets clicked, rings the bell, leaves.
+const Subscribe: React.FC = () => {
+  const t = useCurrentFrame() / useVideoConfig().fps;
+  const inOut = interpolate(t, [0, 0.6, 7.2, 8], [0, 1, 1, 0], clamp);
+  const clicked = t >= 3.4;
+  const press = interpolate(t, [3.2, 3.4, 3.65], [1, 0.9, 1], clamp);
+  const ring = clicked && t < 5 ? Math.sin((t - 3.4) * 26) * 18 * (1 - (t - 3.4) / 1.6) : 0;
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top: 110, display: 'flex', justifyContent: 'center', opacity: inOut, transform: `translateY(${(1 - inOut) * -50}px)`}}>
+      <div style={{position: 'relative', display: 'flex', alignItems: 'center', gap: 20, padding: '16px 30px', borderRadius: 60, fontFamily: FONT, fontSize: 38, fontWeight: 700,
+        color: '#fff', background: clicked ? 'rgba(70,70,70,0.94)' : 'rgba(224,0,0,0.95)', transform: `scale(${press})`, boxShadow: '0 8px 28px rgba(0,0,0,0.55)'}}>
+        <svg width={54} height={54} viewBox="0 0 24 24" fill="#fff"><path d={siYoutube.path} /></svg>
+        <span>{clicked ? 'Subscribed' : 'Subscribe'} OmniSpotClips</span>
+        <svg width={46} height={46} viewBox="0 0 24 24" fill="#fff" style={{transform: `rotate(${ring}deg)`, transformOrigin: '50% 10%'}}>
+          <path d="M12 2a2 2 0 0 0-2 2v.3A6 6 0 0 0 6 10v5l-2 3h16l-2-3v-5a6 6 0 0 0-4-5.700V4a2 2 0 0 0-2-2zm-2.500 17a2.500 2.500 0 0 0 5 0z" />
+        </svg>
+        <svg width={70} height={70} viewBox="0 0 24 24" style={{position: 'absolute', right: 120, bottom: -44, opacity: interpolate(t, [1.8, 2.2, 4.2, 4.6], [0, 1, 1, 0], clamp),
+          transform: `translate(${interpolate(t, [1.8, 3.2], [180, 0], clamp)}px, ${interpolate(t, [1.8, 3.2], [140, 0], clamp)}px)`}}>
+          <path d="M5 2l14 11h-7l4 8-3 1.500-4-8-4 4.500z" fill="#fff" stroke="#000" strokeWidth={1.200} />
+        </svg>
+      </div>
+    </div>
+  );
+};
 
 const Chapter: React.FC<{num: number; title: string}> = ({num, title}) => {
   const f = useCurrentFrame();
@@ -120,6 +162,7 @@ export const Video: React.FC = () => {
       <Img src={staticFile('paper.png')} style={{position: 'absolute', width: 1920, height: 1080}} />
       <Captions />
       <Brand />
+      <Sequence from={at(1.5)} durationInFrames={at(8)}><Subscribe /></Sequence>
     </AbsoluteFill>
   );
 };
