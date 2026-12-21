@@ -80,7 +80,7 @@ for i in LINES:
     k = int(start[i] * SR)
     voice[k:k + len(a)] += a[:max(0, n - k)]
 sos = butter(2, 90, 'hp', fs=SR, output='sos'); voice = sosfilt(sos, voice).astype(np.float32)
-rms = np.sqrt(np.mean(voice[voice != 0] ** 2)); voice *= 10 ** (-18 / 20) / rms        # voice ~ -18 dB RMS
+rms = np.sqrt(np.mean(voice[voice != 0] ** 2)); voice *= 10 ** (-16 / 20) / rms        # voice ~ -16 dB RMS, the lead element of the mix
 voice = np.tanh(voice * 1.3) / 1.3                                                      # gentle peak control
 env = np.sqrt(np.maximum(0, fftconvolve(voice ** 2, np.ones(int(.06 * SR)) / int(.06 * SR), "same")))
 env = fftconvolve(np.clip(env / (env.max() * .35), 0, 1), np.hanning(int(.25 * SR)) / np.hanning(int(.25 * SR)).sum(), 'same')
@@ -151,8 +151,8 @@ def dip(a, b, lvl):
 dip(timeline['B'][7] - 1.0, start[7] + .2, .06)
 dip(DUR - 2.4, DUR - 1.6, .25)
 mus *= duck
-mus *= (1 - .55 * env)                                   # duck under the narration
-r = np.sqrt(np.mean(mus ** 2)); mus *= 10 ** (-27 / 20) / max(r, 1e-6)   # music bed about -27 dB RMS
+mus *= (1 - .78 * env)                                   # duck hard under the narration
+r = np.sqrt(np.mean(mus ** 2)); mus *= 10 ** (-29 / 20) / max(r, 1e-6)   # music bed about -29 dB RMS, ducked under the voice
 
 # ---- foley ----------------------------------------------------------------------------------------------------
 fol = np.zeros(n, np.float32)
@@ -190,7 +190,9 @@ click(DUR - 1.55); shimmer(DUR - 1.55, 1.2, .7)
 
 # ---- mix --------------------------------------------------------------------------------------------------------
 pan = lambda x, p: np.stack([x * np.cos((p + 1) * np.pi / 4), x * np.sin((p + 1) * np.pi / 4)], 1)
-mix = pan(voice, 0) * 1.0 + pan(mus, 0) * 1.0 + pan(fol, 0.1) * 0.9
+mix = pan(voice, 0) * 1.0 + pan(mus, 0) * 1.0 + pan(fol, 0.1) * 0.6
+m_ = env > .3
+print('RMS dB while the voice speaks: voice %.1f  music %.1f  sfx %.1f' % tuple(20 * np.log10(np.sqrt(np.mean(x[m_] ** 2)) + 1e-9) for x in (voice, mus, fol * 0.6)))
 mix *= 10 ** (-1.5 / 20) / max(1e-6, np.abs(mix).max())
 sf.write(f'{HERE}/out/mix.wav', mix.astype(np.float32), SR, subtype='PCM_24')
 print('mix written', mix.shape, 'peak', np.abs(mix).max())
