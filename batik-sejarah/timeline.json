@@ -1,219 +1,219 @@
 {
  "dur": 60.0,
- "tempo": 1.2149757733812951,
+ "tempo": 1.1656438129496405,
  "lines": {
   "1": {
    "s": 0.7,
-   "e": 4.549,
+   "e": 4.375,
    "cues": [
     {
      "t0": 0.62,
-     "t1": 2.282,
+     "t1": 2.217,
      "text": "Sebelum menjadi kain,"
     },
     {
-     "t0": 2.332,
-     "t1": 4.469,
+     "t0": 2.267,
+     "t1": 4.295,
      "text": "batik adalah setitik lilin panas."
     }
    ],
    "a": {
-    "setitik": 3.07,
-    "lilin": 3.581,
-    "panas": 3.926
+    "setitik": 3.085,
+    "lilin": 3.548,
+    "panas": 3.84
    }
   },
   "2": {
-   "s": 4.749,
-   "e": 10.317,
+   "s": 4.575,
+   "e": 10.581,
    "cues": [
     {
-     "t0": 4.669,
-     "t1": 6.923,
+     "t0": 4.495,
+     "t1": 6.665,
      "text": "Kata batik berasal dari bahasa Jawa:"
     },
     {
-     "t0": 6.973,
-     "t1": 10.237,
+     "t0": 6.715,
+     "t1": 10.21,
      "text": "amba, yang berarti menulis, dan titik."
     }
    ],
    "a": {
-    "amba": 7.053,
-    "menulis": 8.617,
-    "titik": 9.786
+    "amba": 6.795,
+    "menulis": 8.264,
+    "titik": 9.328
    }
   },
   "3": {
-   "s": 10.517,
-   "e": 17.591,
+   "s": 10.781,
+   "e": 17.818,
    "cues": [
     {
-     "t0": 10.437,
-     "t1": 13.984,
+     "t0": 10.701,
+     "t1": 14.357,
      "text": "Teknik menahan warna dengan lilin sudah dikenal di banyak negeri."
     },
     {
-     "t0": 14.034,
-     "t1": 17.511,
+     "t0": 14.407,
+     "t1": 17.738,
      "text": "Di Jawa, ia tumbuh menjadi seni yang agung."
     }
    ],
    "a": {
-    "dunia": 13.455,
-    "tetapi": 14.114,
-    "jawa": 14.698,
-    "agung": 17.126
+    "dunia": 13.847,
+    "tetapi": 14.487,
+    "jawa": 15.105,
+    "agung": 17.37
    }
   },
   "4": {
-   "s": 17.791,
-   "e": 25.789,
+   "s": 18.018,
+   "e": 25.593,
    "cues": [
     {
-     "t0": 17.711,
-     "t1": 22.698,
+     "t0": 17.938,
+     "t1": 22.504,
      "text": "Di keraton Mataram, Surakarta, dan Yogyakarta, motif adalah bahasa."
     },
     {
-     "t0": 22.748,
-     "t1": 25.709,
+     "t0": 22.554,
+     "t1": 25.513,
      "text": "Parang pernah terlarang bagi rakyat biasa."
     }
    ],
    "a": {
-    "motif": 21.083,
-    "bahasa": 21.923,
-    "parang": 22.828
+    "motif": 21.038,
+    "bahasa": 21.759,
+    "parang": 22.634
    }
   },
   "5": {
-   "s": 25.989,
-   "e": 35.707,
+   "s": 25.793,
+   "e": 34.891,
    "cues": [
     {
-     "t0": 25.909,
-     "t1": 28.295,
+     "t0": 25.713,
+     "t1": 28.339,
      "text": "Para perempuan membawanya ke pesisir:"
     },
     {
-     "t0": 28.345,
-     "t1": 31.299,
+     "t0": 28.389,
+     "t1": 31.13,
      "text": "Cirebon, Pekalongan, Lasem."
     },
     {
-     "t0": 31.349,
-     "t1": 35.627,
+     "t0": 31.18,
+     "t1": 34.811,
      "text": "Di sana, warna dan motif baru datang bersama para pedagang."
     }
    ],
    "a": {
-    "pesisir": 27.536,
-    "cirebon": 28.425,
-    "pekalongan": 29.347,
-    "lasem": 30.483,
-    "warna": 32.689
+    "pesisir": 27.337,
+    "cirebon": 28.469,
+    "pekalongan": 29.456,
+    "lasem": 30.305,
+    "warna": 32.354
    }
   },
   "6": {
-   "s": 35.907,
-   "e": 41.927,
+   "s": 35.091,
+   "e": 41.433,
    "cues": [
     {
-     "t0": 35.827,
-     "t1": 37.497,
+     "t0": 35.011,
+     "t1": 36.54,
      "text": "Pada abad ke-19,"
     },
     {
-     "t0": 37.547,
-     "t1": 39.892,
+     "t0": 36.59,
+     "t1": 38.839,
      "text": "cap tembaga mempercepat pekerjaan,"
     },
     {
-     "t0": 39.942,
-     "t1": 42.249,
+     "t0": 38.889,
+     "t1": 41.755,
      "text": "dan batik dikenakan banyak orang."
     }
    ],
    "a": {
-    "cap": 37.627,
-    "tembaga": 37.998,
-    "mempercepat": 38.459,
-    "dikenakan": 40.549
+    "cap": 36.67,
+    "tembaga": 36.944,
+    "mempercepat": 37.459,
+    "dikenakan": 40.067
    }
   },
   "7": {
-   "s": 42.627,
-   "e": 48.776,
+   "s": 42.133,
+   "e": 47.378,
    "cues": [
     {
-     "t0": 42.547,
-     "t1": 44.382,
+     "t0": 42.053,
+     "t1": 43.602,
      "text": "Pada tahun 2009,"
     },
     {
-     "t0": 44.432,
-     "t1": 48.696,
+     "t0": 43.652,
+     "t1": 47.298,
      "text": "UNESCO mengakui batik sebagai Warisan Budaya Takbenda Kemanusiaan."
     }
    ],
    "a": {
-    "tahun": 42.882,
-    "sembilan": 43.607,
-    "unesco": 44.512,
-    "warisan": 46.315
+    "tahun": 42.316,
+    "sembilan": 43.017,
+    "unesco": 43.732,
+    "warisan": 45.325
    }
   },
   "8": {
-   "s": 48.976,
-   "e": 52.76,
+   "s": 47.578,
+   "e": 51.925,
    "cues": [
     {
-     "t0": 48.896,
-     "t1": 52.68,
+     "t0": 47.498,
+     "t1": 51.845,
      "text": "Setiap 2 Oktober, Indonesia merayakannya sebagai Hari Batik Nasional."
     }
    ],
    "a": {
-    "dua": 49.355,
-    "oktober": 49.569,
-    "hari": 51.61,
-    "nasional": 52.186
+    "dua": 48.024,
+    "oktober": 48.204,
+    "hari": 50.57,
+    "nasional": 51.129
    }
   },
   "9": {
-   "s": 52.96,
+   "s": 52.125,
    "e": 58.4,
    "cues": [
     {
-     "t0": 52.88,
-     "t1": 55.818,
+     "t0": 52.045,
+     "t1": 55.386,
      "text": "Dan hingga kini, kain itu masih ditulis,"
     },
     {
-     "t0": 55.868,
+     "t0": 55.436,
      "t1": 58.47,
      "text": "satu titik demi satu titik."
     }
    ],
    "a": {
-    "ditulis": 55.183,
-    "satu": 55.948,
-    "titik1": 56.664,
-    "demi": 57.158,
-    "satu2": 57.685,
-    "titik2": 57.965
+    "ditulis": 54.785,
+    "satu": 55.516,
+    "titik1": 56.26,
+    "demi": 56.833,
+    "satu2": 57.616,
+    "titik2": 57.959
    }
   }
  },
  "B": {
-  "2": 4.399,
-  "3": 10.167,
-  "4": 17.441,
-  "5": 25.639,
-  "6": 35.557,
-  "7": 42.277,
-  "8": 48.626,
-  "9": 52.61
+  "2": 4.225,
+  "3": 10.431,
+  "4": 17.668,
+  "5": 25.443,
+  "6": 34.741,
+  "7": 41.783,
+  "8": 47.228,
+  "9": 51.775
  }
 }
