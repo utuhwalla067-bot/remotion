@@ -5,11 +5,11 @@ from scipy.signal import butter, sosfilt, fftconvolve
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SR = 48000
-DUR = 60.0
-LEAD = 0.7          # silence before the first line
-GAP = 0.2
-EXTRA_BEFORE = {7: 0.5}   # one real breath before the UNESCO line
-TAIL = 1.6
+DUR = 72.0
+LEAD = 0.8          # silence before the first line
+GAP = 0.35
+EXTRA_BEFORE = {7: 0.7}   # one real breath before the UNESCO line
+TAIL = 2.4
 
 # source-time words/cues per line (seconds in the original ElevenLabs file)
 LINES = {
@@ -132,8 +132,12 @@ def pad(f, d, amp=1.0):
 
 # ElevenLabs instrumental bed (60 s), kept in place of the synthetic gamelan
 _m = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{HERE}/music.mp3', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
-_m = np.frombuffer(_m, dtype=np.float32).copy()[:n]
-mus[:len(_m)] = _m
+_m = np.frombuffer(_m, dtype=np.float32).copy()
+# the track is 60 s; stretch the bed to DUR by an equal-power crossfade of its tail into its own opening
+XF = 4 * SR; tail = _m[-XF:]; head = _m[:XF]
+th = np.linspace(0, np.pi / 2, XF)
+_m = np.concatenate([_m[:-XF], tail * np.cos(th) + head * np.sin(th), _m[XF:]])
+mus[:min(n, len(_m))] = _m[:n]
 # fade in/out of the whole bed
 fade = np.minimum(1, np.arange(n) / (1.0 * SR)) * np.minimum(1, (n - np.arange(n)) / (2.0 * SR))
 mus *= fade.astype(np.float32)
