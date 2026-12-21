@@ -67,9 +67,6 @@ Ini zaman keemasan. Tidak ada perang besar. Tidak ada kelaparan. Selama jutaan t
 @lonely
 Mereka punya satu pertanyaan yang belum terjawab: apakah kita sendirian?
 
-@lonely
-Mereka sudah menjelajah begitu jauh, dan yang mereka temukan hanya kehidupan sederhana. Tidak ada kota asing. Tidak ada sinyal. Tidak ada siapa-siapa.
-
 @ominous
 Sampai suatu hari, jawabannya datang. Dan mereka berharap tidak pernah bertanya.
 
@@ -86,9 +83,6 @@ Keahlian terbesar mereka bukan senjata, walaupun senjata mereka mengerikan. Keah
 
 @qu
 Lalu mereka bertemu Manusia Bintang.
-
-@qu
-Bayangkan dari sudut pandang manusia. Jutaan tahun damai. Kalian percaya kalian adalah puncak dari segala yang hidup. Lalu muncul sesuatu yang memandang kalian seperti kalian memandang tanaman hias.
 
 @war
 Perang pecah, dan perang itu tidak seimbang. Dunia-dunia manusia jatuh satu per satu. Armada yang dibanggakan lenyap. Koloni yang berumur ribuan abad dibungkam dalam hitungan hari.
@@ -161,12 +155,6 @@ Mari kita temui mereka. Ingat, setiap makhluk yang akan saya ceritakan punya lel
 @bugfacer:Pemakan Serangga
 **Pemakan Serangga.** Di dunia yang dipenuhi serangga, wajah manusia berubah menjadi alat makan yang bercabang-cabang, sementara jari mereka mengait untuk membongkar sarang. Penampilan mereka mungkin yang paling asing. Tapi di balik wajah itu, tersimpan ketekunan yang kelak akan sangat mereka butuhkan.
 
-@mutants
-Masih banyak lagi. Ada yang mencari ikan dengan jari panjang di tepi pantai. Ada yang wajahnya berubah demi memakan serangga. Ada yang dibiarkan hidup di surga tropis tanpa ancaman, sehingga tidak pernah punya alasan untuk berpikir.
-
-@ruinedworlds
-Puluhan dunia. Puluhan penderitaan. Kebanyakan berakhir dalam kepunahan yang sunyi.
-
 @dawn
 Tapi tidak semuanya.
 
@@ -207,9 +195,6 @@ Dari Para Penerbang lahir bangsa bersayap yang cerdas, walau umur mereka pendek 
 @hedonist:Satyriac
 Dari para penikmat di pulau surga lahir bangsa **Satyriac**. Mereka membangun peradaban yang gemar berpesta, menari, dan bercerita. Orang mungkin menganggap mereka tidak serius. Tapi ternyata, bangsa yang tahu cara bergembira juga bisa membangun kapal antarbintang.
 
-@bugfacer:Manusia Muka Serangga
-Dari Pemakan Serangga lahir bangsa yang sangat hati-hati. Sejarah mereka penuh bencana dan serbuan dari luar, sehingga mereka tumbuh menjadi masyarakat yang tertutup, waspada, dan sulit percaya. Kelak, kewaspadaan itu terbukti tidak berlebihan.
-
 @lizard:Reptil Cerdas
 Di planet kadal, para reptil cerdas juga mencapai puncaknya. Mereka bukan keturunan manusia, tapi mereka mewarisi dunia yang dulu kita tempati.
 
@@ -227,9 +212,6 @@ Dan dari reruntuhan yang mereka gali, mereka sampai pada kesimpulan yang menggun
 
 @empire:Kekaisaran Galaksi Kedua
 Lahirlah Kekaisaran Galaksi Kedua. Bukan disatukan oleh penaklukan, melainkan oleh percakapan. Mereka bersumpah satu hal: kalau Qu kembali, atau apa pun seperti Qu, kita akan menghadapinya bersama.
-
-@network
-Bayangkan betapa ganjilnya persaudaraan itu. Seekor ular yang berpikir, mengirim puisi kepada makhluk modular yang tubuhnya bisa dibongkar pasang. Bangsa bersayap bertukar ilmu kedokteran dengan para pembiak alat yang hidup di lautan. Tidak ada satu pun yang masih berwajah manusia. Tapi semuanya sedang melakukan hal yang sangat manusiawi: mencari teman di tengah gelap. Selama puluhan juta tahun, jaringan itu tumbuh. Perselisihan tentu ada, tetapi mereka berhasil menghindari perang besar, karena mereka masih ingat apa yang pernah menimpa leluhur mereka.
 
 @ominous
 Mereka bersiap menghadapi ancaman dari luar. Mereka tidak menduga ancaman itu datang dari keluarga sendiri.
