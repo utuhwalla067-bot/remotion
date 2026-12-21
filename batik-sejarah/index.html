@@ -64,10 +64,35 @@ function ptxt(c, s, x, y, font, fill, a = 1, k = 1, o = {}) {
 const mulb = mulberry(7);
 
 // ---------- canting (wax pen) ----------
-function canting(c, tx, ty, k = 1, rot = -.7) {
+function canting(c, tx, ty, k = 1, rot = -.7, arm = true) {
   const R = [Math.cos(rot), Math.sin(rot)], tipx = 108 * k * R[0] - 74 * k * R[1], tipy = 108 * k * R[1] + 74 * k * R[0];
   paper(c, .9, '#5a3410', c => XF(c, tx - tipx, ty - tipy, k, rot, c => rr(c, -13, -400, 26, 400, 10)), {});
   paper(c, .9, '#b8651f', c => { XF(c, tx - tipx, ty - tipy, k, rot, c => { ell(c, 0, 0, 46, 34); c.moveTo(30, 6); c.lineTo(112, 70); c.lineTo(104, 80); c.lineTo(24, 24); c.closePath(); }); }, {});
+  if (arm) {   // the pembatik's sleeve and hand hold the handle
+    paper(c, .92, '#c0493a', c => XF(c, tx - tipx, ty - tipy, k, rot, c => rr(c, -34, -700, 68, 490, 30)), {});
+    paper(c, .92, '#d9a066', c => XF(c, tx - tipx, ty - tipy, k, rot, c => ell(c, 0, -196, 32, 30)), {});
+  }
+}
+
+// ---------- paper-cut people (feet at x,y; about 400 px tall at s = 1) ----------
+function person(c, d, x, y, s, o = {}) {
+  const f = o.g === 'f', fl = o.flip ? -1 : 1, skin = o.skin || '#d9a066', top = o.top || '#c0493a', kain = o.kain || '#6a3414';
+  const la = o.la ?? .12, ra = o.ra ?? .12, al = o.a ?? 1; if (al <= 0) return;
+  const P = fn => cc => XF(cc, x, y, s, 0, c2 => { c2.scale(fl, 1); fn(c2); });
+  const arm = (c2, sx, ang) => XF(c2, sx, -262, 1, ang, c3 => rr(c3, -12, -6, 24, 114, 12));
+  const hand = (sx, ang) => [sx - Math.sin(ang) * 126, -262 + Math.cos(ang) * 126];
+  const opt = { a: al };
+  paper(c, d, kain, P(c2 => { if (o.sit) { c2.moveTo(-50, -150); c2.lineTo(50, -150); c2.lineTo(125, -8); c2.quadraticCurveTo(0, 24, -125, -8); c2.closePath(); } else { c2.moveTo(-46, -150); c2.lineTo(46, -150); c2.lineTo(f ? 60 : 54, 0); c2.lineTo(f ? -60 : -54, 0); c2.closePath(); } }), opt);
+  with_(c, d, cc => { cc.save(); cc.globalAlpha *= al; cc.translate(x, y); cc.scale(fl * s, s); cc.fillStyle = 'rgba(255,232,176,.6)'; for (const [dx, dy] of o.sit ? [[-70, -50], [-20, -30], [30, -55], [80, -35]] : [[-22, -112], [18, -92], [-16, -56], [22, -30], [-2, -16]]) { cc.beginPath(); cc.arc(dx, dy, 7, 0, TAU); cc.fill(); } cc.restore(); });
+  paper(c, d, top, P(c2 => { rr(c2, -46, -282, 92, 138, 20); arm(c2, -44, la); arm(c2, 44, -ra); }), opt);
+  paper(c, d, skin, P(c2 => { rr(c2, -9, -302, 18, 30, 6); ell(c2, 0, -318, 32, 35); const [h1x, h1y] = hand(-44, la); ell(c2, h1x, h1y, 14, 14); const [h2x, h2y] = hand(44, -ra); ell(c2, h2x, h2y, 14, 14); }), opt);
+  if (f || !o.hat) paper(c, d, '#1c100a', P(c2 => { c2.moveTo(-34, -320); c2.ellipse(0, -320, 34, 36, 0, Math.PI, TAU); c2.closePath(); if (f) ell(c2, -16, -364, 20, 18); }), opt);
+  if (o.hat) paper(c, d, o.hatc || '#5a3a1e', P(c2 => {
+    if (o.hat === 'blangkon') { c2.moveTo(-35, -318); c2.ellipse(0, -318, 35, 40, 0, Math.PI, TAU); c2.closePath(); ell(c2, -30, -332, 13, 14); }
+    else if (o.hat === 'caping') { c2.moveTo(-78, -330); c2.lineTo(0, -418); c2.lineTo(78, -330); c2.closePath(); }
+    else if (o.hat === 'crown') { c2.moveTo(-32, -338); c2.lineTo(-38, -386); c2.lineTo(-16, -362); c2.lineTo(0, -402); c2.lineTo(16, -362); c2.lineTo(38, -386); c2.lineTo(32, -338); c2.closePath(); }
+  }), opt);
+  if (o.cloth) { const [hx, hy] = hand(44, -ra), wx = x + fl * s * hx, wy = y + s * hy; paper(c, d + .02, o.cloth, c2 => rr(c2, wx - 46 * s * 1.6, wy - 6, 92 * s * 1.6, 150 * s * 1.6, 6), { a: al, rot: Math.sin(wx + (o.sw || 0)) * .03, px: wx, py: wy }); }
 }
 
 // ---------- SCENES ----------
@@ -107,6 +132,8 @@ function S2(c, t, tau) {
     ptxt(c, 'titik', 540, 985, `bold 128px ${SERIF}`, '#3a2010', ap(t, a.titik - .1, .5), back(seg(t, a.titik - .1, a.titik + .6), 1.6), { blur: 5, off: 4 });
     for (let i = 0; i < 9; i++) { const q = back(seg(t, a.titik - .1 + i * .09, a.titik + .35 + i * .09), 2.4); if (q > 0) { c.fillStyle = '#3a2010'; c.shadowColor = 'rgba(40,20,5,.5)'; c.shadowBlur = 4; c.shadowOffsetY = 3; c.beginPath(); c.arc(260 + i * 70, 1110, 17 * q, 0, TAU); c.fill(); c.shadowColor = 'transparent'; } }
   });
+  const pq = ap(t, B[1] + .7, 1.0);
+  person(c, .9, 850, 1440 + (1 - pq) * 280, .78, { g: 'f', sit: 1, flip: 1, top: '#b8452f', kain: '#4a2a12', la: .25, ra: 1.35, a: pq });
   paper(c, 1, '#26150a', c => { cover(c); blob(c, 540, 780, 560, 800, 5, .025); }, { eo: 1 });
 }
 function S3(c, t, tau) {
@@ -132,6 +159,9 @@ function S3(c, t, tau) {
     });
   }
   paper(c, .85, '#14204a', c => { c.moveTo(-100, H + 40); for (let x = -100; x <= W + 100; x += 20) c.lineTo(x, 1530 + 50 * (vnoise(x * .006 + 9) - .5) * 2); c.lineTo(W + 100, H + 40); c.closePath(); }, {});
+  const q3 = ap(t, a.dunia - 1.8, 1.0);
+  person(c, .92, 250, 1440 + (1 - q3) * 300, .66, { g: 'f', top: '#c0493a', kain: '#6a3414', ra: 2.5, la: .2, cloth: '#e0a63a', a: q3 });
+  person(c, .92, 830, 1440 + (1 - q3) * 300, .66, { g: 'm', hat: 'caping', hatc: '#d9b86a', top: '#3a5a3a', kain: '#2a2a5a', flip: 1, la: .2, ra: .35, a: q3 });
   const palm = (x, y, h, lean) => paper(c, 1, '#0c1431', c => { XF(c, x, y, 1, lean, c => { c.moveTo(-9, 0); c.quadraticCurveTo(-14, -h / 2, -6, -h); c.lineTo(6, -h); c.quadraticCurveTo(0, -h / 2, 9, 0); c.closePath();
     for (let i = -3; i <= 3; i++) XF(c, 0, -h, 1, i * .42 - 1.57, c => ell(c, 80, 0, 90, 14)); }); }, {});
   palm(110, 1760, 520, .06); palm(980, 1780, 460, -.08);
@@ -143,6 +173,11 @@ function S4(c, t, tau) {
   paper(c, .1, lin(c, 0, H, '#d69a48', '#a8702a'), c => { cover(c); c.moveTo(150, 1200); c.lineTo(150, 700); c.quadraticCurveTo(540, 300, 930, 700); c.lineTo(930, 1200); c.closePath(); }, { eo: 1 });
   halo(c, 540, 860, 520 * FL(t), '#ffd27a', .4);
   paper(c, .45, '#3a1f0e', c => { c.moveTo(110, 690); c.lineTo(970, 690); c.lineTo(830, 540); c.lineTo(250, 540); c.closePath(); c.moveTo(250, 560); c.lineTo(830, 560); c.lineTo(700, 410); c.lineTo(380, 410); c.closePath(); c.moveTo(500, 412); c.lineTo(580, 412); c.lineTo(540, 330); c.closePath(); }, {});
+  const q4 = ap(t, a.motif - 1.5, 1.0);
+  paper(c, .5, '#8a1c1c', c => rr(c, 498, 840, 120, 240, 14), { a: q4 });
+  person(c, .5, 418, 1128, .5, { g: 'm', hat: 'blangkon', hatc: '#5a3a1e', top: '#1c2a48', kain: '#6a3414', a: q4 });
+  person(c, .5, 698, 1128, .5, { g: 'm', hat: 'blangkon', hatc: '#5a3a1e', top: '#1c2a48', kain: '#6a3414', flip: 1, a: q4 });
+  person(c, .5, 558, 1128, .52, { g: 'm', sit: 1, hat: 'crown', hatc: '#f2c660', top: '#d6a02a', kain: '#5a1e1e', la: .5, ra: .5, a: q4 });
   paper(c, .6, '#2a1608', c => { for (let i = 0; i < 6; i++) c.rect(190 + i * 140, 690, 36, 450); c.rect(150, 1120, 780, 80); }, {});
   for (const lx of [330, 750]) { const sw = Math.sin(t * 1.3 + lx) * 5; halo(c, lx, 800 + sw, 120, '#ffb040', .8); paper(c, .6, '#c8362b', c => { rr(c, lx - 28 + sw, 760, 56, 78, 20); }, { norim: 1 }); }
   const bandTop = 1250, bandH = 270, hl = ap(t, a.parang, 1.0);
@@ -165,6 +200,7 @@ function S5(c, t, tau) {
   const dots = ap(t, a.warna, 1.2);
   const prau = (x, y, s, k) => {
     paper(c, .42, '#2a1a10', c => XF(c, x, y, s, Math.sin(t * .9 + k) * .03, c => { c.moveTo(-130, 0); c.quadraticCurveTo(0, 74, 130, 0); c.lineTo(108, -16); c.lineTo(-108, -16); c.closePath(); c.rect(-4, -320, 8, 306); }), {});
+    if (k === 0) person(c, .43, x - 50 * s, y - 14 * s, .2 * s, { g: 'm', hat: 'caping', hatc: '#d9b86a', top: '#d9704a', kain: '#2a3a66', ra: 1.6 + Math.sin(t * 2) * .2 });
     paper(c, .44, '#f1e0b8', c => XF(c, x, y, s, Math.sin(t * .9 + k) * .03, c => { c.moveTo(10, -310); c.lineTo(160, -44); c.lineTo(10, -44); c.closePath(); }), {});
     paper(c, .44, '#d9744a', c => XF(c, x, y, s, Math.sin(t * .9 + k) * .03, c => { c.moveTo(-10, -270); c.lineTo(-110, -44); c.lineTo(-10, -44); c.closePath(); }), {});
     if (dots > 0) with_(c, .46, c => XF(c, x, y, s, Math.sin(t * .9 + k) * .03, c => { c.fillStyle = rg('#7a3a1e', .8 * dots); for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) { c.beginPath(); c.arc(30 + i * 24 - j * 7, -90 - j * 40 + i * 4, 6, 0, TAU); c.fill(); } }));
@@ -172,7 +208,10 @@ function S5(c, t, tau) {
   prau(lerp(-160, 1240, pr), 1010, 1.15, 0); prau(lerp(-500, 1140, Math.min(1, pr * 1.1)), 1090, .62, 2);
   wave(1130, 20, 1.5, ['#2b7f86', '#1b5a66'], .55);
   wave(1270, 24, 3, ['#1b5a66', '#0f3a48'], .8);
-  paper(c, 1, '#07222c', c => { c.moveTo(-100, H + 40); c.lineTo(-100, 1560); for (let x = -100; x <= W + 100; x += 20) c.lineTo(x, 1560 + 18 * Math.sin(x / 90)); c.lineTo(W + 100, H + 40); c.closePath(); }, {});
+  paper(c, 1, '#07222c', c => { c.moveTo(-100, H + 40); c.lineTo(-100, 1470); for (let x = -100; x <= W + 100; x += 20) c.lineTo(x, 1470 + 18 * Math.sin(x / 90)); c.lineTo(W + 100, H + 40); c.closePath(); }, {});
+  const w5 = ap(t, a.pesisir - 1, 1.0);
+  person(c, 1, 300, 1515 + (1 - w5) * 300, .52, { g: 'f', top: '#e0a63a', kain: '#7a3a1e', ra: 2.3, cloth: '#f2e1ba', a: w5, sw: 1 });
+  person(c, 1, 790, 1515 + (1 - w5) * 300, .52, { g: 'f', flip: 1, top: '#c0493a', kain: '#2f4378', a: w5 });
   [['cirebon', 'Cirebon', 220], ['pekalongan', 'Pekalongan', 540], ['lasem', 'Lasem', 860]].forEach(([k, name, x], i) => {
     const q = back(seg(t, a[k] - .1, a[k] + .6), 1.8), sw = Math.sin(t * 1.2 + i * 2) * 6;
     if (q > 0) {
@@ -204,10 +243,9 @@ function S6(c, t, tau) {
     with_(c, .8, c => { c.fillStyle = 'rgba(70,30,8,.55)'; c.beginPath(); kawung(c, sxp, syp - lift - 10, 170); c.fill(); });
   }
   const pf = a.dikenakan - .2;
-  [['#c0493a', 0], ['#3a8f7a', 1], ['#e0a63a', 2], ['#7a4a9a', 3], ['#d9704a', 4]].forEach(([col, i]) => {
-    const q = back(seg(t, pf + i * .12, pf + .7 + i * .12), 1.5), x = 150 + i * 195, y = 1470;
-    if (q > 0) paper(c, .95, col, c => { XF(c, x, y + (1 - q) * 360, 1, 0, c => { c.arc(0, -150, 36, 0, TAU); c.moveTo(-54, -100); c.lineTo(54, -100); c.lineTo(76, 70); c.lineTo(-76, 70); c.closePath(); }); }, {});
-    if (q > .8) with_(c, .95, c => { c.fillStyle = 'rgba(255,235,190,.7)'; for (let j = 0; j < 3; j++) { c.beginPath(); c.arc(x - 24 + j * 24, y - 44 + (j % 2) * 30, 6, 0, TAU); c.fill(); } });
+  [['f', '#c0493a', '#4a2a12'], ['m', '#3a8f7a', '#6a3414'], ['f', '#e0a63a', '#2a3a66'], ['m', '#7a4a9a', '#4a2a12'], ['f', '#d9704a', '#3a2a5a']].forEach(([g, top, kain], i) => {
+    const q = back(seg(t, pf + i * .12, pf + .7 + i * .12), 1.5);
+    if (q > 0) person(c, .95, 150 + i * 195, 1500 + (1 - q) * 360, .5, { g, top, kain, hat: g === 'm' ? 'blangkon' : undefined, hatc: '#5a3a1e', ra: i === 2 ? 2.4 + Math.sin(t * 5) * .25 : .15, a: Math.min(1, q * 2) });
   });
 }
 function S7(c, t, tau) {
@@ -228,6 +266,9 @@ function S7(c, t, tau) {
   if (op > .3) with_(c, .8, c => { c.save(); c.translate(540, 780 - 70 * op); c.scale(k, k); c.fillStyle = '#f2c660'; c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 20; c.shadowOffsetY = 10; c.beginPath(); kawung(c, 0, 0, 260); c.fill(); c.shadowColor = 'transparent'; c.fillStyle = '#4a2f78'; c.beginPath(); c.arc(0, 0, 18, 0, TAU); c.fill(); c.restore(); });
   ptxt(c, '2009', 540, 480, `bold 200px ${SERIF}`, '#ffd980', seg(t, a.sembilan - .4, a.sembilan + .2), back(seg(t, a.sembilan - .4, a.sembilan + .5), 1.5), { blur: 24, off: 12 });
   ptxt(c, 'UNESCO', 540, 590, `bold 64px ${SERIF}`, '#f6e3b5', seg(t, a.unesco - .1, a.unesco + .4), 1, { ls: '22px' });
+  const dq = ap(tau, .5, 1.0);
+  person(c, .85, 215, 1420 + (1 - dq) * 300, .58, { g: 'f', top: '#8a2a4a', kain: '#2a1a4a', la: 2.5, ra: 2.5, a: dq });
+  person(c, .85, 865, 1420 + (1 - dq) * 300, .58, { g: 'm', hat: 'blangkon', hatc: '#5a3a1e', top: '#1c1a3a', kain: '#4a2f78', flip: 1, la: 2.5, ra: 2.5, a: dq });
   paper(c, 1, '#120a24', c => { cover(c); blob(c, 540, 900, 560, 800, 9, .02); }, { eo: 1 });
 }
 function S8(c, t, tau) {
@@ -246,6 +287,9 @@ function S8(c, t, tau) {
   paper(c, .76, '#c43c3c', c => rr(c, 330, 560, 420, 130, 20), { sc: 1, scy: Math.max(.01, fl), px: 540, py: 570 });
   ptxt(c, 'OKTOBER', 540, 650, `bold 62px ${SERIF}`, '#fff3dc', fl, 1, { ls: '8px', blur: 4, off: 3, ky: Math.max(.01, fl) });
   ptxt(c, '2', 540, 1040, `bold 400px ${SERIF}`, '#3a1f1f', fl, 1, { blur: 8, off: 6, ky: Math.max(.01, fl) });
+  const kq = ap(t, .3, 1.0), wv = Math.sin(t * 4) * .2;
+  person(c, .85, 195, 1240 + (1 - kq) * 300, .52, { g: 'f', top: '#e0a63a', kain: '#6a1e1e', la: 2.4 + wv, ra: 2.4 - wv, a: kq });
+  person(c, .85, 885, 1240 + (1 - kq) * 300, .52, { g: 'm', hat: 'blangkon', hatc: '#5a3a1e', top: '#3a8f7a', kain: '#4a2a12', flip: 1, la: 2.4 - wv, ra: 2.4 + wv, a: kq });
   const rb = back(seg(t, a.hari - .1, a.hari + .6), 1.5);
   if (rb > 0) { paper(c, .95, '#c43c3c', c => rr(c, 150, 1250, 780, 110, 12), { sc: rb, px: 540, py: 1305 }); ptxt(c, 'HARI BATIK NASIONAL', 540, 1322, `bold 56px ${SERIF}`, '#fff3dc', rb, rb, { ls: '4px', blur: 3, off: 2 }); }
   const cf = seg(t, a.nasional - .3, a.nasional + 1.6);

@@ -13,6 +13,7 @@ Structure (one line of narration per scene):
 8. Calendar page 2 Oktober, pennants, ribbon Hari Batik Nasional.
 9. Dots are written one by one on indigo cloth; everything dims to one glowing point.
 
+Characters: paper-cut people appear in most scenes (a seated pembatik, farmers and a cloth carrier, the king and two abdi dalem, a trader on the prau, women on the shore, a crowd in batik, delegates, celebrating children, and a hand and sleeve holding the canting).
 Loop: scene 1 is played backwards over the last 1.8 s, so the last frame is the first frame (a single glowing dot) and the music and narration are quiet at both ends.
 Top bar: four social icons and "OmniSpotClips" stay visible from the first to the last frame, on a dark soft gradient 190 px high, clear of the artwork.
 Sound: narration (Nvia v3), ElevenLabs instrumental bed ducked under the voice, synthesised foley (taps on dots, stamp thumps, chime at UNESCO, whooshes between scenes), near silence before the UNESCO line and at the loop point.
