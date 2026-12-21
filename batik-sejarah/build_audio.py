@@ -1,4 +1,4 @@
-"""Narasi (ElevenLabs, suara Kirana) + musik sintetis + foley -> out/mix.wav, plus timeline.json for the page.
+"""Narasi (ElevenLabs, suara Muti v3) + musik ElevenLabs + foley -> out/mix.wav, plus timeline.json for the page.
 Run: /root/lemo-opuscar/.venv/bin/python build_audio.py   (from this folder)"""
 import json, os, subprocess, numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt, fftconvolve
@@ -6,31 +6,31 @@ from scipy.signal import butter, sosfilt, fftconvolve
 HERE = os.path.dirname(os.path.abspath(__file__))
 SR = 48000
 DUR = 60.0
-LEAD = 0.9          # silence before the first line
-GAP = 0.28
-EXTRA_BEFORE = {7: 0.6}   # one real breath before the UNESCO line
-TAIL = 2.0
+LEAD = 0.7          # silence before the first line
+GAP = 0.2
+EXTRA_BEFORE = {7: 0.5}   # one real breath before the UNESCO line
+TAIL = 1.6
 
 # source-time words/cues per line (seconds in the original ElevenLabs file)
 LINES = {
- 1: dict(cues=[(0, 3.2, "Sebelum menjadi kain, batik adalah setitik lilin panas.")],
-         anch=dict(setitik=1.79, lilin=2.23, panas=2.51)),
- 2: dict(cues=[(0, 2.7, "Kata batik berasal dari bahasa Jawa:"), (2.76, 5.48, "amba, yang berarti menulis, dan titik.")],
-         anch=dict(amba=2.76, menulis=4.15, titik=4.89)),
- 3: dict(cues=[(0, 4.2, "Teknik menahan warna dengan lilin sudah dikenal di berbagai penjuru dunia."), (4.5, 7.85, "Tetapi di Jawa, ia tumbuh menjadi seni yang agung.")],
-         anch=dict(dunia=3.55, tetapi=4.53, jawa=5.16, agung=7.13)),
- 4: dict(cues=[(0, 5.2, "Di dalam keraton Mataram, Surakarta, dan Yogyakarta, motif adalah bahasa."), (5.7, 9.15, "Motif parang pernah menjadi larangan bagi rakyat biasa.")],
-         anch=dict(motif=3.74, bahasa=4.48, parang=6.14)),
- 5: dict(cues=[(0, 2.8, "Lalu para perempuan membawanya ke pesisir:"), (3.0, 5.7, "Cirebon, Pekalongan, Lasem."), (5.9, 11.15, "Di sana, warna dan motif baru datang bersama para pedagang dari berbagai negeri.")],
-         anch=dict(pesisir=2.06, cirebon=3.05, pekalongan=3.99, lasem=4.99, warna=6.65)),
- 6: dict(cues=[(0, 2.45, "Pada pertengahan abad ke-19,"), (2.5, 5.1, "cap tembaga mempercepat pekerjaan tangan,"), (5.3, 7.76, "dan batik pun dikenakan banyak orang.")],
-         anch=dict(cap=2.61, tembaga=2.84, mempercepat=3.4, dikenakan=6.12)),
- 7: dict(cues=[(0, 1.9, "Pada tahun 2009,"), (2.0, 6.4, "UNESCO mengakui batik sebagai Warisan Budaya Takbenda Kemanusiaan.")],
-         anch=dict(tahun=0.35, sembilan=1.13, unesco=2.01, warisan=3.84)),
- 8: dict(cues=[(0, 4.6, "Setiap 2 Oktober, Indonesia merayakannya sebagai Hari Batik Nasional.")],
-         anch=dict(dua=0.48, oktober=0.67, hari=3.12, nasional=3.73)),
- 9: dict(cues=[(0, 2.45, "Dan hingga kini, kain itu masih ditulis,"), (2.46, 4.31, "satu titik demi satu titik.")],
-         anch=dict(ditulis=1.89, satu=2.44, titik1=2.79, demi=3.12, satu2=3.34, titik2=3.61)),
+ 1: dict(f='l1', cues=[(0, 2.0, "Sebelum menjadi kain,"), (2.08, 4.64, "batik adalah setitik lilin panas.")],
+         anch=dict(setitik=2.88, lilin=3.5, panas=3.92)),
+ 2: dict(f='l2', cues=[(0, 2.7, "Kata batik berasal dari bahasa Jawa:"), (2.8, 6.72, "amba, yang berarti menulis, dan titik.")],
+         anch=dict(amba=2.8, menulis=4.7, titik=6.12)),
+ 3: dict(f='l3s', cues=[(0, 4.2, "Teknik menahan warna dengan lilin sudah dikenal di banyak negeri."), (4.37, 8.56, "Di Jawa, ia tumbuh menjadi seni yang agung.")],
+         anch=dict(dunia=3.57, tetapi=4.37, jawa=5.08, agung=8.03)),
+ 4: dict(f='l4s', cues=[(0, 5.8, "Di keraton Mataram, Surakarta, dan Yogyakarta, motif adalah bahasa."), (6.12, 9.68, "Parang pernah terlarang bagi rakyat biasa.")],
+         anch=dict(motif=4.0, bahasa=5.02, parang=6.12)),
+ 5: dict(f='l5s', cues=[(0, 2.7, "Para perempuan membawanya ke pesisir:"), (2.96, 6.4, "Cirebon, Pekalongan, Lasem."), (6.61, 11.76, "Di sana, warna dan motif baru datang bersama para pedagang.")],
+         anch=dict(pesisir=1.88, cirebon=2.96, pekalongan=4.08, lasem=5.46, warna=8.14)),
+ 6: dict(f='l6s', cues=[(0, 2.0, "Pada abad ke-19,"), (2.09, 5.0, "cap tembaga mempercepat pekerjaan,"), (5.0, 7.28, "dan batik dikenakan banyak orang.")],
+         anch=dict(cap=2.09, tembaga=2.54, mempercepat=3.1, dikenakan=5.64)),
+ 7: dict(f='l7', cues=[(0, 2.2, "Pada tahun 2009,"), (2.29, 7.44, "UNESCO mengakui batik sebagai Warisan Budaya Takbenda Kemanusiaan.")],
+         anch=dict(tahun=0.31, sembilan=1.19, unesco=2.29, warisan=4.48)),
+ 8: dict(f='l8', cues=[(0, 4.56, "Setiap 2 Oktober, Indonesia merayakannya sebagai Hari Batik Nasional.")],
+         anch=dict(dua=0.46, oktober=0.72, hari=3.2, nasional=3.9)),
+ 9: dict(f='l9', cues=[(0, 3.5, "Dan hingga kini, kain itu masih ditulis,"), (3.63, 6.56, "satu titik demi satu titik.")],
+         anch=dict(ditulis=2.7, satu=3.63, titik1=4.5, demi=5.1, satu2=5.74, titik2=6.08)),
 }
 
 
@@ -41,7 +41,7 @@ def load(path, tempo):
 
 
 def src_dur(i):
-    out = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f'{HERE}/voice/l{i}.mp3'], capture_output=True, text=True).stdout
+    out = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f'{HERE}/voice3/{LINES[i]["f"]}.mp3'], capture_output=True, text=True).stdout
     return float(out.strip())
 
 
@@ -76,7 +76,7 @@ json.dump(timeline, open(f'{HERE}/timeline.json', 'w'), ensure_ascii=False, inde
 n = int(DUR * SR)
 voice = np.zeros(n, np.float32)
 for i in LINES:
-    a = load(f'{HERE}/voice/l{i}.mp3', tempo)
+    a = load(f'{HERE}/voice3/{LINES[i]["f"]}.mp3', 1.0 * tempo)
     k = int(start[i] * SR)
     voice[k:k + len(a)] += a[:max(0, n - k)]
 sos = butter(2, 90, 'hp', fs=SR, output='sos'); voice = sosfilt(sos, voice).astype(np.float32)
@@ -130,23 +130,10 @@ def pad(f, d, amp=1.0):
     return (s * np.minimum(1, t / 2.5) * np.minimum(1, (d - t) / 3) * amp).astype(np.float32)
 
 
-# soft drone under everything, fading in/out so the loop point is quiet
-add(mus, pad(F0 / 2, DUR, .10), 0)
-add(mus, pad(F0 * .75, DUR, .05), 0)
-pat_saron = [2, 3, 2, 0, 2, 3, 4, 3]          # slow cycle (degrees)
-pat_gender = [0, 2, 3, 2, 4, 3, 2, 3]
-mel = [(10, 4, 2), (11.5, 2, 3), (13, 3, 2), (15, 5, 0), (19.2, 3, 2), (20.8, 2, 3), (22.5, 3, 4), (24.2, 6, 3),
-       (31, 3, 4), (32.8, 2, 5), (34.2, 3, 4), (36, 6, 3), (43, 3, 2), (44.6, 3, 3), (46.4, 6, 2), (52.5, 4, 0)]
-nb = int((DUR - 1) / BEAT)
-for b in range(nb):
-    t = 0.5 + b * BEAT
-    sec = np.interp(t, [0, 8, 14, 44, 52, 60], [0, .35, 1, 1, .3, 0.05])
-    if b % 2 == 0: add(mus, metal(deg(pat_saron[(b // 2) % 8] + 5), 1.8, .55), t, .5 * max(sec, .25))
-    if sec > .5 and b % 1 == 0:
-        add(mus, metal(deg(pat_gender[b % 8] + 10), .9, .35), t + .5 * BEAT + rng.normal(0, .004), .22 * sec)
-    if b % 16 == 0: add(mus, gong(98 if b % 32 == 0 else 110, 5, .9), t, .55)
-for t0, d, k in mel:
-    add(mus, flute(deg(k + 5), d * BEAT * 0.9, .26), t0 * BEAT / 1.0 * 0.9 + 1.0)
+# ElevenLabs instrumental bed (60 s), kept in place of the synthetic gamelan
+_m = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{HERE}/music.mp3', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+_m = np.frombuffer(_m, dtype=np.float32).copy()[:n]
+mus[:len(_m)] = _m
 # fade in/out of the whole bed
 fade = np.minimum(1, np.arange(n) / (1.0 * SR)) * np.minimum(1, (n - np.arange(n)) / (2.0 * SR))
 mus *= fade.astype(np.float32)

@@ -1,214 +1,219 @@
 {
  "dur": 60.0,
- "tempo": 1.1077728529303354,
+ "tempo": 1.2149757733812951,
  "lines": {
   "1": {
-   "s": 0.9,
-   "e": 3.824,
+   "s": 0.7,
+   "e": 4.549,
    "cues": [
     {
-     "t0": 0.82,
-     "t1": 3.824,
-     "text": "Sebelum menjadi kain, batik adalah setitik lilin panas."
+     "t0": 0.62,
+     "t1": 2.282,
+     "text": "Sebelum menjadi kain,"
+    },
+    {
+     "t0": 2.332,
+     "t1": 4.469,
+     "text": "batik adalah setitik lilin panas."
     }
    ],
    "a": {
-    "setitik": 2.516,
-    "lilin": 2.913,
-    "panas": 3.166
+    "setitik": 3.07,
+    "lilin": 3.581,
+    "panas": 3.926
    }
   },
   "2": {
-   "s": 4.104,
-   "e": 9.08,
+   "s": 4.749,
+   "e": 10.317,
    "cues": [
     {
-     "t0": 4.024,
-     "t1": 6.466,
+     "t0": 4.669,
+     "t1": 6.923,
      "text": "Kata batik berasal dari bahasa Jawa:"
     },
     {
-     "t0": 6.516,
-     "t1": 9.08,
+     "t0": 6.973,
+     "t1": 10.237,
      "text": "amba, yang berarti menulis, dan titik."
     }
    ],
    "a": {
-    "amba": 6.596,
-    "menulis": 7.85,
-    "titik": 8.518
+    "amba": 7.053,
+    "menulis": 8.617,
+    "titik": 9.786
    }
   },
   "3": {
-   "s": 9.36,
-   "e": 16.481,
+   "s": 10.517,
+   "e": 17.591,
    "cues": [
     {
-     "t0": 9.28,
-     "t1": 13.292,
-     "text": "Teknik menahan warna dengan lilin sudah dikenal di berbagai penjuru dunia."
+     "t0": 10.437,
+     "t1": 13.984,
+     "text": "Teknik menahan warna dengan lilin sudah dikenal di banyak negeri."
     },
     {
-     "t0": 13.342,
-     "t1": 16.481,
-     "text": "Tetapi di Jawa, ia tumbuh menjadi seni yang agung."
+     "t0": 14.034,
+     "t1": 17.511,
+     "text": "Di Jawa, ia tumbuh menjadi seni yang agung."
     }
    ],
    "a": {
-    "dunia": 12.564,
-    "tetapi": 13.449,
-    "jawa": 14.018,
-    "agung": 15.796
+    "dunia": 13.455,
+    "tetapi": 14.114,
+    "jawa": 14.698,
+    "agung": 17.126
    }
   },
   "4": {
-   "s": 16.761,
-   "e": 25.062,
+   "s": 17.791,
+   "e": 25.789,
    "cues": [
     {
-     "t0": 16.681,
-     "t1": 21.777,
-     "text": "Di dalam keraton Mataram, Surakarta, dan Yogyakarta, motif adalah bahasa."
+     "t0": 17.711,
+     "t1": 22.698,
+     "text": "Di keraton Mataram, Surakarta, dan Yogyakarta, motif adalah bahasa."
     },
     {
-     "t0": 21.827,
-     "t1": 25.062,
-     "text": "Motif parang pernah menjadi larangan bagi rakyat biasa."
+     "t0": 22.748,
+     "t1": 25.709,
+     "text": "Parang pernah terlarang bagi rakyat biasa."
     }
    ],
    "a": {
-    "motif": 20.137,
-    "bahasa": 20.805,
-    "parang": 22.304
+    "motif": 21.083,
+    "bahasa": 21.923,
+    "parang": 22.828
    }
   },
   "5": {
-   "s": 25.342,
-   "e": 35.434,
+   "s": 25.989,
+   "e": 35.707,
    "cues": [
     {
-     "t0": 25.262,
-     "t1": 27.92,
-     "text": "Lalu para perempuan membawanya ke pesisir:"
+     "t0": 25.909,
+     "t1": 28.295,
+     "text": "Para perempuan membawanya ke pesisir:"
     },
     {
-     "t0": 27.97,
-     "t1": 30.538,
+     "t0": 28.345,
+     "t1": 31.299,
      "text": "Cirebon, Pekalongan, Lasem."
     },
     {
-     "t0": 30.588,
-     "t1": 35.434,
-     "text": "Di sana, warna dan motif baru datang bersama para pedagang dari berbagai negeri."
+     "t0": 31.349,
+     "t1": 35.627,
+     "text": "Di sana, warna dan motif baru datang bersama para pedagang."
     }
    ],
    "a": {
-    "pesisir": 27.201,
-    "cirebon": 28.095,
-    "pekalongan": 28.943,
-    "lasem": 29.846,
-    "warna": 31.345
+    "pesisir": 27.536,
+    "cirebon": 28.425,
+    "pekalongan": 29.347,
+    "lasem": 30.483,
+    "warna": 32.689
    }
   },
   "6": {
-   "s": 35.714,
-   "e": 42.718,
+   "s": 35.907,
+   "e": 41.927,
    "cues": [
     {
-     "t0": 35.634,
-     "t1": 37.841,
-     "text": "Pada pertengahan abad ke-19,"
+     "t0": 35.827,
+     "t1": 37.497,
+     "text": "Pada abad ke-19,"
     },
     {
-     "t0": 37.891,
-     "t1": 40.369,
-     "text": "cap tembaga mempercepat pekerjaan tangan,"
+     "t0": 37.547,
+     "t1": 39.892,
+     "text": "cap tembaga mempercepat pekerjaan,"
     },
     {
-     "t0": 40.419,
-     "t1": 43.069,
-     "text": "dan batik pun dikenakan banyak orang."
+     "t0": 39.942,
+     "t1": 42.249,
+     "text": "dan batik dikenakan banyak orang."
     }
    ],
    "a": {
-    "cap": 38.07,
-    "tembaga": 38.278,
-    "mempercepat": 38.784,
-    "dikenakan": 41.239
+    "cap": 37.627,
+    "tembaga": 37.998,
+    "mempercepat": 38.459,
+    "dikenakan": 40.549
    }
   },
   "7": {
-   "s": 43.598,
-   "e": 49.375,
+   "s": 42.627,
+   "e": 48.776,
    "cues": [
     {
-     "t0": 43.518,
-     "t1": 45.273,
+     "t0": 42.547,
+     "t1": 44.382,
      "text": "Pada tahun 2009,"
     },
     {
-     "t0": 45.323,
-     "t1": 49.375,
+     "t0": 44.432,
+     "t1": 48.696,
      "text": "UNESCO mengakui batik sebagai Warisan Budaya Takbenda Kemanusiaan."
     }
    ],
    "a": {
-    "tahun": 43.914,
-    "sembilan": 44.618,
-    "unesco": 45.412,
-    "warisan": 47.064
+    "tahun": 42.882,
+    "sembilan": 43.607,
+    "unesco": 44.512,
+    "warisan": 46.315
    }
   },
   "8": {
-   "s": 49.655,
-   "e": 53.829,
+   "s": 48.976,
+   "e": 52.76,
    "cues": [
     {
-     "t0": 49.575,
-     "t1": 53.829,
+     "t0": 48.896,
+     "t1": 52.68,
      "text": "Setiap 2 Oktober, Indonesia merayakannya sebagai Hari Batik Nasional."
     }
    ],
    "a": {
-    "dua": 50.089,
-    "oktober": 50.26,
-    "hari": 52.472,
-    "nasional": 53.022
+    "dua": 49.355,
+    "oktober": 49.569,
+    "hari": 51.61,
+    "nasional": 52.186
    }
   },
   "9": {
-   "s": 54.109,
-   "e": 58.0,
+   "s": 52.96,
+   "e": 58.4,
    "cues": [
     {
-     "t0": 54.029,
-     "t1": 56.2,
+     "t0": 52.88,
+     "t1": 55.818,
      "text": "Dan hingga kini, kain itu masih ditulis,"
     },
     {
-     "t0": 56.25,
-     "t1": 58.35,
+     "t0": 55.868,
+     "t1": 58.47,
      "text": "satu titik demi satu titik."
     }
    ],
    "a": {
-    "ditulis": 55.815,
-    "satu": 56.312,
-    "titik1": 56.628,
-    "demi": 56.926,
-    "satu2": 57.124,
-    "titik2": 57.368
+    "ditulis": 55.183,
+    "satu": 55.948,
+    "titik1": 56.664,
+    "demi": 57.158,
+    "satu2": 57.685,
+    "titik2": 57.965
    }
   }
  },
  "B": {
-  "2": 3.754,
-  "3": 9.01,
-  "4": 16.411,
-  "5": 24.992,
-  "6": 35.364,
-  "7": 43.248,
-  "8": 49.305,
-  "9": 53.759
+  "2": 4.399,
+  "3": 10.167,
+  "4": 17.441,
+  "5": 25.639,
+  "6": 35.557,
+  "7": 42.277,
+  "8": 48.626,
+  "9": 52.61
  }
 }
