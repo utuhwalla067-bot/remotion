@@ -196,7 +196,6 @@ const BigTitle: React.FC<{text: string; lt: number; size: number}> = ({text, lt,
 					whiteSpace: 'pre',
 					transform: `translateY(${(1 - p) * 140}px) scale(${1 + (1 - p) * 0.7}) rotateX(${(1 - p) * 50}deg)`,
 					opacity: op,
-					filter: `blur(${(1 - p) * 16}px)`,
 				};
 				if (layer === 'ext') {
 					const shadows: string[] = [];
@@ -274,9 +273,8 @@ const Hero: React.FC<{lt: number; opacity: number; exit: number; dy: number}> = 
 		<AbsoluteFill
 			style={{
 				opacity,
-				transform: `translate(${Math.sin(lt * 3.1) * slam * 6}px, ${dy + Math.cos(lt * 4.3) * slam * 8}px) scale(${1 + exit * 0.35})`,
+				transform: `translate(0px, ${dy}px) scale(${1 + slam * 0.012 + exit * 0.12})`,
 				transformOrigin: '50% 45%',
-				filter: exit > 0 ? `blur(${exit * 18}px)` : undefined,
 			}}
 		>
 			{/* anamorphic flare saat judul menghantam */}
@@ -487,8 +485,8 @@ type PanelDef = {
 
 const PANELS: PanelDef[] = [
 	{
-		start: s(5.4),
-		end: s(9.0),
+		start: s(5.0),
+		end: s(8.6),
 		kind: 'photo',
 		src: 'kartini.jpg',
 		aspect: 1080 / 602,
@@ -497,8 +495,8 @@ const PANELS: PanelDef[] = [
 		bg: '#3a1f12',
 	},
 	{
-		start: s(8.6),
-		end: s(12.2),
+		start: s(8.0),
+		end: s(11.6),
 		kind: 'photo',
 		src: 'mars.jpg',
 		aspect: 1080 / 596,
@@ -507,8 +505,8 @@ const PANELS: PanelDef[] = [
 		bg: '#2f5a24',
 	},
 	{
-		start: s(11.8),
-		end: s(15.4),
+		start: s(11.0),
+		end: s(14.6),
 		kind: 'cutout',
 		src: 'family.png',
 		caption: 'Ibu, Pelita Keluarga',
@@ -517,8 +515,8 @@ const PANELS: PanelDef[] = [
 		imgW: 760,
 	},
 	{
-		start: s(15.0),
-		end: s(18.4),
+		start: s(14.0),
+		end: s(17.6),
 		kind: 'cutout',
 		src: 'belanegara.png',
 		caption: 'Bersama Merajut Indonesia',
@@ -534,14 +532,14 @@ const Panel: React.FC<{def: PanelDef; frame: number; index: number}> = ({def, fr
 	const lt = frame - def.start;
 	if (frame < def.start - 1 || frame > def.end + 1) return null;
 	const dur = def.end - def.start;
-	const enter = prog(frame, def.start, def.start + 16, Easing.inOut(Easing.cubic));
-	const exit = prog(frame, def.end - 14, def.end, Easing.in(Easing.cubic));
+	const enter = prog(frame, def.start, def.start + 24, Easing.inOut(Easing.cubic));
+	const exit = prog(frame, def.end - 20, def.end, Easing.inOut(Easing.cubic));
 	const kb = clamp01(lt / dur);
 	const dir = index % 2 === 0 ? 1 : -1;
 	const tx = dir * (-14 + 28 * kb);
 	const capP = prog(lt, 18, 40, outExpo);
 	const subP = prog(lt, 28, 50, outExpo);
-	const wipe = enter * 135;
+	
 	return (
 		<div
 			style={{
@@ -550,9 +548,8 @@ const Panel: React.FC<{def: PanelDef; frame: number; index: number}> = ({def, fr
 				top: PANEL.y,
 				width: PANEL.w,
 				height: PANEL.h,
-				opacity: 1 - exit,
-				transform: `scale(${1 + exit * 0.06})`,
-				filter: exit > 0 ? `blur(${exit * 8}px)` : undefined,
+				opacity: enter * (1 - exit),
+				transform: `translateY(${(1 - enter) * 40}px) scale(${0.94 + 0.06 * enter + exit * 0.03})`,
 			}}
 		>
 			<div
@@ -562,7 +559,6 @@ const Panel: React.FC<{def: PanelDef; frame: number; index: number}> = ({def, fr
 					borderRadius: 22,
 					overflow: 'hidden',
 					background: def.bg,
-					clipPath: `polygon(0 0, ${wipe}% 0, ${wipe - 25}% 100%, 0 100%)`,
 					boxShadow: '0 30px 60px rgba(60,0,10,0.45)',
 				}}
 			>
@@ -675,7 +671,7 @@ const Panel: React.FC<{def: PanelDef; frame: number; index: number}> = ({def, fr
 };
 
 const Act2: React.FC<{frame: number}> = ({frame}) => {
-	const a = prog(frame, s(5.5), s(6.3), Easing.out(Easing.cubic)) * (1 - prog(frame, s(17.9), s(18.5), Easing.in(Easing.cubic)));
+	const a = prog(frame, s(5.0), s(5.8), Easing.out(Easing.cubic)) * (1 - prog(frame, s(17.0), s(17.6), Easing.inOut(Easing.cubic)));
 	const lineW = 130 * a;
 	return (
 		<>
@@ -818,7 +814,7 @@ const Official: React.FC<{
 };
 
 const Act3: React.FC<{frame: number}> = ({frame}) => {
-	const t0 = s(17.9);
+	const t0 = s(17.4);
 	const lt = frame - t0;
 	if (lt < -2) return null;
 	const exit = prog(frame, s(23.3), s(24.4), Easing.in(Easing.cubic));
@@ -870,7 +866,6 @@ const Act3: React.FC<{frame: number}> = ({frame}) => {
 										display: 'inline-block',
 										opacity: p,
 										transform: `translateY(${(1 - p) * 24}px)`,
-										filter: `blur(${(1 - p) * 6}px)`,
 										marginRight: 10,
 										color: isGold ? RED : DARK,
 									}}
@@ -1041,19 +1036,18 @@ export const HariIbu: React.FC = () => {
 	const camX = Math.sin((2 * Math.PI * frame) / DURATION) * 6;
 
 	// Hero (Act 1 lambat, Act 3 cepat)
-	const h1 = frame - s(1.3);
-	const h1Out = prog(frame, s(5.0), s(5.8), Easing.in(Easing.cubic));
-	const h1Op = frame < s(1.3) ? 0 : 1 - h1Out;
-	const h3t = (frame - s(17.7)) * 1.5;
-	const h3In = prog(frame, s(17.7), s(17.9), Easing.linear);
-	const h3Exit = prog(frame, s(23.3), s(24.4), Easing.in(Easing.cubic));
+	const h1 = frame - s(0.6);
+	const h1Out = prog(frame, s(4.3), s(5.3), Easing.inOut(Easing.cubic));
+	const h1Op = frame < s(0.6) ? 0 : 1 - h1Out;
+	const h3t = (frame - s(17.2)) * 1.4;
+	const h3In = prog(frame, s(17.2), s(17.9), Easing.inOut(Easing.cubic));
+	const h3Exit = prog(frame, s(23.3), s(24.4), Easing.inOut(Easing.cubic));
 
 	// kilatan putih saat judul menghantam & saat final
 	const flash =
-		Math.max(0, 1 - Math.abs(frame - (s(1.3) + 46)) / 6) * 0.55 +
-		Math.max(0, 1 - Math.abs(frame - (s(17.7) + 46 / 1.5)) / 6) * 0.4;
+		Math.max(0, 1 - Math.abs(frame - (s(0.6) + 46)) / 14) * 0.18 +
+		Math.max(0, 1 - Math.abs(frame - (s(17.2) + 46 / 1.4)) / 14) * 0.12;
 
-	const noiseOffset = `${Math.floor(random(`n${frame}`) * 256)}px ${Math.floor(random(`m${frame}`) * 256)}px`;
 
 	return (
 		<AbsoluteFill style={{background: '#fff', overflow: 'hidden'}}>
@@ -1064,7 +1058,7 @@ export const HariIbu: React.FC = () => {
 
 				<Hero lt={h1} opacity={h1Op} exit={h1Out} dy={175} />
 				<Act2 frame={frame} />
-				{frame >= s(17.7) ? (
+				{frame >= s(17.2) ? (
 					<Hero lt={h3t} opacity={h3In * (1 - h3Exit)} exit={h3Exit} dy={0} />
 				) : null}
 				<Act3 frame={frame} />
@@ -1078,8 +1072,8 @@ export const HariIbu: React.FC = () => {
 			<AbsoluteFill
 				style={{
 					backgroundImage: `url(${staticFile('noise.png')})`,
-					backgroundPosition: noiseOffset,
-					opacity: 0.07,
+					backgroundPosition: '0px 0px',
+					opacity: 0.025,
 					mixBlendMode: 'multiply',
 				}}
 			/>
