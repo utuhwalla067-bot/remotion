@@ -1,0 +1,125 @@
+import React from 'react';
+import {AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame, useVideoConfig, interpolate, random} from 'remotion';
+import {siInstagram, siTiktok, siFacebook, siYoutube} from 'simple-icons';
+import tl from './timeline.json';
+import {SCENES} from './art';
+
+const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+const FONT = "'DejaVu Sans', 'Liberation Sans', sans-serif";
+const SERIF = "'DejaVu Serif', 'Liberation Serif', serif";
+
+const Stars: React.FC<{t: number}> = ({t}) => (
+  <svg width={1920} height={1080} style={{position: 'absolute'}}>
+    {new Array(220).fill(0).map((_, i) => {
+      const depth = 0.3 + random('d' + i);
+      const x = (random('x' + i) * 1920 + t * 3 * depth) % 1920;
+      return <circle key={i} cx={x} cy={random('y' + i) * 1080} r={depth * 1.5} fill="#fff" opacity={0.25 + 0.3 * depth + 0.2 * Math.sin(t * 1.5 + i)} />;
+    })}
+  </svg>
+);
+
+const Scene: React.FC<{name: string; label: string; dur: number; index: number}> = ({name, label, dur, index}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const t = f / fps;
+  const s = SCENES[name];
+  if (!s) throw new Error('unknown scene ' + name);
+  const fade = interpolate(f, [0, 16, dur - 1, dur + 16], [0, 1, 1, 0], clamp);
+  // slow camera drift, alternating direction per scene
+  const zoom = 1.02 + 0.07 * (index % 2 ? f / dur : 1 - f / dur);
+  const pan = (index % 4 < 2 ? 1 : -1) * interpolate(f, [0, dur], [-22, 22]);
+  return (
+    <AbsoluteFill style={{opacity: fade}}>
+      <AbsoluteFill style={{background: `linear-gradient(180deg, ${s.bg[0]}, ${s.bg[1]})`, filter: 'sepia(0.62) saturate(0.85) brightness(1.08)'}} />
+      <Stars t={t + index * 37} />
+      <AbsoluteFill style={{transform: `translateX(${pan}px) scale(${zoom})`}}>
+        <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+          <defs>
+            <filter id="ink" filterUnits="userSpaceOnUse" x="-20" y="-20" width="1960" height="1120" colorInterpolationFilters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n" />
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="11" xChannelSelector="R" yChannelSelector="G" result="d" />
+              <feComponentTransfer in="d" result="solid"><feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 0 0 1" /></feComponentTransfer>
+              <feMorphology in="solid" operator="dilate" radius="3" result="fat" />
+              <feFlood floodColor="#160e09" /><feComposite in2="fat" operator="in" result="line" />
+              <feColorMatrix in="d" type="matrix" values="0.56 0.33 0.07 0 0.02  0.20 0.66 0.07 0 0.005  0.17 0.29 0.44 0 0  0 0 0 1 0" result="muted" />
+              <feOffset in="solid" dx="-26" dy="-30" result="o1" />
+              <feComposite in="solid" in2="o1" operator="out" result="rim1" />
+              <feGaussianBlur in="rim1" stdDeviation="9" result="rim1b" />
+              <feFlood floodColor="#1b0f08" floodOpacity="0.75" /><feComposite in2="rim1b" operator="in" /><feComposite in2="solid" operator="in" result="shade" />
+              <feOffset in="solid" dx="14" dy="17" result="o2" />
+              <feComposite in="solid" in2="o2" operator="out" result="rim2" />
+              <feGaussianBlur in="rim2" stdDeviation="6" result="rim2b" />
+              <feFlood floodColor="#fff0cc" floodOpacity="0.5" /><feComposite in2="rim2b" operator="in" /><feComposite in2="solid" operator="in" result="light" />
+              <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="9" />
+              <feColorMatrix type="matrix" values="0 0 0 0 0.10  0 0 0 0 0.06  0 0 0 0 0.03  1.6 0 0 0 -0.72" />
+              <feComposite in2="solid" operator="in" result="skin" />
+              <feMerge><feMergeNode in="line" /><feMergeNode in="muted" /><feMergeNode in="skin" /><feMergeNode in="shade" /><feMergeNode in="light" /></feMerge>
+            </filter>
+          </defs>
+          <g filter="url(#ink)">{s.art(t)}</g>
+        </svg>
+      </AbsoluteFill>
+      {label ? (
+        <div style={{position: 'absolute', left: 90, top: 80, fontFamily: SERIF, color: '#fff', fontSize: 54, fontWeight: 700,
+          borderLeft: '8px solid #ffb347', paddingLeft: 26, textShadow: '0 3px 16px #000',
+          opacity: interpolate(t, [0.3, 1, 7, 8], [0, 1, 1, 0], clamp), transform: `translateX(${interpolate(t, [0.3, 1], [-60, 0], clamp)}px)`}}>{label}</div>
+      ) : null}
+    </AbsoluteFill>
+  );
+};
+
+const Captions: React.FC = () => {
+  const t = useCurrentFrame() / useVideoConfig().fps;
+  const c = tl.captions.find((x) => t >= x.start - 0.05 && t < x.end + 0.25);
+  if (!c) return null;
+  return (
+    <div style={{position: 'absolute', bottom: 56, width: '100%', display: 'flex', justifyContent: 'center'}}>
+      <div style={{maxWidth: 1500, textAlign: 'center', fontFamily: FONT, fontSize: 40, lineHeight: 1.35, color: '#fff', background: 'rgba(0,0,0,0.62)', padding: '12px 30px', borderRadius: 14}}>{c.text}</div>
+    </div>
+  );
+};
+
+const Brand: React.FC = () => (
+  <div style={{position: 'absolute', top: 34, right: 56, display: 'flex', alignItems: 'center', gap: 14, opacity: 0.55, filter: 'drop-shadow(0 1px 4px rgba(0,0,0,0.8))'}}>
+    {[siInstagram, siTiktok, siFacebook, siYoutube].map((i) => (
+      <svg key={i.slug} width={30} height={30} viewBox="0 0 24 24" fill="#fff"><path d={i.path} /></svg>
+    ))}
+    <span style={{fontFamily: FONT, fontSize: 30, fontWeight: 700, color: '#fff', marginLeft: 4}}>OmniSpotClips</span>
+  </div>
+);
+
+const Chapter: React.FC<{num: number; title: string}> = ({num, title}) => {
+  const f = useCurrentFrame();
+  const o = interpolate(f, [0, 12, 70, 86], [0, 1, 1, 0], clamp);
+  return (
+    <AbsoluteFill style={{background: '#05050c', opacity: o, justifyContent: 'center', alignItems: 'center', color: '#fff', fontFamily: SERIF}}>
+      <div style={{fontSize: 36, letterSpacing: 14, color: '#ffb347'}}>BAGIAN {num}</div>
+      <div style={{fontSize: 76, fontWeight: 700, marginTop: 24, textAlign: 'center', maxWidth: 1600, letterSpacing: interpolate(f, [0, 86], [0, 3])}}>{title}</div>
+    </AbsoluteFill>
+  );
+};
+
+export const Video: React.FC = () => {
+  const {fps, durationInFrames} = useVideoConfig();
+  const at = (s: number) => Math.round(s * fps);
+  return (
+    <AbsoluteFill style={{background: '#05050c'}}>
+      <Audio src={staticFile('narration.wav')} />
+      {tl.scenes.map((s, i) => {
+        const from = i === 0 ? 0 : at(s.start);
+        const end = i + 1 < tl.scenes.length ? at(tl.scenes[i + 1].start) : durationInFrames;
+        return (
+          <Sequence key={i} from={from} durationInFrames={end - from + 16}>
+            <Scene name={s.name} label={s.label} dur={end - from} index={i} />
+          </Sequence>
+        );
+      })}
+      {tl.chapters.map((c) => (
+        <Sequence key={c.num} from={at(c.start)} durationInFrames={86}><Chapter num={c.num} title={c.title} /></Sequence>
+      ))}
+      <Img src={staticFile('paper.png')} style={{position: 'absolute', width: 1920, height: 1080}} />
+      <Captions />
+      <Brand />
+    </AbsoluteFill>
+  );
+};
