@@ -16,9 +16,10 @@ const Shot: React.FC<{name: string; k: number; ax: number; ay: number; sy?: numb
   const i = Math.floor((f / fps) * 6) % 22;
   const p = once ? Math.min(11, Math.floor((f / dur) * 12)) : i < 12 ? i : 22 - i;
   return (
-    <AbsoluteFill style={{background: `linear-gradient(180deg, ${bg[0]}, ${bg[1]})`}}>
+    <AbsoluteFill style={{background: bg[0]}}>
+      <Img src={staticFile(`book/bg-${bg[1]}.webp`)} style={{position: 'absolute', height: 1920, width: 3413, maxWidth: 'none', left: -1166}} />
       <AbsoluteFill style={{transform: `scale(${interpolate(f, [0, dur], [1, 1.12])})`, transformOrigin: `540px ${sy}px`, opacity: interpolate(f, [0, 6], [0.2, 1], clamp)}}>
-        <Img src={staticFile(`baked/${name}-${p}.webp`)} style={{position: 'absolute', width: 1920 * k, height: 1080 * k, maxWidth: 'none', left: 540 - ax * k, top: sy - ay * k, maskImage: 'linear-gradient(180deg, transparent 0, black 10%, black 74%, transparent 100%)'}} />
+        <Img src={staticFile(`book/${name}-${p}.webp`)} style={{position: 'absolute', width: 1920 * k, height: 1080 * k, maxWidth: 'none', left: 540 - ax * k, top: sy - ay * k, maskImage: 'linear-gradient(180deg, black 0, black 80%, transparent 97%)'}} />
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -33,7 +34,7 @@ const End: React.FC = () => {
   const pop = (d: number) => ({opacity: interpolate(f, [d, d + 8], [0, 1], clamp), transform: `translateY(${interpolate(f, [d, d + 8], [40, 0], clamp)}px)`});
   return (
     <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 40%, #6a2418 0%, #1a080a 55%, #050203 100%)', alignItems: 'center', fontFamily: FONT, color: '#fff', fontWeight: 900, textAlign: 'center'}}>
-      <div style={{marginTop: 420, fontSize: 70, ...pop(0)}}>CERITA LENGKAPNYA<br />25 MENIT DI</div>
+      <div style={{marginTop: 420, fontSize: 70, ...pop(0)}}>CERITA LENGKAPNYA<br />29 MENIT DI</div>
       <div style={{marginTop: 60, display: 'flex', alignItems: 'center', gap: 26, fontSize: 92, ...pop(8)}}>
         <svg width={130} height={130} viewBox="0 0 24 24" fill="#ff1f1f"><path d={siYoutube.path} /></svg>YouTube
       </div>
@@ -50,11 +51,11 @@ const Teaser = () => {
   const [, b, c, d] = tz.shots;
   const mid = b + 5.4;
   const shots = [
-    {from: 0, to: b, name: 'handfade', k: 1.35, ax: 960, ay: 520, once: true, bg: ['#140c10', '#2a140f']},
-    {from: b, to: mid, name: 'qu', k: 1.25, ax: 960, ay: 430, bg: ['#150a1c', '#2a1430']},
-    {from: mid, to: c, name: 'colonial', k: 0.9, ax: 960, ay: 640, bg: ['#24140f', '#4a2a20']},
-    {from: c, to: d, name: 'mutants', k: 0.78, ax: 970, ay: 600, bg: ['#1c1018', '#4a2a2a']},
-    {from: d, to: tz.endcard, name: 'mantelope', k: 1.7, ax: 1041, ay: 370, bg: ['#160f18', '#5a3424']},
+    {from: 0, to: b, name: 'handfade', k: 1.35, ax: 960, ay: 520, once: true, bg: ['#140c10', 'night']},
+    {from: b, to: mid, name: 'qu', k: 1.15, ax: 960, ay: 500, bg: ['#150a1c', 'night']},
+    {from: mid, to: c, name: 'titan', k: 1.15, ax: 960, ay: 520, bg: ['#24140f', 'day']},
+    {from: c, to: d, name: 'crowd', k: 0.62, ax: 970, ay: 560, bg: ['#1c1018', 'day']},
+    {from: d, to: tz.endcard, name: 'mantelope', k: 1.25, ax: 790, ay: 430, bg: ['#160f18', 'day']},
   ] as const;
   const line = tz.lines.find((l) => t >= l.start && t < l.end + 0.1);
   return (
@@ -66,7 +67,8 @@ const Teaser = () => {
         </Sequence>
       ))}
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(8,4,5,0.65) 0%, rgba(8,4,5,0) 20%, rgba(8,4,5,0) 55%, rgba(8,4,5,0.92) 72%, #080405 100%)'}} />
-      <Img src={staticFile('paper.png')} style={{position: 'absolute', width: 1080, height: 1920, opacity: 0.6}} />
+      <Img src={staticFile('paper.png')} style={{position: 'absolute', width: 1080, height: 1920, opacity: 0.4}} />
+      <div style={{position: 'absolute', top: 280, width: '100%', textAlign: 'center', fontFamily: FONT, fontSize: 22, color: '#fff', opacity: 0.65}}>Ilustrasi: C.M. Kosemen, “All Tomorrows”</div>
       {t < 3.2 ? (
         <div style={{position: 'absolute', top: 330, width: '100%', textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 82, lineHeight: 1.15, color: '#fff', textShadow: '0 5px 20px #000'}}>
           SUATU HARI<br />TANGANMU<br /><span style={{background: '#ffd21f', color: '#141008', textShadow: 'none', padding: '0 20px'}}>DIAMBIL</span>

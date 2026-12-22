@@ -2,6 +2,8 @@ import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame, useVideoConfig, interpolate, random} from 'remotion';
 import {siInstagram, siTiktok, siFacebook, siYoutube} from 'simple-icons';
 import tl from './timeline.json';
+import bookmap from './bookmap.json';
+import space from './space.json';
 import {SCENES} from './art';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -63,18 +65,17 @@ const Scene: React.FC<{name: string; label: string; dur: number; index: number}>
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = f / fps;
-  const s = SCENES[name];
-  if (!s) throw new Error('unknown scene ' + name);
+  const m = bookmap as Record<string, string>;
+  const art = m[`${name}|${label}`] ?? m[name];
   const fade = interpolate(f, [0, 16, dur - 1, dur + 16], [0, 1, 1, 0], clamp);
   // slow camera drift, alternating direction per scene
-  const zoom = 1.02 + 0.07 * (index % 2 ? f / dur : 1 - f / dur);
+  const zoom = 1.03 + 0.07 * (index % 2 ? f / dur : 1 - f / dur);
   const pan = (index % 4 < 2 ? 1 : -1) * interpolate(f, [0, dur], [-22, 22]);
   return (
     <AbsoluteFill style={{opacity: fade}}>
-      <AbsoluteFill style={{background: `linear-gradient(180deg, ${s.bg[0]}, ${s.bg[1]})`, filter: 'sepia(0.62) saturate(0.85) brightness(1.08)'}} />
-      <Stars t={t + index * 37} />
+      <Img src={staticFile(`book/bg-${(space as string[]).includes(art ?? name) ? 'night' : 'day'}.webp`)} style={{width: 1920, height: 1080, position: 'absolute', transform: `translateX(${pan * 0.35}px) scale(1.04)`}} />
       <AbsoluteFill style={{transform: `translateX(${pan}px) scale(${zoom})`}}>
-        <Img src={staticFile(`baked/${name}-${pose(name, f, dur, fps)}.webp`)} style={{width: 1920, height: 1080}} />
+        <Img src={staticFile(`book/${art ?? name}-${pose(name, f, dur, fps)}.webp`)} style={{width: 1920, height: 1080}} />
       </AbsoluteFill>
       {label ? (
         <div style={{position: 'absolute', left: 90, top: 80, fontFamily: SERIF, color: '#fff', fontSize: 54, fontWeight: 700,
@@ -161,6 +162,7 @@ export const Video: React.FC = () => {
       ))}
       <Img src={staticFile('paper.png')} style={{position: 'absolute', width: 1920, height: 1080}} />
       <Captions />
+      <div style={{position: 'absolute', top: 84, right: 56, fontFamily: FONT, fontSize: 21, color: '#fff', opacity: 0.6, textShadow: '0 1px 4px #000'}}>Ilustrasi: C.M. Kosemen, “All Tomorrows”</div>
       <Brand />
       <Sequence from={at(1.5)} durationInFrames={at(8)}><Subscribe /></Sequence>
     </AbsoluteFill>

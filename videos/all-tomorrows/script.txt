@@ -158,7 +158,27 @@ Mari kita temui mereka. Ingat, setiap makhluk yang akan saya ceritakan punya lel
 @dawn
 Tapi tidak semuanya.
 
-##6|Dua yang Berbeda
+##6|Yang Tak Sempat Bangkit
+
+@dawn
+Tapi sebelum kita bertemu mereka yang berhasil bangkit, ada baiknya kita mengingat mereka yang tidak.
+
+@flappers:Si Pengepak Tangan
+**Si Pengepak Tangan.** Leluhur mereka adalah manusia bersayap yang dulu melayang di taman-taman Qu. Ketika sayapnya menyusut kembali, seharusnya mereka mendapatkan tangan lagi. Sayangnya tidak. Yang tersisa hanya lembaran seperti bendera. Tidak bisa memegang batu, tidak bisa membangun tempat berlindung. Satu-satunya kegunaannya adalah untuk menari memikat pasangan. Jadi itulah yang mereka lakukan. Menari, dan terus menari, sampai lenyap.
+
+@blindfolk:Manusia Buta
+**Manusia Buta.** Saat Qu datang, leluhur mereka bersembunyi di dalam gua raksasa, jauh di bawah tanah. Sia-sia. Qu tetap menemukan mereka. Di kegelapan abadi itu, anak cucu mereka tumbuh dengan jari yang panjang, kumis peraba, dan telinga yang bisa bergerak. Di tempat mata seharusnya berada, hanya ada kulit yang rata. Mereka saling memanggil dengan jeritan. Sebelum akal mereka sempat tumbuh, gua-gua itu runtuh satu per satu.
+
+@fisher:Pemancing Jari
+**Pemancing Jari.** Di sebuah planet dengan ribuan pulau kecil, keturunan manusia belajar menangkap ikan di perairan dangkal. Jari mereka memanjang seperti kail, moncong mereka penuh gigi setajam jarum. Mereka masih hewan. Tapi jangan lupakan mereka.
+
+@sail:Bangsa Layar
+Karena dari merekalah kelak lahir **Bangsa Layar**. Jari yang tadinya kail berubah menjadi layar, dan mereka mengarungi samudra hanya dengan tubuhnya sendiri. Mulut dan lidah panjang mengambil alih tugas tangan. Berabad-abad mereka saling berperang sebagai suku pelaut dan perompak, sampai akhirnya mereka belajar bersatu.
+
+@fossil:Kepunahan
+Dan itulah kenyataan yang jarang diceritakan. Sebagian besar anak-anak yang dibuang Qu tidak pernah bangkit. Mereka punah. Bukan dalam ledakan yang dramatis, hanya perlahan memudar, sampai yang tersisa tinggal tulang di dalam batu.
+
+##7|Dua yang Berbeda
 
 @twoworlds
 Sebelum kita lanjut, ada dua kelompok yang harus kalian ingat. Keduanya akan menentukan akhir cerita.
@@ -169,7 +189,7 @@ Yang pertama adalah mereka yang lolos. Saat armada manusia hancur, sebagian keci
 @ruins:Para Penghuni Reruntuhan
 Yang kedua adalah Para Penghuni Reruntuhan. Mereka tinggal di planet yang penuh peninggalan, baik milik Manusia Bintang maupun Qu. Karena dikelilingi petunjuk, mereka bangkit jauh lebih cepat daripada saudara-saudaranya. Mereka membongkar, meniru, belajar. Tapi mereka tumbuh dengan satu keyakinan berbahaya: bahwa merekalah pewaris sejati masa lalu yang agung. Hanya mereka. Ingat mereka juga. Dengan rasa waswas.
 
-##7|Fajar Kedua
+##8|Fajar Kedua
 
 @dawn
 Waktu berlalu. Jutaan tahun, lalu puluhan juta.
@@ -216,7 +236,7 @@ Lahirlah Kekaisaran Galaksi Kedua. Bukan disatukan oleh penaklukan, melainkan ol
 @ominous
 Mereka bersiap menghadapi ancaman dari luar. Mereka tidak menduga ancaman itu datang dari keluarga sendiri.
 
-##8|Zaman Mesin
+##9|Zaman Mesin
 
 @ruins
 Ingat Para Penghuni Reruntuhan?
@@ -254,7 +274,7 @@ Kekuasaan mesin berlangsung sekitar lima puluh juta tahun. Tapi bahkan mesin tid
 @gravital
 Retakan kecil itu mulai tumbuh di dalam kekaisaran yang tampak abadi. Dan pada saat yang sama, dari kegelapan di antara bintang, ada yang sudah selesai menunggu.
 
-##9|Para Dewa Bertubuh Rapuh
+##10|Para Dewa Bertubuh Rapuh
 
 @spacer
 Para Penghuni Angkasa.
@@ -286,7 +306,27 @@ Lalu mereka mencari sesuatu yang sudah menjadi legenda: sebuah planet kecil berw
 @earth:Bumi
 Dan mereka menemukannya. Bumi.
 
-##10|Penutup: Tengkorak di Tangan Sang Pencerita
+##11|Galaksi Setelah Perang
+
+@galaxy
+Tapi tunggu dulu. Sebelum kita menginjak Bumi bersama mereka, ada beberapa hal yang terjadi di sepanjang perjalanan.
+
+@terrestrial:Para Terrestrial
+Para Asteromorf tidak ingin memerintah langsung. Jadi mereka menciptakan versi diri mereka yang bisa hidup di permukaan planet: **Para Terrestrial**. Mereka menjadi pengasuh, nabi, dan raja bagi bangsa-bangsa yang baru lahir. Sebagian menjalankan tugas itu dengan baik. Sebagian lagi tergoda, lalu bermain sebagai tuhan.
+
+@newmachine:Mesin Baru
+Lalu bagaimana dengan mesin? Mereka tidak dimusnahkan seluruhnya. Kemampuan mengendalikan gravitasi dicabut, umur mereka dibatasi, dan lahirlah **Mesin Baru**, yang tubuhnya bisa berubah bentuk sesuka hati. Mereka menjadi warga biasa. Tapi dosa para pendahulunya tidak mudah dilupakan, dan mereka terus dipandang dengan curiga.
+
+@contact:Kontak Kedua
+Kemudian datanglah kabar yang membuat seluruh galaksi menahan napas. Ada peradaban lain, di galaksi tetangga. Semua orang teringat pada Qu. Tapi kali ini berbeda. Mereka adalah makhluk seperti ular dengan kepala di kedua ujungnya, dan mereka datang dengan damai. Ternyata dua peradaban yang sama-sama sudah dewasa bisa bertemu tanpa harus berperang.
+
+@researcher:Penemuan Kembali
+Di tengah semua kemajuan itu, seorang peneliti menghabiskan puluhan tahun menggali arsip yang sudah terlupakan. Ketika akhirnya ia menemukan bukti letak planet asal kita, tidak ada seorang pun di sana untuk bersorak.
+
+@return
+Sebuah kapal dikirim. Tidak ada upacara. Tidak ada lagi yang berakal di planet itu. Tapi ketika para penjelajah melangkah keluar, kaki manusia kembali menapak Bumi, setelah lima ratus enam puluh juta tahun. Mereka pulang.
+
+##12|Penutup: Tengkorak di Tangan Sang Pencerita
 
 @skull
 Di bagian akhir buku, barulah kita melihat siapa yang menceritakan semua ini.

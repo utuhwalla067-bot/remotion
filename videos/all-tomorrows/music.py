@@ -14,10 +14,12 @@ MOODS=[
  dict(ch=[[41,53,56,60],[40,52,55,59],[39,51,54,60]],len=9,bell=.22,pulse=0,wind=.5,eerie=3,heart=0,metal=1),       # 3 false calm
  dict(ch=[[26,38,44,45],[25,37,43,44],[24,36,42,49]],len=9,bell=.03,pulse=.6,wind=1.4,eerie=8,heart=62,metal=5),    # 4 Qu
  dict(ch=[[33,45,48,51],[31,43,49,50],[34,46,47,53],[32,44,47,50]],len=9,bell=.2,pulse=0,wind=1.1,eerie=5,heart=44,metal=2.5), # 5 the lost
+ dict(ch=[[31,43,46,50],[29,41,44,48],[32,44,47,51]],len=10,bell=.24,pulse=0,wind=1.3,eerie=4,heart=36,metal=1.5), # 6 extinction
  dict(ch=[[28,40,46,47],[29,41,42,48],[28,40,43,46]],len=8,bell=.07,pulse=0,wind=.9,eerie=6,heart=70,metal=2),      # 6 suspense
  dict(ch=[[38,50,53,57],[39,51,55,58],[36,48,51,55],[37,49,52,56]],len=8,bell=.25,pulse=0,wind=.6,eerie=3,heart=40,metal=1), # 7 uneasy dawn
  dict(ch=[[25,37,40,44],[24,36,42,43],[27,39,40,45]],len=6,bell=0,pulse=2.0,wind=.8,eerie=6,heart=0,metal=7),        # 8 machines
  dict(ch=[[29,41,48,54],[31,43,49,55],[33,45,51,57]],len=9,bell=.14,pulse=.5,wind=.7,eerie=4,heart=0,metal=2),       # 9 gods
+ dict(ch=[[36,48,52,55],[34,46,50,57],[33,45,52,53]],len=10,bell=.22,pulse=0,wind=.6,eerie=3,heart=0,metal=1),       # 11 after the war
  dict(ch=[[38,50,53,57],[34,46,53,58],[31,43,50,55],[33,45,49,52]],len=10,bell=.3,pulse=0,wind=.7,eerie=2.5,heart=42,metal=.7), # 10 farewell
 ]
 def env(n,a,r):
