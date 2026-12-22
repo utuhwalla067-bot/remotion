@@ -115,6 +115,11 @@ for c in tl['chapters']: add(fx,max(0,c['start']-2.6),riser(2.6)*.05); add(fx,c[
 s0=tl['scenes'][1]['start']+1; tc=K(.05); add(fx,s0+3.4,nz(len(tc),30)*np.exp(-tc*160)*.3); add(fx,s0+3.55,bell(1568)*.18); add(fx,s0+3.7,bell(2093)*.13)
 # ---- mix: the narration always wins ----
 w=wave.open('seg/voice.wav'); v=np.frombuffer(w.readframes(w.getnframes()),'<i2')/32768; v=np.interp(np.arange(n)/2,np.arange(len(v)),v)
+# lift lines that were spoken softly, at most 5 dB, with gentle edges
+rms=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9)
+cl=[(c['start'],c['end'],rms(v[int(c['start']*SR):int(c['end']*SR)])) for c in tl['captions']]; mid=np.median([c[2] for c in cl]); gv=np.zeros(int(DUR*20)+2)
+for s,e,l in cl: gv[int(s*20):int(e*20)+1]=np.clip(mid-1.5-l,0,5)
+gv=np.convolve(np.pad(gv,3,'edge'),np.ones(7)/7,'valid'); v=v*10**(np.interp(np.arange(n)/SR,np.arange(len(gv))/20,gv)/20)
 def band(x,lo,hi,g=0.):   # scale the lo..hi band by g (0 keeps only that band)
     N=int(np.ceil(len(x)/SR/60))*60*SR; F=np.fft.rfft(x,N); f=np.fft.rfftfreq(N,1/SR); W=1/(1+(lo/np.maximum(f,1))**6)/(1+(f/hi)**6)
     return np.fft.irfft(F*W if not g else F*(1-(1-g)*W),N)[:len(x)]
@@ -125,7 +130,7 @@ up=lambda g:np.interp(np.arange(n)/hop,np.arange(len(g)),g)[:,None]
 mus=total*up(1-.5*talk)*1.05; eff=fx*up(1-.45*talk)
 vb=fr(band(v,300,4000)); TARGET=15.
 for _ in range(3):   # pull effects, then score, down wherever the speech band is not clear enough
-    bb=fr(band((mus+eff).mean(1),300,4000)); need=np.where(en>.03,np.clip(TARGET-20*np.log10(vb/bb),0,18),0)
+    bb=fr(band((mus+eff).mean(1),300,4000)); need=np.where(en>.01,np.clip(TARGET-20*np.log10(vb/bb),0,18),0)
     need=np.array([need[max(0,i-12):i+13].max() for i in range(len(need))]); need=np.convolve(np.pad(need,8,'edge'),np.ones(17)/17,'valid'); g=10**(-need/20); eff*=up(g); mus*=up(np.sqrt(g))
 bed=(mus+eff)*env(n,.4,5)[:,None]; out=v[:,None]*1.05+bed; out=np.tanh(out*1.02)*.97
 def save(p,x):
