@@ -18,7 +18,7 @@ export const Fog: React.FC<{o: number; k: number; c?: string}> = ({o, k, c = '22
 export const Layer: React.FC<{cam: Cam; depth: number; children: React.ReactNode; fog?: string}> = ({cam, depth, children, fog}) => (
   <>
     <AbsoluteFill style={{...cameraStyle(cam, depth), filter: depth <= 0.45 ? 'blur(2px) saturate(0.88)' : depth >= 1.2 ? 'blur(3px)' : undefined}}>
-      <svg width={1920} height={1080} style={{filter: 'drop-shadow(0 9px 7px rgba(0,0,0,0.42))', overflow: 'visible'}}>{children}</svg>
+      <svg width={1920} height={1080} style={{filter: depth >= 0.8 && depth < 1.2 ? 'drop-shadow(0 9px 7px rgba(0,0,0,0.42))' : undefined, overflow: 'visible'}}>{children}</svg>
     </AbsoluteFill>
     {depth <= 0.45 ? <Fog o={0.4} k={1} c={fog} /> : depth < 0.8 ? <Fog o={0.25} k={2} c={fog} /> : null}
   </>

@@ -8,13 +8,15 @@ const ps = (process.argv[3] ?? '0.45,0.88').split(',').map(Number);
 const serveUrl = await bundle({entryPoint: process.cwd() + '/src/index.tsx'});
 fs.rmSync('shots', {recursive: true, force: true}); fs.mkdirSync('shots');
 const base = await selectComposition({serveUrl, id: 'Shot', inputProps: {name: 'hook'}, browserExecutable: exe});
-const jobs = names.flatMap((n) => ps.map((p) => [n, p]));
+const full = await selectComposition({serveUrl, id: 'Video', browserExecutable: exe});
+const at = (process.argv[4] ?? '').split(',').filter(Boolean).map(Number);
+const jobs = at.length ? at.map((s) => ['V', s]) : names.flatMap((n) => ps.map((p) => [n, p]));
 let bad = 0;
 await Promise.all([0, 1, 2].map(async () => {
   const b = await openBrowser('chrome', {browserExecutable: exe});
   while (jobs.length) {
     const [name, p] = jobs.shift();
-    try { await renderStill({serveUrl, composition: {...base, props: {name}}, inputProps: {name}, frame: Math.round(p * 383), scale: 0.25, imageFormat: 'jpeg', output: `shots/${String(all.indexOf(name)).padStart(2, '0')}-${p}.jpg`, puppeteerInstance: b}); }
+    try { if (name === 'V') { await renderStill({serveUrl, composition: full, frame: Math.round(p * 24), scale: 0.33, imageFormat: 'jpeg', output: `shots/${String(p).padStart(6, '0')}.jpg`, puppeteerInstance: b}); continue; } await renderStill({serveUrl, composition: {...base, props: {name}}, inputProps: {name}, frame: Math.round(p * 383), scale: 0.25, imageFormat: 'jpeg', output: `shots/${String(all.indexOf(name)).padStart(2, '0')}-${p}.jpg`, puppeteerInstance: b}); }
     catch (e) { bad++; console.log(name, String(e).slice(0, 300)); }
   }
   await b.close({silent: true});
