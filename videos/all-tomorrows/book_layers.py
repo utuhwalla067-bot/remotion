@@ -24,7 +24,7 @@ def cutout(layer):
     n,lab,st,_=cv2.connectedComponentsWithStats(al)
     al=np.isin(lab,np.where(st[:,4]>1200)[0][1:] if n>1 else []).astype(np.uint8)*255
     rim=cv2.dilate(al,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(25,25)))
-    cs,_=cv2.findContours(rim,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
+    cs,_=cv2.findContours(rim,cv2.RETR_CCOMP,cv2.CHAIN_APPROX_SIMPLE)
     r=np.zeros((H,W,4),np.uint8)
     cv2.fillPoly(r,[cv2.approxPolyDP(c,3.5,True) for c in cs],(246,236,212,255),cv2.LINE_AA)
     r[...,:3]=np.clip(r[...,:3]+grain,0,255)

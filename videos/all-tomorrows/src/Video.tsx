@@ -7,6 +7,7 @@ import {STORY} from './stories';
 import bookmap from './bookmap.json';
 import space from './space.json';
 import {SCENES} from './art';
+import {moodOf, useCamera, cameraStyle, Particles, Rays, Grade, PaperWipe} from './fx';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const FONT = "'DejaVu Sans', 'Liberation Sans', sans-serif";
@@ -71,15 +72,18 @@ const Scene: React.FC<{name: string; label: string; dur: number; index: number}>
   const m = bookmap as Record<string, string>;
   const art = m[`${name}|${label}`] ?? m[name];
   const fade = interpolate(f, [0, 16, dur - 1, dur + 16], [0, 1, 1, 0], clamp);
-  // slow camera drift, alternating direction per scene
-  const zoom = 1.03 + 0.07 * (index % 2 ? f / dur : 1 - f / dur);
-  const pan = (index % 4 < 2 ? 1 : -1) * interpolate(f, [0, dur], [-22, 22]);
+  const cam = useCamera(index, dur);
+  const mood = moodOf(art ?? name);
   return (
     <AbsoluteFill style={{opacity: fade}}>
-      <Img src={staticFile(`book/bg-${(space as string[]).includes(art ?? name) ? 'night' : 'day'}.webp`)} style={{width: 1920, height: 1080, position: 'absolute', transform: `translateX(${pan * 0.35}px) scale(1.04)`}} />
-      <AbsoluteFill style={{transform: `translateX(${pan}px) scale(${zoom})`}}>
+      <Img src={staticFile(`book/bg-${(space as string[]).includes(art ?? name) ? 'night' : 'day'}.webp`)} style={{width: 1920, height: 1080, position: 'absolute', ...cameraStyle(cam, 0.35), scale: '1.05'}} />
+      <Rays mood={mood} />
+      <AbsoluteFill style={cameraStyle(cam, 0.6)}><Particles mood={mood} seed={index} /></AbsoluteFill>
+      <AbsoluteFill style={cameraStyle(cam, 1)}>
         <Img src={staticFile(`book/${art ?? name}-${pose(name, f, dur, fps)}.webp`)} style={{width: 1920, height: 1080}} />
       </AbsoluteFill>
+      <AbsoluteFill style={cameraStyle(cam, 1.5)}><Particles mood={mood} seed={index} near /></AbsoluteFill>
+      <Grade mood={mood} />
       {label ? (
         <div style={{position: 'absolute', left: 90, top: 80, fontFamily: SERIF, color: '#fff', fontSize: 54, fontWeight: 700,
           borderLeft: '8px solid #ffb347', paddingLeft: 26, textShadow: '0 3px 16px #000',
@@ -99,24 +103,35 @@ const SHOTS = tl.scenes.reduce<{start: number; name: string; label: string}[]>((
   return last && !s.label && STORY[artOf(s.name, s.label)] && artOf(last.name, last.label) === artOf(s.name, s.label) ? a : [...a, s];
 }, []);
 
-const StoryScene: React.FC<{art: string; label: string; dur: number}> = ({art, label, dur}) => {
+const StoryScene: React.FC<{art: string; label: string; dur: number; index: number}> = ({art, label, dur, index}) => {
+  const cam = useCamera(index, dur);
+  const mood = moodOf(art);
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = Math.floor((f / fps) * 12) / 12; // stop-motion steps
   const p = Math.min(1, t / (dur / fps));
   const env = ENV[art];
   const dark = parseInt(env.bg[0].slice(1, 3), 16) < 24;
-  const zoom = 1.01 + 0.05 * (f / dur);
   const layer = {position: 'absolute', left: 0, top: 0} as const;
   return (
     <AbsoluteFill style={{opacity: interpolate(f, [0, 16, dur - 1, dur + 16], [0, 1, 1, 0], clamp)}}>
-      <AbsoluteFill style={{background: `linear-gradient(180deg, ${env.bg[0]}, ${env.bg[1]})`, filter: 'sepia(0.45) saturate(0.95)'}} />
-      {dark ? <Stars t={t} /> : null}
-      <AbsoluteFill style={{transform: `scale(${zoom})`, transformOrigin: '50% 80%'}}>
-        <svg width={1920} height={1080} style={{...layer, filter: 'drop-shadow(0 -5px 10px rgba(0,0,0,0.4)) sepia(0.25)'}}>{env.back?.(t)}</svg>
-        {STORY[art](p, t)}
-        {env.front ? <svg width={1920} height={1080} style={{...layer, filter: 'drop-shadow(0 -5px 8px rgba(0,0,0,0.4)) sepia(0.25)'}}>{env.front(t)}</svg> : null}
+      <AbsoluteFill style={cameraStyle(cam, 0.25)}>
+        <AbsoluteFill style={{background: `linear-gradient(180deg, ${env.bg[0]}, ${env.bg[1]})`, filter: 'sepia(0.45) saturate(0.95)'}} />
+        {dark ? <Stars t={t} /> : null}
       </AbsoluteFill>
+      <Rays mood={mood} />
+      <AbsoluteFill style={cameraStyle(cam, 0.55)}>
+        <svg width={1920} height={1080} style={{...layer, filter: 'drop-shadow(0 -5px 10px rgba(0,0,0,0.4)) sepia(0.25)'}}>{env.back?.(t)}</svg>
+        <Particles mood={mood} seed={index} />
+      </AbsoluteFill>
+      <AbsoluteFill style={cameraStyle(cam, 1)}>
+        {STORY[art](p, t)}
+      </AbsoluteFill>
+      <AbsoluteFill style={cameraStyle(cam, 1.5)}>
+        {env.front ? <svg width={1920} height={1080} style={{...layer, filter: 'drop-shadow(0 -5px 8px rgba(0,0,0,0.4)) sepia(0.25)'}}>{env.front(t)}</svg> : null}
+        <Particles mood={mood} seed={index} near />
+      </AbsoluteFill>
+      <Grade mood={mood} />
       {label ? (
         <div style={{position: 'absolute', left: 90, top: 80, fontFamily: SERIF, color: '#fff', fontSize: 54, fontWeight: 700,
           borderLeft: '8px solid #ffb347', paddingLeft: 26, textShadow: '0 3px 16px #000',
@@ -194,10 +209,13 @@ export const Video: React.FC = () => {
         const art = artOf(s.name, s.label);
         return (
           <Sequence key={i} from={from} durationInFrames={end - from + 16}>
-            {STORY[art] ? <StoryScene art={art} label={s.label} dur={end - from} /> : <Scene name={s.name} label={s.label} dur={end - from} index={i} />}
+            {STORY[art] ? <StoryScene art={art} label={s.label} dur={end - from} index={i} /> : <Scene name={s.name} label={s.label} dur={end - from} index={i} />}
           </Sequence>
         );
       })}
+      {SHOTS.slice(1).map((s, i) => (
+        <Sequence key={'w' + i} from={at(s.start) - 11} durationInFrames={22}><PaperWipe dir={i % 2 ? 1 : -1} tone={['#7a3b2a', '#243a5e', '#3d2a55', '#2f4f3a'][i % 4]} /></Sequence>
+      ))}
       {tl.chapters.map((c) => (
         <Sequence key={c.num} from={at(c.start)} durationInFrames={86}><Chapter num={c.num} title={c.title} /></Sequence>
       ))}

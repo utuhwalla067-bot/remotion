@@ -11,7 +11,7 @@ const browser = await openBrowser('chrome', {browserExecutable});
 const jobs = [];
 const seen = new Set();
 tl.scenes.forEach((s, i) => {
-  if (seen.has(s.name)) return;
+  if (seen.has(s.name) || (process.env.ONLY && !process.env.ONLY.split(',').includes(s.name))) return;
   seen.add(s.name);
   const dur = (tl.scenes[i + 1]?.start ?? tl.duration) - s.start;
   for (let p = 0; p < POSES; p++) {

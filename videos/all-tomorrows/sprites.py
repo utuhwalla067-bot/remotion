@@ -5,10 +5,11 @@ from PIL import Image
 os.makedirs('public/cut',exist_ok=True)
 rng=np.random.default_rng(3)
 def load(p):
-    a=np.array(Image.open(f'../book/cut{p}.png').convert('RGBA')).astype(np.float32)
+    f=f'../book/cut_{p}.png'  # hand-traced outline (trace.py) wins over the automatic matte
+    a=np.array(Image.open(f if os.path.exists(f) else f'../book/cut{p}.png').convert('RGBA')).astype(np.float32)
     a[...,3]=np.clip((a[...,3]-15)*3.2,0,255)
     a=a.astype(np.uint8)
-    if p in (81,106,108,112,73):  # pale parts came out see-through
+    if p in (106,108,112,73):  # pale parts came out see-through
         cs,_=cv2.findContours((a[...,3]>25).astype(np.uint8),cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
         cv2.fillPoly(a[...,3],cs,255) if False else None
         m=np.zeros(a.shape[:2],np.uint8); cv2.drawContours(m,cs,-1,255,-1); a[...,3]=np.maximum(a[...,3],m)
@@ -41,7 +42,7 @@ def finish(a,name,meta,spots=(),H=900):
     pad=40; c=cv2.copyMakeBorder(c,pad,pad,pad,pad,cv2.BORDER_CONSTANT,value=(0,0,0,0))
     al=(c[...,3]>110).astype(np.uint8)*255
     rim=cv2.dilate(al,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(21,21)))
-    cs,_=cv2.findContours(rim,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
+    cs,_=cv2.findContours(rim,cv2.RETR_CCOMP,cv2.CHAIN_APPROX_SIMPLE)
     r=np.zeros_like(c); cv2.fillPoly(r,[cv2.approxPolyDP(x,3,True) for x in cs],(246,236,212,255),cv2.LINE_AA)
     sa=c[...,3:4]/255.; rgbo=c[...,:3]*sa+r[...,:3]*(1-sa); ao=np.maximum(r[...,3],c[...,3])
     body=np.dstack([np.clip(rgbo+rng.normal(0,5,al.shape)[...,None],0,255),ao]).astype(np.float32)
@@ -55,14 +56,9 @@ COVER={41:[(.5,.69,.13)],43:[(.55,.71,.1)],51:[(.5,.62,.13)],53:[(.42,.31,.075),
        95:[(.5,.55,.1),(.17,.72,.08),(.82,.70,.08)],87:[(.5,.50,.08)]}
 for p in [9,16,20,22,24,25,27,29,35,39,41,43,45,47,49,51,53,55,57,59,62,65,67,69,71,73,75,77,79,81,83,85,87,90,95,102,104,106,108,112]:
     finish(trim(load(p)),str(p),meta,COVER.get(p,()))
-for p,cut,names in ((31,.44,('man','lizard')),(33,.66,('mound','male'))):
-    a=load(p); a=trim(a); x=int(a.shape[1]*cut)
-    finish(trim(a[:,:x]),names[0],meta,H=600)
-    q=a[:,x:].copy()
-    n,l,st,c=cv2.connectedComponentsWithStats((q[...,3]>60).astype(np.uint8))
-    k=max((i for i in range(1,n) if st[i,4]>400),key=lambda i:c[i][1])  # the lowest real piece
-    q[...,3]=np.where(l==k,q[...,3],0)
-    finish(trim(q),names[1],meta,H=600)
+for n in ('man','lizard','male'):
+    finish(trim(np.array(Image.open(f'../book/cut_{n}.png').convert('RGBA'))),n,meta,H=600)
+a=trim(load(33)); finish(trim(a[:,:int(a.shape[1]*.66)]),'mound',meta,H=600)
 a=np.array(Image.open(__import__('glob').glob('../book/img/p-037-*.png')[0]).convert('RGB'))
 Image.fromarray(tone(a)).save('public/cut/flesh.webp',quality=92)
 json.dump(meta,open('src/sprites.json','w'))

@@ -1,6 +1,6 @@
 // One little paper-theatre story per creature. p runs 0..1 over the narration of that creature, t is seconds.
 import React from 'react';
-import {Img, staticFile} from 'remotion';
+import {Img, staticFile, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {S, R, many, at, Ground, Ship, Planet, Towers, Skull, Limb, Galaxy, Net} from './art';
 import sprites from './sprites.json';
 
@@ -12,8 +12,14 @@ type CutProps = {n: string | number; x: number; y: number; h: number; r?: number
 const Cut: React.FC<CutProps> = ({n, x, y, h, r = 0, flip, sx = 1, sy = 1, o = 1, gray = 0, dark = 1, origin = '50% 92%'}) => {
   const [W, H] = (sprites as unknown as Record<string, number[]>)[String(n)];
   const w = (h * W) / H;
+  const {fps} = useVideoConfig();
+  const frame = useCurrentFrame();
   if (o <= 0.01 || h < 4) return null;
-  return <Img src={staticFile(`cut/${n}.webp`)} style={{position: 'absolute', left: x - w / 2, top: y - h, width: w, height: h, maxWidth: 'none', opacity: o, transformOrigin: origin, transform: `rotate(${r}deg) scale(${(flip ? -1 : 1) * sx}, ${sy})`, filter: gray || dark !== 1 ? `grayscale(${gray}) brightness(${dark})` : undefined}} />;
+  // every figure breathes, and lands with a small overshoot when the shot opens
+  const phase = (x % 97) / 15;
+  const breath = Math.sin((Math.floor((frame / fps) * 12) / 12) * 2.1 + phase);
+  const enter = spring({frame: frame - 6 - (Math.round(x) % 5) * 2, fps, config: {damping: 11, stiffness: 130, mass: 0.7}});
+  return <Img src={staticFile(`cut/${n}.webp`)} style={{position: 'absolute', left: x - w / 2, top: y - h, width: w, height: h, maxWidth: 'none', opacity: o, transformOrigin: origin, transform: `translateY(${(1 - enter) * 60}px) rotate(${r + breath * 0.5}deg) scale(${(flip ? -1 : 1) * sx * (0.82 + 0.18 * enter) * (1 - breath * 0.006)}, ${sy * (0.82 + 0.18 * enter) * (1 + breath * 0.011)})`, filter: gray || dark !== 1 ? `grayscale(${gray}) brightness(${dark})` : undefined}} />;
 };
 // drawn paper props, with a soft paper shadow
 const Svg: React.FC<{children: React.ReactNode; o?: number; flat?: boolean}> = ({children, o = 1, flat}) => (

@@ -11,7 +11,7 @@ export const at = (x: N, y: N, s: N, c: React.ReactNode, flip = false) => <g tra
 const Glow = ({x, y, r, c}: {x: N; y: N; r: N; c: string}) => {
   const id = `g${Math.round(x)}-${Math.round(y)}-${c.slice(1)}`;
   return (<>
-    <defs><radialGradient id={id}><stop offset="0" stopColor={c} stopOpacity="0.85" /><stop offset="1" stopColor={c} stopOpacity="0" /></radialGradient></defs>
+    <defs><radialGradient id={id}><stop offset="0" stopColor={c} stopOpacity="0.38" /><stop offset="1" stopColor={c} stopOpacity="0" /></radialGradient></defs>
     <circle cx={x} cy={y} r={r} fill={`url(#${id})`} />
   </>);
 };
@@ -50,14 +50,38 @@ export const Planet = ({x, y, r, c, land, t, seed}: {x: N; y: N; r: N; c: string
     </g>
   </g>);
 };
-export const Ship = ({c = '#cfd8ea', t, i = 0}: {c?: string; t: N; i?: N}) => (<g>
-  <ellipse cx={-70} rx={50 + S(t * 14 + i) * 10} ry={9} fill="#7fd4ff" opacity={0.7} />
-  <path d="M80 0 L-30 -28 L-55 0 L-30 28Z" fill={c} />
-</g>);
+export const Ship = ({c = '#cfd8ea', t, i = 0}: {c?: string; t: N; i?: N}) => { const f = S(t * 14 + i) * 9; return (<g>
+  {/* twin engine flames */}
+  {[-17, 17].map((y) => <g key={y}>
+    <path d={`M-84 ${y - 9} Q${-132 - f} ${y} -84 ${y + 9}Z`} fill="#5cc8ff" opacity={0.85} />
+    <path d={`M-84 ${y - 5} Q${-108 - f * 0.6} ${y} -84 ${y + 5}Z`} fill="#eefaff" />
+  </g>)}
+  {/* swept wings */}
+  <path d="M-8 -18 L-58 -62 L-78 -62 L-52 -14Z" fill="#8f9bb5" stroke="#2b3248" strokeWidth={3} strokeLinejoin="round" />
+  <path d="M-8 18 L-58 62 L-78 62 L-52 14Z" fill="#6f7a96" stroke="#2b3248" strokeWidth={3} strokeLinejoin="round" />
+  {[-62, 62].map((y) => <rect key={y} x={-84} y={y - 5} width={38} height={10} rx={5} fill="#c8553d" />)}
+  {/* engines */}
+  {[-28, 6].map((y) => <rect key={y} x={-88} y={y} width={30} height={22} rx={5} fill="#5b647c" stroke="#2b3248" strokeWidth={3} />)}
+  {/* hull */}
+  <path d="M116 0 C92 -22 52 -31 6 -30 L-56 -24 Q-68 -12 -68 0 Q-68 12 -56 24 L6 30 C52 31 92 22 116 0Z" fill={c} stroke="#2b3248" strokeWidth={4} strokeLinejoin="round" />
+  <path d="M112 3 C86 20 52 27 6 26 L-54 20 Q-62 12 -64 6 Z" fill="#000" opacity={0.18} />
+  <path d="M40 -28 C66 -26 84 -18 94 -8 C76 -4 54 -5 36 -9 Z" fill="#173a63" stroke="#2b3248" strokeWidth={3} />
+  <path d="M50 -22 C64 -21 74 -17 80 -12" stroke="#bfe6ff" strokeWidth={4} fill="none" strokeLinecap="round" />
+  <path d="M-46 -4 H30" stroke="#c8553d" strokeWidth={7} strokeLinecap="round" />
+  {[-34, -14, 6, 26].map((x) => <circle key={x} cx={x} cy={11} r={4.5} fill="#ffe28a" stroke="#2b3248" strokeWidth={1.5} />)}
+</g>); };
+// the Qu vessel: a faceted seed-shaped hull with blade fins, a ring and a lit core
 const QuShip = ({t}: {t: N}) => (<g>
-  <path d="M0 -130 L150 40 L0 90 L-150 40Z" fill="#2b1140" stroke="#c77dff" strokeWidth={4} />
-  <path d="M0 -130 L0 90" stroke="#c77dff" strokeWidth={2} />
-  <circle cy={10} r={22 + 6 * S(t * 2)} fill="#f0b3ff" />
+  <ellipse cy={10} rx={190} ry={38} fill="none" stroke="#8b4fd0" strokeWidth={9} strokeDasharray="34 14" strokeDashoffset={-t * 60} />
+  {[-1, 1].map((s) => <g key={s} transform={`scale(${s} 1)`}>
+    <path d="M44 -30 C120 -46 168 -96 186 -150 C190 -82 166 -14 58 26Z" fill="#3a1a56" stroke="#c77dff" strokeWidth={4} strokeLinejoin="round" />
+    <path d="M40 40 C104 60 134 96 140 150 C104 108 70 92 24 82Z" fill="#2b1140" stroke="#c77dff" strokeWidth={4} strokeLinejoin="round" />
+  </g>)}
+  <path d="M0 -175 C62 -92 74 -20 62 40 C50 92 22 126 0 160 C-22 126 -50 92 -62 40 C-74 -20 -62 -92 0 -175Z" fill="#2b1140" stroke="#c77dff" strokeWidth={5} />
+  <path d="M0 -175 L26 -40 L0 -6 L-26 -40Z M26 -40 L62 40 M-26 -40 L-62 40 M0 70 L0 160" fill="#43206a" stroke="#c77dff" strokeWidth={2.5} />
+  <circle cy={30} r={34} fill="#140822" stroke="#c77dff" strokeWidth={4} />
+  <circle cy={30} r={18 + 5 * S(t * 2)} fill="#f0b3ff" />
+  {[-56, -82, -108].map((y, i) => <circle key={y} cy={y} r={6} fill="#f0b3ff" opacity={0.4 + 0.6 * Math.max(0, S(t * 3 - i))} />)}
 </g>);
 const Qu = ({t}: {t: N}) => (<g>
   {[-1, 1].map((s) => <g key={s} transform={`scale(${s} 1) rotate(${S(t * 2.2) * 9})`}>
