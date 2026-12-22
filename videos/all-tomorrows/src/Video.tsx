@@ -2,6 +2,8 @@ import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame, useVideoConfig, interpolate, random} from 'remotion';
 import {siInstagram, siTiktok, siFacebook, siYoutube} from 'simple-icons';
 import tl from './timeline.json';
+import {ENV} from './env';
+import {STORY} from './stories';
 import bookmap from './bookmap.json';
 import space from './space.json';
 import {SCENES} from './art';
@@ -31,7 +33,8 @@ const pose = (name: string, f: number, dur: number, fps: number) => {
 };
 
 export const Art: React.FC<{name: string; t: number}> = ({name, t}) => {
-  const art = SCENES[name].art(t);
+  const [kind, id, layer] = name.split(':');
+  const art = kind === 'env' ? ENV[id][layer as 'back' | 'front']!(t) : SCENES[name].art(t);
   return (
     <svg width={1920} height={1080} viewBox="0 0 1920 1080">
       <defs>
@@ -76,6 +79,43 @@ const Scene: React.FC<{name: string; label: string; dur: number; index: number}>
       <Img src={staticFile(`book/bg-${(space as string[]).includes(art ?? name) ? 'night' : 'day'}.webp`)} style={{width: 1920, height: 1080, position: 'absolute', transform: `translateX(${pan * 0.35}px) scale(1.04)`}} />
       <AbsoluteFill style={{transform: `translateX(${pan}px) scale(${zoom})`}}>
         <Img src={staticFile(`book/${art ?? name}-${pose(name, f, dur, fps)}.webp`)} style={{width: 1920, height: 1080}} />
+      </AbsoluteFill>
+      {label ? (
+        <div style={{position: 'absolute', left: 90, top: 80, fontFamily: SERIF, color: '#fff', fontSize: 54, fontWeight: 700,
+          borderLeft: '8px solid #ffb347', paddingLeft: 26, textShadow: '0 3px 16px #000',
+          opacity: interpolate(t, [0.3, 1, 7, 8], [0, 1, 1, 0], clamp), transform: `translateX(${interpolate(t, [0.3, 1], [-60, 0], clamp)}px)`}}>{label}</div>
+      ) : null}
+    </AbsoluteFill>
+  );
+};
+
+const artOf = (name: string, label: string) => {
+  const m = bookmap as Record<string, string>;
+  return m[`${name}|${label}`] ?? m[name] ?? name;
+};
+// consecutive scenes about the same creature are one continuous story
+const SHOTS = tl.scenes.reduce<{start: number; name: string; label: string}[]>((a, s) => {
+  const last = a[a.length - 1];
+  return last && !s.label && STORY[artOf(s.name, s.label)] && artOf(last.name, last.label) === artOf(s.name, s.label) ? a : [...a, s];
+}, []);
+
+const StoryScene: React.FC<{art: string; label: string; dur: number}> = ({art, label, dur}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const t = Math.floor((f / fps) * 12) / 12; // stop-motion steps
+  const p = Math.min(1, t / (dur / fps));
+  const env = ENV[art];
+  const dark = parseInt(env.bg[0].slice(1, 3), 16) < 24;
+  const zoom = 1.01 + 0.05 * (f / dur);
+  const layer = {position: 'absolute', left: 0, top: 0} as const;
+  return (
+    <AbsoluteFill style={{opacity: interpolate(f, [0, 16, dur - 1, dur + 16], [0, 1, 1, 0], clamp)}}>
+      <AbsoluteFill style={{background: `linear-gradient(180deg, ${env.bg[0]}, ${env.bg[1]})`, filter: 'sepia(0.45) saturate(0.95)'}} />
+      {dark ? <Stars t={t} /> : null}
+      <AbsoluteFill style={{transform: `scale(${zoom})`, transformOrigin: '50% 80%'}}>
+        <svg width={1920} height={1080} style={{...layer, filter: 'drop-shadow(0 -5px 10px rgba(0,0,0,0.4)) sepia(0.25)'}}>{env.back?.(t)}</svg>
+        {STORY[art](p, t)}
+        {env.front ? <svg width={1920} height={1080} style={{...layer, filter: 'drop-shadow(0 -5px 8px rgba(0,0,0,0.4)) sepia(0.25)'}}>{env.front(t)}</svg> : null}
       </AbsoluteFill>
       {label ? (
         <div style={{position: 'absolute', left: 90, top: 80, fontFamily: SERIF, color: '#fff', fontSize: 54, fontWeight: 700,
@@ -148,12 +188,13 @@ export const Video: React.FC = () => {
   return (
     <AbsoluteFill style={{background: '#05050c'}}>
       <Audio src={staticFile('narration.wav')} />
-      {tl.scenes.map((s, i) => {
+      {SHOTS.map((s, i) => {
         const from = i === 0 ? 0 : at(s.start);
-        const end = i + 1 < tl.scenes.length ? at(tl.scenes[i + 1].start) : durationInFrames;
+        const end = i + 1 < SHOTS.length ? at(SHOTS[i + 1].start) : durationInFrames;
+        const art = artOf(s.name, s.label);
         return (
           <Sequence key={i} from={from} durationInFrames={end - from + 16}>
-            <Scene name={s.name} label={s.label} dur={end - from} index={i} />
+            {STORY[art] ? <StoryScene art={art} label={s.label} dur={end - from} /> : <Scene name={s.name} label={s.label} dur={end - from} index={i} />}
           </Sequence>
         );
       })}

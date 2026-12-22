@@ -3,10 +3,10 @@ import React from 'react';
 import {random} from 'remotion';
 
 type N = number;
-const S = Math.sin;
-const R = (k: string) => random(k);
-const many = (n: N, f: (i: N) => React.ReactNode) => new Array(n).fill(0).map((_, i) => <React.Fragment key={i}>{f(i)}</React.Fragment>);
-const at = (x: N, y: N, s: N, c: React.ReactNode, flip = false) => <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>{c}</g>;
+export const S = Math.sin;
+export const R = (k: string) => random(k);
+export const many = (n: N, f: (i: N) => React.ReactNode) => new Array(n).fill(0).map((_, i) => <React.Fragment key={i}>{f(i)}</React.Fragment>);
+export const at = (x: N, y: N, s: N, c: React.ReactNode, flip = false) => <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>{c}</g>;
 
 const Glow = ({x, y, r, c}: {x: N; y: N; r: N; c: string}) => {
   const id = `g${Math.round(x)}-${Math.round(y)}-${c.slice(1)}`;
@@ -15,7 +15,7 @@ const Glow = ({x, y, r, c}: {x: N; y: N; r: N; c: string}) => {
     <circle cx={x} cy={y} r={r} fill={`url(#${id})`} />
   </>);
 };
-const Ground = ({c, y = 860, c2}: {c: string; y?: N; c2?: string}) => (<>
+export const Ground = ({c, y = 860, c2}: {c: string; y?: N; c2?: string}) => (<>
   <path d={`M-100 ${y} Q 400 ${y - 70} 900 ${y} T 2020 ${y - 20} V1180 H-100Z`} fill={c} />
   <path d={`M-100 ${y + 90} Q 600 ${y + 30} 1200 ${y + 100} T 2020 ${y + 70} V1180 H-100Z`} fill={c2 ?? 'rgba(0,0,0,0.3)'} />
 </>);
@@ -23,7 +23,7 @@ const Eye = ({x, y, r = 14, t, p = '#14101c'}: {x: N; y: N; r?: N; t: N; p?: str
   const blink = (t + x * 0.013) % 4.2 < 0.14 ? 0.12 : 1;
   return (<g transform={`translate(${x} ${y}) scale(1 ${blink})`}><circle r={r} fill="#fff6e0" /><circle cx={S(t * 0.7) * r * 0.25} r={r * 0.55} fill={p} /></g>);
 };
-const Limb = ({d, c, w}: {d: string; c: string; w: N}) => <path d={d} stroke={c} strokeWidth={w} fill="none" strokeLinecap="round" strokeLinejoin="round" />;
+export const Limb = ({d, c, w}: {d: string; c: string; w: N}) => <path d={d} stroke={c} strokeWidth={w} fill="none" strokeLinecap="round" strokeLinejoin="round" />;
 const Person = ({c = '#e8c39e', t = 0, walk = 0}: {c?: string; t?: N; walk?: N}) => {
   const a = S(t * 4) * 28 * walk;
   return (<g>
@@ -33,12 +33,12 @@ const Person = ({c = '#e8c39e', t = 0, walk = 0}: {c?: string; t?: N; walk?: N})
     <circle cy={-250} r={40} fill={c} />
   </g>);
 };
-const Hand = ({c}: {c: string}) => (<g>
+export const Hand = ({c}: {c: string}) => (<g>
   <path d="M-130 380 L-120 40 Q0 -10 130 40 L120 380Z" fill={c} />
   {[[-100, -250, -130], [-35, -320, -45], [35, -335, 45], [100, -270, 135]].map(([x, y, x2], i) => <Limb key={i} c={c} w={62} d={`M${x} 70 L${x2} ${y}`} />)}
   <Limb c={c} w={70} d="M-100 200 Q-230 130 -265 -20" />
 </g>);
-const Planet = ({x, y, r, c, land, t, seed}: {x: N; y: N; r: N; c: string; land?: string; t: N; seed: string}) => {
+export const Planet = ({x, y, r, c, land, t, seed}: {x: N; y: N; r: N; c: string; land?: string; t: N; seed: string}) => {
   const id = 'clip' + seed;
   return (<g>
     <Glow x={x} y={y} r={r * 1.45} c={c} />
@@ -50,7 +50,7 @@ const Planet = ({x, y, r, c, land, t, seed}: {x: N; y: N; r: N; c: string; land?
     </g>
   </g>);
 };
-const Ship = ({c = '#cfd8ea', t, i = 0}: {c?: string; t: N; i?: N}) => (<g>
+export const Ship = ({c = '#cfd8ea', t, i = 0}: {c?: string; t: N; i?: N}) => (<g>
   <ellipse cx={-70} rx={50 + S(t * 14 + i) * 10} ry={9} fill="#7fd4ff" opacity={0.7} />
   <path d="M80 0 L-30 -28 L-55 0 L-30 28Z" fill={c} />
 </g>);
@@ -72,7 +72,7 @@ const Dna = ({t, x}: {t: N; x: N}) => (<g>{many(26, (i) => {
   const y = 90 + i * 30, a = i * 0.45 + t * 1.4, dx = S(a) * 130;
   return (<g><line x1={x - dx} x2={x + dx} y1={y} y2={y} stroke="#7a8cc8" strokeWidth={5} /><circle cx={x + dx} cy={y} r={13 + Math.cos(a) * 4} fill="#5ee6c5" /><circle cx={x - dx} cy={y} r={13 - Math.cos(a) * 4} fill="#ff7aa2" /></g>);
 })}</g>);
-const Towers = ({t, base = 860, c = '#141a33', lit = '#ffd97a', ruin = false}: {t: N; base?: N; c?: string; lit?: string | null; ruin?: boolean}) => (<g>{many(22, (i) => {
+export const Towers = ({t, base = 860, c = '#141a33', lit = '#ffd97a', ruin = false}: {t: N; base?: N; c?: string; lit?: string | null; ruin?: boolean}) => (<g>{many(22, (i) => {
   const w = 60 + R('tw' + i) * 70, h = 120 + R('th' + i) * 420, x = i * 90 - 30;
   return (<g>
     <path d={ruin ? `M${x} ${base} V${base - h * 0.6} l${w * 0.3} ${-h * 0.15} l${w * 0.2} ${h * 0.12} l${w * 0.5} ${-h * 0.05} V${base}Z` : `M${x} ${base} V${base - h} H${x + w} V${base}Z`} fill={c} />
@@ -184,18 +184,18 @@ const Astero = ({t}: {t: N}) => (<g transform={`translate(0 ${S(t * 0.8) * 18})`
   <Eye x={-45} y={30} r={20} t={t} /><Eye x={45} y={30} r={20} t={t} />
   <ellipse cy={120} rx={30} ry={70} fill="#b693d2" />
 </g>);
-const Skull = () => (<g>
+export const Skull = () => (<g>
   <path d="M-170 -40 Q-190 -250 0 -255 Q190 -250 170 -40 Q165 40 110 60 L100 140 L-100 140 L-110 60 Q-165 40 -170 -40Z" fill="#e6dcc3" />
   <ellipse cx={-70} cy={-40} rx={52} ry={46} fill="#1a1420" /><ellipse cx={70} cy={-40} rx={52} ry={46} fill="#1a1420" />
   <path d="M0 0 L-24 55 L24 55Z" fill="#1a1420" />
   {many(6, (i) => <line x1={-70 + i * 28} x2={-70 + i * 28} y1={95} y2={140} stroke="#8d836d" strokeWidth={5} />)}
 </g>);
-const Rocks = ({t}: {t: N}) => (<g>{many(16, (i) => {
+export const Rocks = ({t}: {t: N}) => (<g>{many(16, (i) => {
   const x = (R('rx' + i) * 2100 + t * (6 + R('rs' + i) * 14)) % 2100 - 90, y = 80 + R('ry' + i) * 800, r = 20 + R('rr' + i) * 70;
   return <path d={`M${x - r} ${y} l${r * 0.6} ${-r * 0.7} l${r} ${r * 0.1} l${r * 0.5} ${r * 0.8} l${-r * 0.8} ${r * 0.6} l${-r} ${-r * 0.1}Z`} fill="#4a4358" />;
 })}</g>);
-const Sun = ({x, y, r, c, t}: {x: N; y: N; r: N; c: string; t: N}) => (<g><Glow x={x} y={y} r={r * (2.6 + S(t * 1.5) * 0.15)} c={c} /><circle cx={x} cy={y} r={r} fill={c} /></g>);
-const Net = ({t, c}: {t: N; c: string}) => {
+export const Sun = ({x, y, r, c, t}: {x: N; y: N; r: N; c: string; t: N}) => (<g><Glow x={x} y={y} r={r * (2.6 + S(t * 1.5) * 0.15)} c={c} /><circle cx={x} cy={y} r={r} fill={c} /></g>);
+export const Net = ({t, c}: {t: N; c: string}) => {
   const p = [[300, 330], [720, 180], [960, 560], [1350, 250], [1620, 620], [520, 700], [1230, 760]];
   const e = [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [0, 5], [2, 6], [4, 6], [1, 3]];
   return (<g>
@@ -203,15 +203,15 @@ const Net = ({t, c}: {t: N; c: string}) => {
     {p.map(([x, y], i) => <Planet key={i} x={x} y={y} r={58} c={['#6fc3c9', '#d98f5c', '#62a35a', '#b05fc0', '#c9787e', '#5d8bd9', '#d8b04f'][i]} t={t} seed={'n' + i} />)}
   </g>);
 };
-const Galaxy = ({t}: {t: N}) => (<g transform="translate(960 480) scale(1 0.55)">
+export const Galaxy = ({t}: {t: N}) => (<g transform="translate(960 480) scale(1 0.55)">
   <Glow x={0} y={0} r={360} c="#ffe3b0" />
   {many(700, (i) => { const r = 30 + R('gr' + i) * 800, a = (i % 4) * 1.571 + r * 0.008 + R('ga' + i) * 0.6 + t * 0.04; return <circle cx={Math.cos(a) * r} cy={S(a) * r} r={1.5 + R('gs' + i) * 3} fill={i % 5 ? '#cfd9ff' : '#ffd9a0'} opacity={0.8} />; })}
 </g>);
-const Fleet = ({t, dir = 1, y = 250, c, n = 6}: {t: N; dir?: N; y?: N; c?: string; n?: N}) => (<g>{many(n, (i) => {
+export const Fleet = ({t, dir = 1, y = 250, c, n = 6}: {t: N; dir?: N; y?: N; c?: string; n?: N}) => (<g>{many(n, (i) => {
   const x = ((R('fl' + y + i) * 2200 + t * 90) % 2200) - 140;
   return at(dir > 0 ? x : 1920 - x, y + R('fy' + y + i) * 260, 0.7 + R('fs' + i) * 0.6, <Ship t={t} i={i} c={c} />, dir < 0);
 })}</g>);
-const Pyramids = () => (<g>{[[350, 340], [1050, 520], [1600, 280]].map(([x, h], i) => <g key={i}><path d={`M${x - h * 0.75} 860 L${x} ${860 - h} L${x + h * 0.75} 860Z`} fill="#2d1a45" /><path d={`M${x} ${860 - h} L${x + h * 0.75} 860 L${x} 860Z`} fill="#1d0f30" /><circle cx={x} cy={860 - h * 0.62} r={16} fill="#c77dff" /></g>)}</g>);
+export const Pyramids = () => (<g>{[[350, 340], [1050, 520], [1600, 280]].map(([x, h], i) => <g key={i}><path d={`M${x - h * 0.75} 860 L${x} ${860 - h} L${x + h * 0.75} 860Z`} fill="#2d1a45" /><path d={`M${x} ${860 - h} L${x + h * 0.75} 860 L${x} 860Z`} fill="#1d0f30" /><circle cx={x} cy={860 - h * 0.62} r={16} fill="#c77dff" /></g>)}</g>);
 
 type Sc = {bg: [string, string]; art: (t: N) => React.ReactNode};
 const space: [string, string] = ['#05071a', '#141a3d'];
