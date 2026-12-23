@@ -13,7 +13,7 @@ P=[('hujan',.4,5.68,'Bayangkan musim hujan yang berlangsung sekitar dua juta tah
 ('keluar',639.12,641.92,'Hewan kecil yang dulu bersembunyi di balik batu itu keluar.'),
 ('angka',681.4,687.2,'Dari kurang dari lima persen, menjadi lebih dari sembilan puluh persen di beberapa tempat.'),
 ('berdiri',694.22,696.74,'Mereka hanya masih berdiri ketika yang lain sudah pergi.'),
-('youtube',810.82,814.68,'Kalau kamu menikmati perjalanan ini, subscribe OmniSpotClips.')]
+('youtube',810.82,814.68,'Mau tahu cerita lengkapnya? Tonton di channel YouTube OmniSpotClips.')]
 q=int(.01*SR); E=np.sqrt(np.convolve(np.abs(a[:len(a)//q*q]).reshape(-1,q).max(1)**2,np.ones(3)/3,'same'))
 def pauses(lo,hi):
     r=[];i=int(lo*100)
@@ -32,7 +32,10 @@ out=[np.zeros(int(.25*SR))]; scenes=[];caps=[]
 print('near batu',pauses(198,201.5))
 for name,s,e,text in P:
     # wide window, find where the wanted words really begin and end, then cut in the silence next to them
-    A=nearest(s,1) if s>1 else (0,.4); B=nearest(e,0); a0=max(A[0],A[1]-.08); x=a[int(a0*SR):int(min(B[1],B[0]+.12)*SR)]; print(name,'asked',s,e,'pauses',A,B); y=np.interp(np.arange(0,len(x),1.5),np.arange(len(x)),x).astype(np.float32)
+    A=nearest(s,1) if s>1 else (0,.4); B=nearest(e,0); a0=max(A[0],A[1]-.08); x=a[int(a0*SR):int(min(B[1],B[0]+.12)*SR)]
+    if name=='youtube':   # recorded separately, see invite.py
+        w=wave.open('seg/ajakan2.wav'); x=np.frombuffer(w.readframes(w.getnframes()),'<i2')/32768; h=np.where(np.abs(x)>.02)[0]; x=x[max(0,h[0]-1900):h[-1]+2900]*.92
+    y=np.interp(np.arange(0,len(x),1.5),np.arange(len(x)),x).astype(np.float32)
     ws=[q for g in m.transcribe(y,language='id',word_timestamps=True,beam_size=5,condition_on_previous_text=False,initial_prompt='rinkosaurus')[0] for q in g.words]
     hs='';ht=[]
     for q in ws:
@@ -54,7 +57,7 @@ for name,s,e,text in P:
     if bite: caps.append(bite)
     out+=[seg,np.zeros(int({'tetes':.4,'terakhir':.4,'badai':1.2}.get(name,.2)*SR))]
     print(name,round(len(seg)/SR,2),'edges',round(env(lo),4),round(env(hi),4),'match',round(len(pos)/len(ref),2),flush=True)
-out.append(np.zeros(int(1.8*SR))); v=np.concatenate(out); D=len(v)/SR
+out.append(np.zeros(int(1.3*SR))); v=np.concatenate(out); D=len(v)/SR
 o=wave.open('seg/voice.wav','wb');o.setnchannels(1);o.setsampwidth(2);o.setframerate(SR);o.writeframes((np.clip(v,-1,1)*32767).astype('<i2').tobytes());o.close()
 st={s['name']:s['start'] for s in scenes}
 json.dump({'duration':round(D,2),'scenes':scenes,'bites':caps,'captions':[{'start':c[0]['a'],'end':c[-1]['b'],'text':' '.join(q['w'] for q in c)} for c in caps],'chapters':[{'start':st['tetes'],'num':2,'title':''},{'start':st['keluar'],'num':3,'title':''}]},open('src/timeline.json','w'),ensure_ascii=False)
