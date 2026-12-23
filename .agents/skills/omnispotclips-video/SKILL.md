@@ -48,6 +48,19 @@ Ganti satu kata `STYLE` di `src/style.tsx`. Naskah, suara, waktu, dan adegan tet
 
 Kalau pengguna tidak menyebut gaya, pilih yang cocok, tunjukkan contoh `node styles.mjs adegan1,adegan2`, lalu lanjut. Lihat `contoh-gaya.jpg`. Gaya baru = satu entri di `LOOKS`. Pada `neon` dan `cetakbiru` hanya garis yang tampak, jadi pakai warna yang kontras antarbentuk; pada `wayang` tokoh harus terbaca dari bentuk luarnya. Gaya 3D atau realistis bukan bagian templat ini: pakai skill 3D/Blender bila tersedia, dengan bagian 1, 2, 5, dan 6 yang sama.
 
+### Lima alat khusus (`src/extra.tsx`)
+Untuk momen penting saja, bukan setiap adegan. Semuanya menerima gambar dari `lib.tsx` apa adanya; contoh pakai di `src/Demo.tsx`, cek dengan `node demo.mjs`.
+
+| Alat | Pakai untuk |
+|---|---|
+| `Paper3D` + `Cut` (three.js) | kamera terbang di antara potongan kertas dengan bayangan asli: pembuka, dunia baru |
+| `Morph` (flubber) | satu bentuk menjadi bentuk lain: telur, benua, evolusi |
+| `usePhysics` (matter-js) | runtuh, jatuh, tabrakan. Beri `key` unik; dihitung dari awal agar semua proses render sepakat |
+| `HandDrawn` (rough.js) | catatan penemu, arsip, kenangan. Ganti `seed` tiap 4 bingkai agar garisnya hidup |
+| `WorldMap` (d3-geo, Natural Earth) | lokasi kejadian. Batas negara masa kini, jangan dipakai untuk Bumi purba |
+
+Render 3D memerlukan `--gl=swangle`; semua skrip sudah memakainya. Filter gaya di `LOOKS` tidak diuji bersama alat-alat ini.
+
 ## 5. Langkah kerja
 Salin `template/` ke folder kerja, `npm install`, siapkan Python dengan `numpy` dan `faster-whisper`.
 
