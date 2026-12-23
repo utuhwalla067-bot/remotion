@@ -1,0 +1,167 @@
+"""Score and effects, mixed under the narration into out/mix.wav. What plays where is in sound.py.
+python music.py 0..3 (side by side) builds the score, then python music.py mixes. Delete seg/score*.npy after changing moods or timing."""
+import json,wave,sys,os
+import numpy as np
+from sound import CHAPTERS,AMBIENCE,SFX
+tl=json.load(open('src/timeline.json')); DUR=tl['duration']; SR=48000; rng=np.random.default_rng(23)
+hz=lambda m:440*2**((m-69)/12)
+def env(n,a,r):
+    e=np.ones(n); a=min(int(a*SR),n//2); r=min(int(r*SR),n//2)
+    e[:a]=np.sin(np.linspace(0,np.pi/2,a))**2; e[n-r:]=np.cos(np.linspace(0,np.pi/2,r))**2
+    return e
+def add(buf,at,sig,pan=0.0):
+    i=int(at*SR); n=min(len(sig),len(buf)-i)
+    if n<=0: return
+    buf[i:i+n,0]+=sig[:n]*(1-pan)*.5*1.4; buf[i:i+n,1]+=sig[:n]*(1+pan)*.5*1.4
+def pad(f,n):
+    t=np.arange(n)/SR; out=0
+    for det,amp in ((-.18,1),(0,1),(.21,1)):
+        ph=2*np.pi*(f+det)*t+rng.random()*6
+        out=out+amp*(np.sin(ph)+.28*np.sin(2*ph)+.1*np.sin(3*ph))
+    return out*(.8+.2*np.sin(2*np.pi*(.07+rng.random()*.08)*t+rng.random()*6))
+def bell(f):
+    t=np.arange(int(3.5*SR))/SR
+    s=np.sin(2*np.pi*f*t)*np.exp(-t*1.5)+.35*np.sin(2*np.pi*f*2.0*t)*np.exp(-t*2.6)+.12*np.sin(2*np.pi*f*3.01*t)*np.exp(-t*4)
+    return s*np.minimum(1,t/.008)
+def thud(f):
+    t=np.arange(int(.9*SR))/SR
+    return np.sin(2*np.pi*(f*t+14*(1-np.exp(-t*18))/18*3))*np.exp(-t*6)*np.minimum(1,t/.004)
+def wind(n):
+    x=rng.standard_normal(n//64+2)
+    x=np.convolve(x,np.ones(6)/6,'same')
+    s=np.interp(np.arange(n),np.arange(len(x))*64,x)
+    t=np.arange(n)/SR
+    return s*(.55+.45*np.sin(2*np.pi*.045*t))
+def drone(f,n):
+    t=np.arange(n)/SR; out=0
+    for k,a in ((1,1),(1.006,.9),(2.01,.45),(2.98,.22),(4.03,.12)):
+        out=out+a*np.sin(2*np.pi*f*k*t+rng.random()*6)
+    return np.tanh(out*(.8+.35*np.sin(2*np.pi*.11*t)))
+def bowed(f):   # thin, trembling high string that slides out of tune
+    n=int(rng.uniform(4,7)*SR); t=np.arange(n)/SR
+    fr=f*(1+rng.choice([-1,1])*.035*(t/t[-1])**2)*(1+.006*np.sin(2*np.pi*5.5*t))
+    ph=2*np.pi*np.cumsum(fr)/SR
+    s=sum(np.sin(k*ph)/k for k in (1,2,3,4,5))
+    return s*(.65+.35*np.sin(2*np.pi*rng.uniform(7,10)*t))*env(n,n/SR*.55,n/SR*.3)
+def metal():
+    n=int(4*SR); t=np.arange(n)/SR; base=rng.uniform(160,420)
+    s=sum(np.sin(2*np.pi*base*r*t+4*np.sin(2*np.pi*base*.51*r*t)*np.exp(-t*2))*np.exp(-t*(.9+r*.3)) for r in (1,1.41,2.17,2.89))
+    return s*np.minimum(1,t/.25)
+def boom():
+    n=int(4.5*SR); t=np.arange(n)/SR
+    ph=2*np.pi*(34*t+30*(1-np.exp(-t*7))/7)
+    return (np.sin(ph)+.3*np.sin(2.02*ph))*np.exp(-t*1.1)*np.minimum(1,t/.006)+rng.standard_normal(n)*np.exp(-t*30)*.35
+def riser(d):
+    n=int(d*SR); t=np.arange(n)/SR; x=(t/d)
+    ph=2*np.pi*np.cumsum(90+520*x**2.5)/SR
+    noise=np.convolve(rng.standard_normal(n),np.ones(8)/8,'same')
+    return (np.sin(ph)+.5*np.sin(ph*1.06)+1.6*noise)*x**3*env(n,.1,.03)
+def reverb(x):
+    L=int(3.2*SR); t=np.arange(L)/SR; out=np.empty_like(x)
+    N=1
+    while N<len(x)+L: N*=2
+    for c in range(2):
+        ir=rng.standard_normal(L)*np.exp(-t*2.1); ir=np.convolve(ir,np.ones(10)/10,'same'); ir/=np.sqrt((ir**2).sum())
+        out[:,c]=np.fft.irfft(np.fft.rfft(x[:,c],N)*np.fft.rfft(ir,N),N)[:len(x)]
+    return .65*x+.55*out
+M=lambda ch,len=9,bell=.1,pulse=0,wind=.7,eerie=4,heart=0,metal=1.5:dict(ch=ch,len=len,bell=bell,pulse=pulse,wind=wind,eerie=eerie,heart=heart,metal=metal)
+MOOD=dict(
+ misteri=M([[38,50,51,57],[37,49,50,56],[36,48,54,55]],heart=50),
+ gersang=M([[33,45,52,57],[31,43,50,55],[34,46,53,58]],bell=.14,wind=1.4,eerie=2),
+ penguasa=M([[36,48,51,55],[34,46,50,53],[32,44,48,55]],len=8,bell=.16,pulse=.8,eerie=3),
+ penemuan=M([[41,53,56,60],[39,51,55,58],[37,49,53,56]],bell=.28,wind=.3,eerie=2,metal=.7),
+ api=M([[26,38,44,45],[25,37,43,44],[24,36,42,49]],len=7,bell=.02,pulse=1.4,eerie=6,metal=5),
+ ancaman=M([[31,43,46,50],[29,41,44,51],[32,44,47,50]],bell=.08,heart=56,eerie=6,metal=3),
+ taman=M([[38,50,57,62],[36,48,55,60],[34,46,53,57],[37,49,52,56]],len=10,bell=.32,wind=.4,eerie=3,metal=1),
+ renungan=M([[40,52,55,59],[38,50,53,59],[36,48,52,55]],bell=.34,wind=.3,eerie=2,metal=.5),
+ kehilangan=M([[31,43,46,50],[29,41,44,48],[32,44,47,51]],len=10,bell=.2,wind=1.1,eerie=5,heart=38),
+ petualangan=M([[36,48,52,55],[41,53,57,60],[43,55,59,62],[38,50,53,57]],len=8,bell=.24,pulse=1.0,wind=.4,eerie=1,metal=.5),
+ fajar=M([[41,53,57,60],[36,48,55,64],[38,50,57,62],[34,46,53,62]],len=9,bell=.34,wind=.3,eerie=1,metal=.3),
+ perpisahan=M([[38,50,53,57],[34,46,53,58],[31,43,50,55],[33,45,49,52]],len=10,bell=.28,wind=.6,eerie=2,heart=42,metal=.6))
+MOODS=[MOOD[c] for c in CHAPTERS]; assert len(MOODS)==len(tl['chapters'])+1,'sound.py: one mood per chapter'
+starts=[0]+[c['start'] for c in tl['chapters']]+[DUR]
+n=int(DUR*SR); total=np.zeros((n+SR,2),np.float32); XF=4.
+for k in range(len(starts)-1):
+    f=f"seg/score{k}.npy"
+    if len(sys.argv)>1:
+        if k%4!=int(sys.argv[1]): continue
+        rng=np.random.default_rng(100+k)
+    elif os.path.exists(f):
+        a=max(0,starts[k]-XF/2); buf=np.load(f); i0=int(a*SR); total[i0:i0+len(buf)]+=buf[:len(total)-i0]; continue
+    m=MOODS[k]; a=max(0,starts[k]-XF/2); b=min(DUR,starts[k+1]+XF/2); L=b-a; buf=np.zeros((int(L*SR),2)); t=0.;i=0
+    while t<L:
+        ch=m['ch'][i%len(m['ch'])]; q=int((m['len']+3)*SR); e=env(q,2.8,3.)
+        for j,note in enumerate(ch): add(buf,t,pad(hz(note),q)*e*(.085 if j else .13),pan=(j-1.5)*.35)
+        for s in np.arange(1.,m['len'],1.25):
+            if rng.random()<m['bell']: add(buf,t+s,bell(hz(int(rng.choice(ch[1:]))+12))*.11,pan=rng.uniform(-.6,.6))
+        t+=m['len'];i+=1
+    root=max(38,hz(m['ch'][0][0]-12))
+    if m['pulse']:
+        for j,s in enumerate(np.arange(0,L,1/m['pulse'])): add(buf,s,thud(root)*(.34 if j%4==0 else .2))
+    add(buf,0,drone(hz(m['ch'][0][0]),len(buf))*.1)
+    for s in np.arange(3,L-8,60/m['eerie']): add(buf,s+rng.uniform(0,3),bowed(hz(m['ch'][0][0]+36+int(rng.choice([0,7,12,1,6]))))*.032,pan=rng.uniform(-.8,.8))
+    for s in np.arange(8,L-6,60/m['metal']): add(buf,s+rng.uniform(0,6),metal()*.03,pan=rng.uniform(-.8,.8))
+    if m['heart']:
+        for s in np.arange(2,L-2,60/m['heart']): add(buf,s,thud(48)*.34); add(buf,s+.24,thud(44)*.24)
+    add(buf,0,wind(len(buf))*.05*m['wind']); buf=reverb(buf); buf/=max(1e-9,np.sqrt((buf**2).mean())/.1); buf*=env(len(buf),XF,XF)[:,None]
+    np.save(f,buf.astype("f4"))
+if len(sys.argv)>1: sys.exit()
+total=total[:n]
+# ---- effects ----
+sc={s['name']:(s['start'],(tl['scenes'][i+1]['start'] if i+1<len(tl['scenes']) else DUR)) for i,s in enumerate(tl['scenes'])}
+def level(D):
+    lv=np.zeros(int(DUR*10)+2)
+    for k,g in D.items(): lv[int(sc[k][0]*10):int(sc[k][1]*10)]=g
+    lv=np.convolve(np.pad(lv,8,'edge'),np.ones(17)/17,'valid'); return np.interp(np.arange(n)/SR,np.arange(len(lv))/10,lv)
+def ma(x,w): c=np.cumsum(np.pad(x,(w//2+1,w-w//2-1))); return (c[w:]-c[:-w])[:len(x)]/w if len(c)>w else x*0
+def nz(k,lo): x=rng.standard_normal(k); return x-ma(x,lo)
+def dull(k,w): return ma(rng.standard_normal(k),w)*np.sqrt(w)
+fx=np.zeros((n,2)); lr,dry,sea,night=(level(AMBIENCE.get(k,{})) for k in ('hujan','angin','laut','malam'))
+T=np.arange(n)/SR
+for c in range(2): fx[:,c]+=(nz(n,14)*.03+dull(n,60)*.012)*lr+dull(n,90)*.012*(1+.7*np.sin(.5*T+c))*dry+dull(n,220)*.022*(1+.4*np.sin(.8*T+c))*sea
+fx+=(np.sin(2*np.pi*4300*T)*np.maximum(0,np.sin(2*np.pi*15*T))*np.maximum(0,np.sin(2*np.pi*.6*T))*.012*night)[:,None]
+K=lambda d:np.arange(int(d*SR))/SR
+def thunder(): k=K(4.5); return dull(len(k),240)*.45*np.exp(-k*.9)*np.minimum(1,k/.04)*(1+.6*np.sin(2*np.pi*1.7*k+1))
+def step(g=1): k=K(.35); return (np.sin(2*np.pi*(52*k+2*(1-np.exp(-k*30))))*np.exp(-k*14)+dull(len(k),30)*.1*np.exp(-k*30))*g
+def crunch(): k=K(.16); return nz(len(k),40)*np.exp(-k*26)*np.minimum(1,k/.004)*.32
+def popp(f=520): k=K(.14); return np.sin(2*np.pi*(f*k+900*k*k))*np.exp(-k*32)*.35
+def drip(f=900): k=K(.4); return np.sin(2*np.pi*(f*k+800*k*k))*np.exp(-k*18)*.3
+def bubble(): k=K(.25); f=rng.uniform(260,520); return np.sin(2*np.pi*(f*k+900*k*k))*np.exp(-k*13)*np.minimum(1,k/.01)*.16
+def growl(d=1.6): k=K(d); ph=2*np.pi*(58*k+3*np.sin(2*np.pi*3*k)); return np.tanh(2*np.sin(ph)*(1+.8*np.sin(2*np.pi*27*k)))*np.sin(np.pi*k/d)**.7*.3
+def call(): k=K(2.); ph=2*np.pi*np.cumsum(210-60*(k/2)+7*np.sin(2*np.pi*5*k))/SR; return (np.sin(ph)+.45*np.sin(2*ph)+.2*np.sin(3*ph))*np.sin(np.pi*k/2)**.8*.26
+def chirp(): k=K(.13); f=rng.uniform(2300,3100); return np.sin(2*np.pi*(f*k+rng.choice([-1,1])*2600*k*k))*np.sin(np.pi*k/.13)*.05
+def buzz(d=4.): k=K(d); ph=2*np.pi*np.cumsum(196+22*np.sin(2*np.pi*.9*k)+12*np.sin(2*np.pi*2.3*k))/SR; return (np.sin(ph)+.5*np.sin(2*ph)+.3*np.sin(3*ph))*env(len(k),.5,1.)*.018
+def whoosh(): k=K(1.2); return dull(len(k),25)*np.sin(np.pi*k/1.2)**2*.05
+SOUND=dict(guntur=thunder,langkah=step,kunyah=crunch,muncul=popp,tetes=drip,gelembung=bubble,geram=growl,panggil=call,kicau=chirp,ledakan=lambda:boom()*.6,dengung=buzz,desir=whoosh,lonceng=lambda:bell(1047)*.18)
+for name,at,snd,gain in SFX:   # at: fraction of the scene, or a list of them
+    a,b=sc[name]
+    for q in np.atleast_1d(at): add(fx,a+q*(b-a),SOUND[snd]()*gain,rng.uniform(-.4,.4))
+for nm,snd,every in [(k,'kicau',2.9) for k in AMBIENCE.get('burung',{})]+[(k,'gelembung',2.3) for k in AMBIENCE.get('laut',{})]:
+    a,b=sc[nm]
+    for q in np.arange(a+1,b-.8,every):
+        for r in range(rng.integers(2,5) if snd=='kicau' else 1): add(fx,q+r*.17+rng.uniform(0,.04),SOUND[snd]()*.7,rng.uniform(-.8,.8))
+for c in tl['chapters']: add(fx,max(0,c['start']-2.6),riser(2.6)*.05); add(fx,c['start'],boom()*.38)
+s0=tl['scenes'][1]['start']+1; tc=K(.05); add(fx,s0+3.4,nz(len(tc),30)*np.exp(-tc*160)*.3); add(fx,s0+3.55,bell(1568)*.18); add(fx,s0+3.7,bell(2093)*.13)
+# ---- mix: the narration always wins ----
+w=wave.open('seg/voice.wav'); v=np.frombuffer(w.readframes(w.getnframes()),'<i2')/32768; v=np.interp(np.arange(n)/2,np.arange(len(v)),v)
+# lift lines that were spoken softly, at most 5 dB, with gentle edges
+rms=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9)
+cl=[(c['start'],c['end'],rms(v[int(c['start']*SR):int(c['end']*SR)])) for c in tl['captions']]; mid=np.median([c[2] for c in cl]); gv=np.zeros(int(DUR*20)+2)
+for s,e,l in cl: gv[int(s*20):int(e*20)+1]=np.clip(mid-1.5-l,0,5)
+gv=np.convolve(np.pad(gv,3,'edge'),np.ones(7)/7,'valid'); v=v*10**(np.interp(np.arange(n)/SR,np.arange(len(gv))/20,gv)/20)
+def band(x,lo,hi,g=0.):   # scale the lo..hi band by g (0 keeps only that band)
+    N=int(np.ceil(len(x)/SR/60))*60*SR; F=np.fft.rfft(x,N); f=np.fft.rfftfreq(N,1/SR); W=1/(1+(lo/np.maximum(f,1))**6)/(1+(f/hi)**6)
+    return np.fft.irfft(F*W if not g else F*(1-(1-g)*W),N)[:len(x)]
+for c in range(2): total[:,c]=band(total[:,c],700,4200,.6); fx[:,c]=band(fx[:,c],900,4200,.62)
+hop=480; fr=lambda x:np.sqrt(np.convolve((x**2)[:n//hop*hop].reshape(-1,hop).mean(1),np.ones(30)/30,'same')+1e-12)
+en=fr(v); talk=np.clip((20*np.log10(en)+42)/10,0,1); talk=np.convolve(np.pad(talk,20,'edge'),np.ones(41)/41,'valid')
+up=lambda g:np.interp(np.arange(n)/hop,np.arange(len(g)),g)[:,None]
+mus=total*up(1-.5*talk)*1.05; eff=fx*up(1-.45*talk)
+vb=fr(band(v,300,4000)); TARGET=15.
+for _ in range(3):   # pull effects, then score, down wherever the speech band is not clear enough
+    bb=fr(band((mus+eff).mean(1),300,4000)); need=np.where(en>.01,np.clip(TARGET-20*np.log10(vb/bb),0,18),0)
+    need=np.array([need[max(0,i-12):i+13].max() for i in range(len(need))]); need=np.convolve(np.pad(need,8,'edge'),np.ones(17)/17,'valid'); g=10**(-need/20); eff*=up(g); mus*=up(np.sqrt(g))
+bed=(mus+eff)*env(n,.4,5)[:,None]; out=v[:,None]*1.05+bed; out=np.tanh(out*1.02)*.97
+def save(p,x):
+    o=wave.open(p,'wb');o.setnchannels(2);o.setsampwidth(2);o.setframerate(SR);o.writeframes((np.clip(x,-1,1)*32767).astype('<i2').tobytes());o.close()
+save('out/mix.wav',out); np.savez('seg/audit.npz',v=v[::3].astype('f4'),m=mus.mean(1)[::3].astype('f4'),e=eff.mean(1)[::3].astype('f4'),o=out.mean(1)[::3].astype('f4'))
