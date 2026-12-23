@@ -1,6 +1,6 @@
 """Two chapters per request: the free tier allows ten requests a day."""
 import os,sys
-exec(open('../video/narrate.py').read().split("os.makedirs('seg'")[0])
+exec(open('helpers_narrate.py').read())
 sec=sections()
 for k in range(0,12,2):
     p=f'seg/p{k//2}.wav'

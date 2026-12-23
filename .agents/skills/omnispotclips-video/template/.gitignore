@@ -1,0 +1,10 @@
+node_modules
+build
+tb
+shots
+*.log
+seg/*.wav
+seg/*.npy
+seg/*.npz
+out/*
+!out/.gitkeep

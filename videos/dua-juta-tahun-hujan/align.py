@@ -2,7 +2,7 @@
 import re,json,wave,difflib,bisect,os,sys
 import numpy as np
 from faster_whisper import WhisperModel
-exec(open('../video/narrate.py').read().split("os.makedirs('seg'")[0])
+exec(open('helpers_narrate.py').read())
 SR=24000; sec=sections(); norm=lambda x:re.sub(r'[^a-z0-9]','',x.lower())
 model=None
 def words(k,a):

@@ -1,10 +1,8 @@
 """Original score and sound effects, one mood per chapter, mixed under the narration into out/mix.wav."""
 import json,wave,re,sys,os
 import numpy as np
-src=open('../video/music.py').read()
 tl=json.load(open('src/timeline.json')); DUR=tl['duration']; SR=48000; rng=np.random.default_rng(23)
-exec(src[src.index('hz=lambda'):src.index('# chords as MIDI')])
-exec(src[src.index('def env('):src.index('total=np.zeros')])
+exec(open('helpers_music.py').read())
 M=lambda ch,len=9,bell=.1,pulse=0,wind=.7,eerie=4,heart=0,metal=1.5:dict(ch=ch,len=len,bell=bell,pulse=pulse,wind=wind,eerie=eerie,heart=heart,metal=metal)
 MOODS=[M([[38,50,51,57],[37,49,50,56],[36,48,54,55]],heart=50),                        # hook
  M([[33,45,52,57],[31,43,50,55],[34,46,53,58]],bell=.14,wind=1.4,eerie=2),               # thirst

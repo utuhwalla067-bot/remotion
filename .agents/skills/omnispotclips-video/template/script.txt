@@ -1,0 +1,15 @@
+##1|Pembuka
+
+@pembuka
+Kalimat pertama harus membuat orang berhenti menggulir. Sebutkan hal paling aneh dari topik ini.
+
+@tokoh
+Kenalkan satu tokoh yang nasibnya akan kita ikuti. Beri ia satu masalah yang jelas.
+
+##2|Judul Babak Kedua
+
+@angka
+Beri satu angka yang mengejutkan, lalu jelaskan artinya dengan perbandingan sehari-hari.
+
+@penutup
+Tutup dengan pertanyaan yang mudah dijawab di komentar, lalu ajak berlangganan.
