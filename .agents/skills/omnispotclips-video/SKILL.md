@@ -79,7 +79,7 @@ Salin `template/` ke folder kerja, `npm install`, siapkan Python dengan `numpy` 
 - [ ] Semua adegan dilihat pada dua momen: utuh, tidak terpotong, tidak tumpang tindih, tidak kosong.
 - [ ] Bingkai utuh dilihat dengan teks, logo, Subscribe, dan kartu babak.
 - [ ] Momen gambar dan efek cocok dengan kata.
-- [ ] `python audit.py`: suara di atas musik dan efek, target 12 dB atau lebih. Angka rendah bisa berasal dari jeda di tengah kalimat; periksa per 0,25 detik sebelum menyimpulkan.
+- [ ] `python audit.py`: suara di atas musik dan efek, median sekitar 13 dB dan minimal 9 dB. Pengguna dua kali menilai musik terlalu pelan: jangan lebih pelan dari `MUSIC=3.0`, `CLEAR=10.5` di `sound.py`. Angka rendah bisa berasal dari jeda di tengah kalimat; periksa per 0,25 detik sebelum menyimpulkan.
 - [ ] `python hear.py`: narasi di campuran akhir dikenali hampir sama dengan suara bersih.
 - [ ] Setelah mengubah audio, pastikan `out/mix.wav` benar-benar baru dan `music.py` keluar dengan kode 0.
 

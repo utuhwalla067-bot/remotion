@@ -143,11 +143,12 @@ for nm,snd,every in [(k,'kicau',2.9) for k in AMBIENCE.get('burung',{})]+[(k,'ge
 for c in tl['chapters']: add(fx,max(0,c['start']-2.6),riser(2.6)*.05); add(fx,c['start'],boom()*.38)
 s0=tl['scenes'][1]['start']+1; tc=K(.05); add(fx,s0+3.4,nz(len(tc),30)*np.exp(-tc*160)*.3); add(fx,s0+3.55,bell(1568)*.18); add(fx,s0+3.7,bell(2093)*.13)
 # ---- mix: the narration always wins ----
+import sound; MUSIC=getattr(sound,'MUSIC',1.05); CLEAR=getattr(sound,'CLEAR',15.)   # score loudness, and how many dB the voice stays above it
 w=wave.open('seg/voice.wav'); v=np.frombuffer(w.readframes(w.getnframes()),'<i2')/32768; v=np.interp(np.arange(n)/2,np.arange(len(v)),v)
-# lift lines that were spoken softly, at most 5 dB, with gentle edges
+# lift lines that were spoken softly, at most 7 dB, with gentle edges
 rms=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9)
 cl=[(c['start'],c['end'],rms(v[int(c['start']*SR):int(c['end']*SR)])) for c in tl['captions']]; mid=np.median([c[2] for c in cl]); gv=np.zeros(int(DUR*20)+2)
-for s,e,l in cl: gv[int(s*20):int(e*20)+1]=np.clip(mid-1.5-l,0,5)
+for s,e,l in cl: gv[int(s*20):int(e*20)+1]=np.clip(mid-1.5-l,0,7)
 gv=np.convolve(np.pad(gv,3,'edge'),np.ones(7)/7,'valid'); v=v*10**(np.interp(np.arange(n)/SR,np.arange(len(gv))/20,gv)/20)
 def band(x,lo,hi,g=0.):   # scale the lo..hi band by g (0 keeps only that band)
     N=int(np.ceil(len(x)/SR/60))*60*SR; F=np.fft.rfft(x,N); f=np.fft.rfftfreq(N,1/SR); W=1/(1+(lo/np.maximum(f,1))**6)/(1+(f/hi)**6)
@@ -156,12 +157,21 @@ for c in range(2): total[:,c]=band(total[:,c],700,4200,.6); fx[:,c]=band(fx[:,c]
 hop=480; fr=lambda x:np.sqrt(np.convolve((x**2)[:n//hop*hop].reshape(-1,hop).mean(1),np.ones(30)/30,'same')+1e-12)
 en=fr(v); talk=np.clip((20*np.log10(en)+42)/10,0,1); talk=np.convolve(np.pad(talk,20,'edge'),np.ones(41)/41,'valid')
 up=lambda g:np.interp(np.arange(n)/hop,np.arange(len(g)),g)[:,None]
-mus=total*up(1-.5*talk)*1.05; eff=fx*up(1-.45*talk)
-vb=fr(band(v,300,4000)); TARGET=15.
-for _ in range(3):   # pull effects, then score, down wherever the speech band is not clear enough
+# phone speakers drop everything under ~200 Hz: thin the drone, lift the part of the score they can play
+for c in range(2): total[:,c]=band(total[:,c],20,130,.55)+1.6*band(total[:,c],220,6000)
+mus=total*up(1-.3*talk)*MUSIC; eff=fx*up(1-.45*talk)
+vb=fr(band(v,300,4000)); TARGET=CLEAR
+for _ in range(5):   # pull effects, then score, down wherever the speech band is not clear enough
     bb=fr(band((mus+eff).mean(1),300,4000)); need=np.where(en>.01,np.clip(TARGET-20*np.log10(vb/bb),0,18),0)
-    need=np.array([need[max(0,i-12):i+13].max() for i in range(len(need))]); need=np.convolve(np.pad(need,8,'edge'),np.ones(17)/17,'valid'); g=10**(-need/20); eff*=up(g); mus*=up(np.sqrt(g))
-bed=(mus+eff)*env(n,.4,5)[:,None]; out=v[:,None]*1.05+bed; out=np.tanh(out*1.02)*.97
+    need=np.array([need[max(0,i-12):i+13].max() for i in range(len(need))]); need=np.convolve(np.pad(need,8,'edge'),np.ones(17)/17,'valid'); g=10**(-need/20); eff*=up(g); mus*=up(g**.85)
+def hard(x): F=np.fft.rfft(x,(n//SR+1)*SR); f=np.fft.rfftfreq((n//SR+1)*SR,1/SR); F[(f<300)|(f>4000)]=0; return np.fft.irfft(F)[:n]
+for _ in range(8):   # a soft line right after a pause: make room for that whole line, starting just before it
+    vv,bb=hard(v),hard((mus+eff).mean(1)); cut=np.zeros(len(en))
+    for c in tl['captions']:
+        x,y=int(c['start']*SR),int(c['end']*SR); d=CLEAR-1-(rms(vv[x:y])-rms(bb[x:y]))
+        if d>0: x,y=int((c['start']-.3)*SR/hop),int((c['end']+.15)*SR/hop); cut[max(0,x):y]=np.maximum(cut[max(0,x):y],d+.5)
+    cut=np.convolve(np.pad(cut,10,'edge'),np.ones(21)/21,'valid'); g=up(10**(-cut/20)); mus*=g; eff*=g
+bed=(mus+eff)*env(n,.2,1.6)[:,None]; out=v[:,None]*1.05+bed; out=np.tanh(out*1.02)*.97
 def save(p,x):
     o=wave.open(p,'wb');o.setnchannels(2);o.setsampwidth(2);o.setframerate(SR);o.writeframes((np.clip(x,-1,1)*32767).astype('<i2').tobytes());o.close()
 save('out/mix.wav',out); np.savez('seg/audit.npz',v=v[::3].astype('f4'),m=mus.mean(1)[::3].astype('f4'),e=eff.mean(1)[::3].astype('f4'),o=out.mean(1)[::3].astype('f4'))

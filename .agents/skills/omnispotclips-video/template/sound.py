@@ -6,3 +6,6 @@ AMBIENCE=dict(hujan=dict(pembuka=1,tokoh=.4),burung=dict(penutup=1))
 # (scene, moment 0..1 or list of moments, sound, loudness) - the moment must match the picture and the spoken word
 # guntur langkah kunyah muncul tetes gelembung geram panggil kicau ledakan dengung desir lonceng
 SFX=[('pembuka',.05,'guntur',1),('tokoh',[.1,.2,.3,.4],'langkah',.6),('angka',.3,'muncul',1)]
+# score loudness, and how many dB the voice stays above it in the speech band
+MUSIC=3.0
+CLEAR=10.5
