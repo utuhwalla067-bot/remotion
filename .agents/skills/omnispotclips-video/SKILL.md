@@ -33,6 +33,8 @@ Kalimat pendek seperti bercerita ke teman dekat. Setiap babak ditutup dengan ala
 - **Tidak ada adegan kosong** lebih dari sekitar 2 detik.
 
 ## 4. Gaya animasi
+**Sebelum membuat video baru, kirim `katalog-gaya.jpg` kepada pengguna** dan minta memilih nomornya, kecuali gayanya sudah disebut. Nomor: 1 papercut, 2 datar, 3 wayang, 4 komik, 5 cat air, 6 neon, 7 cetak biru, 8 sketsa tua, 9 kertas 3D (`Paper3D`), 10 goresan tangan (`HandDrawn`). Boleh digabung, misalnya 3 untuk seluruh video dan 9 untuk pembuka. Versi bergerak: komposisi `Katalog`. Gaya baru ditambahkan ke `ITEMS` di `src/Katalog.tsx`, lalu gambarnya dibuat ulang.
+
 Ganti satu kata `STYLE` di `src/style.tsx`. Naskah, suara, waktu, dan adegan tetap.
 
 | Gaya | Kesan | Cocok untuk |
@@ -46,7 +48,7 @@ Ganti satu kata `STYLE` di `src/style.tsx`. Naskah, suara, waktu, dan adegan tet
 | `cetakbiru` | garis putih di biru | mesin, bangunan, penemuan |
 | `sketsa` | buku catatan tua | penjelajahan, arsip, detektif |
 
-Kalau pengguna tidak menyebut gaya, pilih yang cocok, tunjukkan contoh `node styles.mjs adegan1,adegan2`, lalu lanjut. Lihat `contoh-gaya.jpg`. Gaya baru = satu entri di `LOOKS`. Pada `neon` dan `cetakbiru` hanya garis yang tampak, jadi pakai warna yang kontras antarbentuk; pada `wayang` tokoh harus terbaca dari bentuk luarnya. Gaya 3D atau realistis bukan bagian templat ini: pakai skill 3D/Blender bila tersedia, dengan bagian 1, 2, 5, dan 6 yang sama.
+Bandingkan adegan sungguhan dengan `node styles.mjs adegan1,adegan2`. Gambar di luar tema purba ada di `src/props.tsx` (rumah angker, pohon mati, sosok, kota, robot, kapal, gunung api, gubuk, roda gigi). Gaya baru = satu entri di `LOOKS`. Pada `neon` dan `cetakbiru` hanya garis yang tampak, jadi pakai warna yang kontras antarbentuk; pada `wayang` tokoh harus terbaca dari bentuk luarnya, dan benda yang harus tetap menyala (jendela, mata) ditaruh di `Layer depth={0.99}`. Gaya garis (neon, cetak biru, sketsa) kira-kira dua kali lebih lama dirender daripada papercut. Gaya 3D atau realistis bukan bagian templat ini: pakai skill 3D/Blender bila tersedia, dengan bagian 1, 2, 5, dan 6 yang sama.
 
 ### Lima alat khusus (`src/extra.tsx`)
 Untuk momen penting saja, bukan setiap adegan. Semuanya menerima gambar dari `lib.tsx` apa adanya; contoh pakai di `src/Demo.tsx`, cek dengan `node demo.mjs`.
