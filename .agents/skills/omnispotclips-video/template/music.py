@@ -107,6 +107,10 @@ for k in range(len(starts)-1):
     np.save(f,buf.astype("f4"))
 if len(sys.argv)>1: sys.exit()
 total=total[:n]
+import sound; FILE=getattr(sound,'MUSIC_FILE',None)
+if FILE:   # a finished track (48 kHz stereo wav) in place of the synthesised score
+    w=wave.open(FILE); assert (w.getframerate(),w.getnchannels())==(SR,2),'MUSIC_FILE must be 48 kHz stereo'
+    x=np.frombuffer(w.readframes(w.getnframes()),'<i2').reshape(-1,2)/32768; total=np.zeros((n,2)); k=min(n,len(x)); total[:k]=x[:k]; total*=.1/np.sqrt((x**2).mean())
 # ---- effects ----
 sc={s['name']:(s['start'],(tl['scenes'][i+1]['start'] if i+1<len(tl['scenes']) else DUR)) for i,s in enumerate(tl['scenes'])}
 def level(D):
@@ -140,8 +144,10 @@ for nm,snd,every in [(k,'kicau',2.9) for k in AMBIENCE.get('burung',{})]+[(k,'ge
     a,b=sc[nm]
     for q in np.arange(a+1,b-.8,every):
         for r in range(rng.integers(2,5) if snd=='kicau' else 1): add(fx,q+r*.17+rng.uniform(0,.04),SOUND[snd]()*.7,rng.uniform(-.8,.8))
-for c in tl['chapters']: add(fx,max(0,c['start']-2.6),riser(2.6)*.05); add(fx,c['start'],boom()*.38)
-s0=tl['scenes'][1]['start']+1; tc=K(.05); add(fx,s0+3.4,nz(len(tc),30)*np.exp(-tc*160)*.3); add(fx,s0+3.55,bell(1568)*.18); add(fx,s0+3.7,bell(2093)*.13)
+if not FILE:
+  for c in tl['chapters']: add(fx,max(0,c['start']-2.6),riser(2.6)*.05); add(fx,c['start'],boom()*.38)
+s0=tl['scenes'][1]['start']+1; tc=K(.05)
+if not FILE: add(fx,s0+3.4,nz(len(tc),30)*np.exp(-tc*160)*.3); add(fx,s0+3.55,bell(1568)*.18); add(fx,s0+3.7,bell(2093)*.13)
 # ---- mix: the narration always wins ----
 import sound; MUSIC=getattr(sound,'MUSIC',1.05); CLEAR=getattr(sound,'CLEAR',15.)   # score loudness, and how many dB the voice stays above it
 w=wave.open('seg/voice.wav'); v=np.frombuffer(w.readframes(w.getnframes()),'<i2')/32768; v=np.interp(np.arange(n)/2,np.arange(len(v)),v)
@@ -158,20 +164,26 @@ hop=480; fr=lambda x:np.sqrt(np.convolve((x**2)[:n//hop*hop].reshape(-1,hop).mea
 en=fr(v); talk=np.clip((20*np.log10(en)+42)/10,0,1); talk=np.convolve(np.pad(talk,20,'edge'),np.ones(41)/41,'valid')
 up=lambda g:np.interp(np.arange(n)/hop,np.arange(len(g)),g)[:,None]
 # phone speakers drop everything under ~200 Hz: thin the drone, lift the part of the score they can play
-for c in range(2): total[:,c]=band(total[:,c],20,130,.55)+1.6*band(total[:,c],220,6000)
-mus=total*up(1-.3*talk)*MUSIC; eff=fx*up(1-.45*talk)
+if not FILE:
+  for c in range(2): total[:,c]=band(total[:,c],20,130,.55)+1.6*band(total[:,c],220,6000)
+if FILE:   # even out loud and quiet passages by half, at most 6 dB, so none of it sinks under the voice
+    lv=20*np.log10(np.convolve(np.pad(fr(total.mean(1)),60,'edge'),np.ones(121)/121,'valid')+1e-6); total*=up(10**(np.clip((np.median(lv)-lv)*.5,-6,6)/20))
+mus=total*up(1-(.15 if FILE else .3)*talk)*MUSIC; low=np.zeros_like(mus)
+if FILE:   # only the speech range makes room for the voice; bass and sparkle stay up, a little lowered
+    for c in range(2): m1=band(mus[:,c],300,4000); low[:,c]=(mus[:,c]-m1)*.5; mus[:,c]=m1
+eff=fx*up(1-.45*talk)
 vb=fr(band(v,300,4000)); TARGET=CLEAR
 for _ in range(5):   # pull effects, then score, down wherever the speech band is not clear enough
-    bb=fr(band((mus+eff).mean(1),300,4000)); need=np.where(en>.01,np.clip(TARGET-20*np.log10(vb/bb),0,18),0)
+    bb=fr(band((mus+low+eff).mean(1),300,4000)); need=np.where(en>.01,np.clip(TARGET-20*np.log10(vb/bb),0,18),0)
     need=np.array([need[max(0,i-12):i+13].max() for i in range(len(need))]); need=np.convolve(np.pad(need,8,'edge'),np.ones(17)/17,'valid'); g=10**(-need/20); eff*=up(g); mus*=up(g**.85)
 def hard(x): F=np.fft.rfft(x,(n//SR+1)*SR); f=np.fft.rfftfreq((n//SR+1)*SR,1/SR); F[(f<300)|(f>4000)]=0; return np.fft.irfft(F)[:n]
 for _ in range(8):   # a soft line right after a pause: make room for that whole line, starting just before it
-    vv,bb=hard(v),hard((mus+eff).mean(1)); cut=np.zeros(len(en))
+    vv,bb=hard(v),hard((mus+low+eff).mean(1)); cut=np.zeros(len(en))
     for c in tl['captions']:
         x,y=int(c['start']*SR),int(c['end']*SR); d=CLEAR-1-(rms(vv[x:y])-rms(bb[x:y]))
         if d>0: x,y=int((c['start']-.3)*SR/hop),int((c['end']+.15)*SR/hop); cut[max(0,x):y]=np.maximum(cut[max(0,x):y],d+.5)
-    cut=np.convolve(np.pad(cut,10,'edge'),np.ones(21)/21,'valid'); g=up(10**(-cut/20)); mus*=g; eff*=g
-bed=(mus+eff)*env(n,.2,1.6)[:,None]; out=v[:,None]*1.05+bed; out=np.tanh(out*1.02)*.97
+    cut=np.convolve(np.pad(cut,10,'edge'),np.ones(21)/21,'valid'); g=up(10**(-cut/20)); mus*=g; eff*=g; low*=g**.7
+mus=mus+low; bed=(mus+eff)*env(n,.2,1.6)[:,None]; out=v[:,None]*1.05+bed; out=np.tanh(out*1.02)*.97
 def save(p,x):
     o=wave.open(p,'wb');o.setnchannels(2);o.setsampwidth(2);o.setframerate(SR);o.writeframes((np.clip(x,-1,1)*32767).astype('<i2').tobytes());o.close()
 save('out/mix.wav',out); np.savez('seg/audit.npz',v=v[::3].astype('f4'),m=mus.mean(1)[::3].astype('f4'),e=eff.mean(1)[::3].astype('f4'),o=out.mean(1)[::3].astype('f4'))

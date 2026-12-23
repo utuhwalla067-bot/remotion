@@ -9,3 +9,4 @@ SFX=[('pembuka',.05,'guntur',1),('tokoh',[.1,.2,.3,.4],'langkah',.6),('angka',.3
 # score loudness, and how many dB the voice stays above it in the speech band
 MUSIC=3.0
 CLEAR=10.5
+# MUSIC_FILE='seg/musik.wav'   # optional: a finished 48 kHz stereo track instead of the synthesised score; use CLEAR=9.5 with it

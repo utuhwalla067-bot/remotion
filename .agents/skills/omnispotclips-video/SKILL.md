@@ -75,6 +75,8 @@ Salin `template/` ke folder kerja, `npm install`, siapkan Python dengan `numpy` 
 7. **Audit (bagian 6), baru kemudian render:** `setsid nohup bash full.sh out/nama.mp4 > full.log 2>&1 < /dev/null & disown`, selesai saat `full.log` memuat `DONE`. Papercut 14 menit pada 4 inti butuh sekitar 80 menit. Ukur gaya lain dulu.
 8. Simpan naskah, kode, dan rekaman (flac) ke `videos/<nama-topik>`.
 
+**Musik ElevenLabs (opsional):** model `eleven_music_v2_5`, 900 kredit per menit. Cek kuota dan minta persetujuan dulu. Paket gratis tidak memberi izin komersial. Tulis suasana per detik sesuai pergantian adegan, ubah ke WAV 48 kHz stereo, lalu isi `MUSIC_FILE` di `sound.py`. Jangan simpan lagunya di repo.
+
 ## 6. Audit wajib sebelum render
 - [ ] Semua adegan dilihat pada dua momen: utuh, tidak terpotong, tidak tumpang tindih, tidak kosong.
 - [ ] Bingkai utuh dilihat dengan teks, logo, Subscribe, dan kartu babak.
