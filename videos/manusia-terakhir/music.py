@@ -222,7 +222,7 @@ gap=np.convolve(np.pad(gap,12,'edge'),np.ones(25)/25,'valid')
 mus=total*up(1-(.15 if FILE else .3-.22*np.interp(np.arange(len(en))*hop/SR,np.arange(len(tense))/20,tense))*talk)*up(10**(-7*gap/20))*MUSIC; low=np.zeros_like(mus); del total
 if FILE:   # only the speech range makes room for the voice; bass and sparkle stay up, a little lowered
     for c in range(2): m1=band(mus[:,c],300,4000); low[:,c]=(mus[:,c]-m1)*.5; mus[:,c]=m1
-eff=fx*up(1-.45*talk); del fx
+eff=fx*up(1-.45*talk)   # fx itself is kept: effects that end up buried are put back from it below
 vb=fr(band(v,300,4000)); TARGET=CLEAR; LOOSE=2.
 for _ in range(5):   # pull effects, then score, down wherever the speech band is not clear enough
     bb=fr(band((mus+low+eff).mean(1),300,4000)); need=np.where(en>.01,np.clip(TARGET-LOOSE*np.interp(np.arange(len(en))*hop/SR,np.arange(len(tense))/20,tense)-20*np.log10(vb/bb),0,18),0)
@@ -236,7 +236,27 @@ for _ in range(8):   # a soft line right after a pause: make room for that whole
         if d>0: x,y=int((c['start']-.3)*SR/hop),int((c['end']+.15)*SR/hop); cut[max(0,x):y]=np.maximum(cut[max(0,x):y],d+.5)
     if not cut.any(): break
     cut=np.convolve(np.pad(cut,10,'edge'),np.ones(21)/21,'valid'); g=up(10**(-cut/20)); mus*=g; eff*=g; low*=g**.7
-mus=mus+low; bed=(mus+eff)*env(n,.2,1.6).astype('f4')[:,None]; out=v[:,None]*1.05+bed; out=np.tanh(out*1.02)*.97
+mus=mus+low; del low
+nm=[(k,) for _,at,k,_ in SFX for _ in np.atleast_1d(at)]; lin=lambda x:float(np.sqrt((x**2).mean())+1e-9)
+if CL:   # the closing message keeps its music as composed: one calm step under the voice, no pumping
+    i0=int(CL[0]*SR); m9=min(len(q),n-i0); slow=np.convolve(np.pad(talk,60,'edge'),np.ones(121)/121,'valid'); qq=q[:m9].astype('f4')*.8*up(1-.45*slow)[i0:i0+m9]
+    vh9=hard(v[i0:]); qh=hard(np.pad(qq.mean(1),(0,n-i0-m9))); ln=np.zeros(int((n-i0)/SR*10)+2)
+    for c in tl['captions']:
+        if c['start']>=CL[0]:
+            x,y=int(c['start']*SR)-i0,int(c['end']*SR)-i0; d=10.5-20*np.log10(lin(vh9[x:y])/lin(qh[x:y]))
+            if d>0: ln[max(0,int(x/SR*10)-4):int(y/SR*10)+5]=np.maximum(ln[max(0,int(x/SR*10)-4):int(y/SR*10)+5],d)
+    print('closing: largest dip of the music, dB',round(float(ln.max()),1)); ln=np.convolve(np.pad(ln,8,'edge'),np.ones(17)/17,'valid'); qq*=(10**(-np.interp(np.arange(m9)/SR*10,np.arange(len(ln)),ln)/20)).astype('f4')[:,None]
+    mus*=np.interp(np.arange(n)/SR,[CL[0]-.5,CL[0]+.5],[1,0]).astype('f4')[:,None]; mus[i0:i0+m9]+=qq
+back=0
+for (k,),(t0,d) in zip(nm,room):   # an effect the ducking has buried comes back, still well under the voice
+    if k not in ('ketuk','detik','muncul','dentum','lonceng','dengung','gelembung','siram','ledakan'): continue
+    a=max(0,int((t0-.01)*SR)); b=min(n,int((t0+min(d,2.2)+.05)*SR)); W=SR//10; end=bool(CL) and t0>=CL[0]
+    if b-a<W: continue
+    pk=lambda x:max(lin(x[i:i+W]) for i in range(0,max(1,min(len(x),SR)-W),W//2)); V,M=lin(v[a:a+SR])*1.05,lin(mus[a:a+SR]); have,raw=pk(eff[a:b]),pk(fx[a:b]); strong=k=='ketuk'
+    goal=min(max(V*10**(-(8 if strong else 13)/20),M*10**(-(-1 if strong else 5)/20),.02),max(V*10**(-(4 if strong and end else 6 if strong else 9)/20),.02))
+    if have<goal*.8 and raw>1e-5: g9=np.minimum(1,np.minimum(np.arange(b-a)/240,(b-a-np.arange(b-a))/2400)).astype('f4')[:,None]; eff[a:b]=eff[a:b]*(1-g9)+fx[a:b]*g9*min(goal/raw,6.); back+=1
+print('effects brought back:',back,'of',len(nm)); del fx
+bed=(mus+eff)*env(n,.2,1.6).astype('f4')[:,None]; out=v[:,None]*1.05+bed; out=np.tanh(out*1.02)*.97
 def save(p,x):
     o=wave.open(p,'wb');o.setnchannels(2);o.setsampwidth(2);o.setframerate(SR);o.writeframes((np.clip(x,-1,1)*32767).astype('<i2').tobytes());o.close()
 save('out/mix.wav',out)

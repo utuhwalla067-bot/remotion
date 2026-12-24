@@ -31,7 +31,7 @@ if mode=='gambar':   # quarter K: every frame at small size: blank pictures, fre
 if mode=='sambungan':
     L=re.findall("'(.*)'",open('out/list2.txt').read()); s=0; T=0
     for f in L[:-1]:
-        s+=int(sh('ffprobe','-v','error','-select_streams','v','-show_entries','stream=nb_frames','-of','csv=p=0','out/'+f).stdout); x=small(s-6,12); d=np.abs(np.diff(x,axis=0)).mean((1,2)); r=d[5]/(np.median(np.delete(d,5))+.05)
+        s+=int(sh('ffprobe','-v','error','-select_streams','v','-show_entries','stream=nb_frames','-of','default=nk=1:nw=1','out/'+f).stdout.split()[0]); x=small(s-6,12); d=np.abs(np.diff(x,axis=0)).mean((1,2)); r=d[5]/(np.median(np.delete(d,5))+.05)
         if r>3: print('jump after',f,mm(s/FPS),'x',round(r,1)); T+=1
     print('joins',len(L)-1,'suspicious',T)
 if mode=='suara':   # is every line understood in the final mix, and does it start when its subtitle does
