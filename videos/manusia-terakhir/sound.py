@@ -46,3 +46,4 @@ _a=lambda n,w,k=1:next(x['start'] for x in tl['scenes'] if x['name']==n)+kata(n,
 TENSE=[(next(x['start'] for x in tl['scenes'] if x['name']=='amuk')-.5,_a('amuk','jeritan')-.2,_a('amuk','patah')-.15,_a('remuk','mesin')-.35)]   # the breakdown in chapter 11
 _s=lambda n:next(x['start'] for x in tl['scenes'] if x['name']==n)
 CLOSE=[_s('penutup'),_s('pesanmu'),_s('kursinanti'),_s('cinta'),_s('ketukpintu'),_s('undang'),_a('kursinanti','kosong')+.3,_a('ketukpintu','selagi'),_a('kursinanti','kalau')-.3,tl['duration']]   # the closing message has its own piano and strings
+BED=12.   # dB the voice stays above the score, which keeps one fixed volume

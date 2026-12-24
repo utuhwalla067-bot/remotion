@@ -154,6 +154,7 @@ def rocket(d=5.): k=K(d); return (dull(len(k),160)*.34+dull(len(k),24)*.07)*env(
 def tick(): k=K(.05); return nz(len(k),14)*np.exp(-k*130)*.4
 def cheer(d=2.6): k=K(d); return sum(np.sin(2*np.pi*np.cumsum(f*(1+.25*np.sin(2*np.pi*r*k+p)))/SR)*(np.sin(2*np.pi*r*1.7*k+p)>0) for f,r,p in ((720,2.1,0),(910,2.7,1),(1130,3.3,2),(560,1.7,3)))*env(len(k),.1,.8)*.045
 def rain(d=3.4): k=K(d); return nz(len(k),14)*.07*env(len(k),.6,1.)
+amb=fx; fx=np.zeros((n,2),'f4')   # wind, sea and night stay apart: their volume never moves
 SOUND=dict(ketuk=knock,dentum=heartthud,nyanyi=song,siram=pour,radio=static,roket=rocket,detik=tick,sorak=cheer,hujan=rain,guntur=thunder,langkah=step,kunyah=crunch,muncul=popp,tetes=drip,gelembung=bubble,geram=growl,panggil=call,kicau=chirp,ledakan=lambda:boom()*.6,dengung=buzz,desir=whoosh,lonceng=lambda:bell(1047)*.18)
 LOUD=dict(ketuk=-14,dentum=-14,ledakan=-15,roket=-18,nyanyi=-15,sorak=-19,radio=-19,siram=-19,langkah=-19,desir=-21,detik=-19,lonceng=-19,muncul=-20,gelembung=-20,hujan=-21,dengung=-21); room=[]
 for name,at,snd,gain in SFX:   # at: fraction of the scene, or a list of them
@@ -191,7 +192,7 @@ if CL:   # piano and strings for the closing message, in place of the last chapt
     q=compose(CL); q*=.115/np.sqrt((q**2).mean()); i0=int(CL[0]*SR); total*=np.interp(np.arange(n)/SR,[CL[0]-2.5,CL[0]+.5],[1,0]).astype('f4')[:,None]; m9=min(len(q),n-i0); total[i0:i0+m9]+=q[:m9].astype('f4')
 tense=np.convolve(np.pad(tense,20,'edge'),np.ones(41)/41,'valid')
 # ---- mix: the narration always wins ----
-import sound; MUSIC=getattr(sound,'MUSIC',1.05); CLEAR=getattr(sound,'CLEAR',15.)   # score loudness, and how many dB the voice stays above it
+import sound; MUSIC=getattr(sound,'MUSIC',1.05); CLEAR=getattr(sound,'CLEAR',15.); BED=getattr(sound,'BED',11.)   # score loudness, and how many dB the voice stays above it
 w=wave.open('seg/voice.wav'); v=np.frombuffer(w.readframes(w.getnframes()),'<i2')/32768; v=np.interp(np.arange(n)/2,np.arange(len(v)),v).astype('f4')
 # lift lines that were spoken softly, at most 7 dB, with gentle edges
 rms=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9)
@@ -216,36 +217,26 @@ if not FILE:
   for c in range(2): total[:,c]=band(total[:,c],20,130,.55)+1.6*band(total[:,c],220,6000)
 if FILE:   # even out loud and quiet passages by half, at most 6 dB, so none of it sinks under the voice
     lv=20*np.log10(np.convolve(np.pad(fr(total.mean(1)),60,'edge'),np.ones(121)/121,'valid')+1e-6); total*=up(10**(np.clip((np.median(lv)-lv)*.5,-6,6)/20))
-gap=np.zeros(len(en))   # the score steps back while an effect sounds
-for t0,d in room: gap[int(max(0,t0-.1)*SR/hop):int((t0+min(d,2.5)+.15)*SR/hop)]=1
-gap=np.convolve(np.pad(gap,12,'edge'),np.ones(25)/25,'valid')
-mus=total*up(1-(.15 if FILE else .3-.22*np.interp(np.arange(len(en))*hop/SR,np.arange(len(tense))/20,tense))*talk)*up(10**(-7*gap/20))*MUSIC; low=np.zeros_like(mus); del total
-if FILE:   # only the speech range makes room for the voice; bass and sparkle stay up, a little lowered
-    for c in range(2): m1=band(mus[:,c],300,4000); low[:,c]=(mus[:,c]-m1)*.5; mus[:,c]=m1
+def hard(x): return blocks(x,lambda f:((f>=300)&(f<=4000))*1.)
+lin=lambda x:float(np.sqrt((x**2).mean())+1e-9); sp=lambda x,t:[x[int(c['start']*SR):int(c['end']*SR)] for c in tl['captions'] if t(c)]
+# The score is one unbroken piece: one fixed volume per chapter, set BED dB under the voice. It never reacts to the narrator or to an effect; the voice adapts instead.
+vh=hard(v); vl=np.median([20*np.log10(lin(x)*1.05) for x in sp(vh,lambda c:True)]); th=hard(total.mean(1)); lv=[]; st=[c['start'] for c in tl['chapters']]+[DUR]; tk=np.interp(np.arange(n)/SR,np.arange(len(tense))/20,tense)<.05
+for a,b in zip(st,st[1:]):
+    if CL: b=min(b,CL[0]) if a<CL[0] else b
+    i,j=int(a*SR),int(b*SR); x=th[i:j]; k=tk[i:j]; x=x[k] if k.sum()>5*SR else x; lv.append(vl-BED-20*np.log10(lin(x)))
+print('fixed score volume per chapter, dB:',np.round(lv,1))
+xs=[]; ys=[]
+for i,a in enumerate(st[:-1]): xs+=[a+(1.5 if i else 0),st[i+1]-1.5]; ys+=[lv[i]]*2   # moves only across the crossfade of two chapters
+mus=total*(10**(np.interp(np.arange(n)/SR,xs,ys)/20)).astype('f4')[:,None]; low=np.zeros((1,2),'f4'); del total,th,tk
 eff=fx*up(1-.45*talk)   # fx itself is kept: effects that end up buried are put back from it below
 vb=fr(band(v,300,4000)); TARGET=CLEAR; LOOSE=2.
-for _ in range(5):   # pull effects, then score, down wherever the speech band is not clear enough
-    bb=fr(band((mus+low+eff).mean(1),300,4000)); need=np.where(en>.01,np.clip(TARGET-LOOSE*np.interp(np.arange(len(en))*hop/SR,np.arange(len(tense))/20,tense)-20*np.log10(vb/bb),0,18),0)
-    need=np.array([need[max(0,i-12):i+13].max() for i in range(len(need))]); need=np.convolve(np.pad(need,8,'edge'),np.ones(17)/17,'valid'); g=10**(-need/20); eff*=up(g**.8); mus*=up(g)
-def hard(x): return blocks(x,lambda f:((f>=300)&(f<=4000))*1.)
-vh=hard(v)
-for _ in range(8):   # a soft line right after a pause: make room for that whole line, starting just before it
-    vv,bb=vh,hard((mus+low+eff).mean(1)); cut=np.zeros(len(en))
-    for c in tl['captions']:
-        x,y=int(c['start']*SR),int(c['end']*SR); d=CLEAR-1-LOOSE*tense[min(len(tense)-1,int((c['start']+c['end'])*10))]-(rms(vv[x:y])-rms(bb[x:y]))
-        if d>0: x,y=int((c['start']-.3)*SR/hop),int((c['end']+.15)*SR/hop); cut[max(0,x):y]=np.maximum(cut[max(0,x):y],d+.5)
-    if not cut.any(): break
-    cut=np.convolve(np.pad(cut,10,'edge'),np.ones(21)/21,'valid'); g=up(10**(-cut/20)); mus*=g; eff*=g; low*=g**.7
-mus=mus+low; del low
-nm=[(k,) for _,at,k,_ in SFX for _ in np.atleast_1d(at)]; lin=lambda x:float(np.sqrt((x**2).mean())+1e-9)
+for _ in range(5):   # pull single effects (never the score) down wherever the speech band is not clear enough
+    bb=fr(band(eff.mean(1),300,4000)); need=np.where(en>.01,np.clip(TARGET-LOOSE*np.interp(np.arange(len(en))*hop/SR,np.arange(len(tense))/20,tense)-20*np.log10(vb/bb),0,18),0)
+    need=np.array([need[max(0,i-12):i+13].max() for i in range(len(need))]); need=np.convolve(np.pad(need,8,'edge'),np.ones(17)/17,'valid'); g=10**(-need/20); eff*=up(g**.8)
+nm=[(k,) for _,at,k,_ in SFX for _ in np.atleast_1d(at)]
 if CL:   # the closing message keeps its music as composed: one calm step under the voice, no pumping
-    i0=int(CL[0]*SR); m9=min(len(q),n-i0); slow=np.convolve(np.pad(talk,60,'edge'),np.ones(121)/121,'valid'); qq=q[:m9].astype('f4')*.8*up(1-.45*slow)[i0:i0+m9]
-    vh9=hard(v[i0:]); qh=hard(np.pad(qq.mean(1),(0,n-i0-m9))); ln=np.zeros(int((n-i0)/SR*10)+2)
-    for c in tl['captions']:
-        if c['start']>=CL[0]:
-            x,y=int(c['start']*SR)-i0,int(c['end']*SR)-i0; d=10.5-20*np.log10(lin(vh9[x:y])/lin(qh[x:y]))
-            if d>0: ln[max(0,int(x/SR*10)-4):int(y/SR*10)+5]=np.maximum(ln[max(0,int(x/SR*10)-4):int(y/SR*10)+5],d)
-    print('closing: largest dip of the music, dB',round(float(ln.max()),1)); ln=np.convolve(np.pad(ln,8,'edge'),np.ones(17)/17,'valid'); qq*=(10**(-np.interp(np.arange(m9)/SR*10,np.arange(len(ln)),ln)/20)).astype('f4')[:,None]
+    i0=int(CL[0]*SR); m9=min(len(q),n-i0); qh=hard(np.pad(q[:m9].mean(1),(0,n-i0-m9)).astype('f4')); sel=[(int(c['start']*SR),int(c['end']*SR)) for c in tl['captions'] if c['start']>=CL[0]]
+    lvq=np.median([20*np.log10(lin(vh[x:y])*1.05/lin(qh[x-i0:y-i0])) for x,y in sel])-BED; print('closing: one fixed volume, dB',round(float(lvq),1)); qq=q[:m9].astype('f4')*np.float32(10**(lvq/20)); del qh
     mus*=np.interp(np.arange(n)/SR,[CL[0]-.5,CL[0]+.5],[1,0]).astype('f4')[:,None]; mus[i0:i0+m9]+=qq
 back=0
 for (k,),(t0,d) in zip(nm,room):   # an effect the ducking has buried comes back, still well under the voice
@@ -256,7 +247,16 @@ for (k,),(t0,d) in zip(nm,room):   # an effect the ducking has buried comes back
     goal=min(max(V*10**(-(8 if strong else 13)/20),M*10**(-(-1 if strong else 5)/20),.02),max(V*10**(-(4 if strong and end else 6 if strong else 9)/20),.02))
     if have<goal*.8 and raw>1e-5: g9=np.minimum(1,np.minimum(np.arange(b-a)/240,(b-a-np.arange(b-a))/2400)).astype('f4')[:,None]; eff[a:b]=eff[a:b]*(1-g9)+fx[a:b]*g9*min(goal/raw,6.); back+=1
 print('effects brought back:',back,'of',len(nm)); del fx
-bed=(mus+eff)*env(n,.2,1.6).astype('f4')[:,None]; out=v[:,None]*1.05+bed; out=np.tanh(out*1.02)*.97
+amb*=.6
+for _ in range(3):   # a line that is too close to the bed: lift the voice for that whole line, not the music down
+    bh=hard((mus+amb+eff).mean(1)); vh=hard(v); lift=np.zeros(int(DUR*20)+2)
+    for c in tl['captions']:
+        x,y=int(c['start']*SR),int(c['end']*SR); d=BED-2.5-20*np.log10(lin(vh[x:y])*1.05/lin(bh[x:y]))
+        if d>0: lift[max(0,int(c['start']*20)-2):int(c['end']*20)+2]=min(d,3)
+    if not lift.any(): break
+    v*=(10**(np.interp(np.arange(n)/SR,np.arange(len(lift))/20,np.convolve(np.pad(lift,3,'edge'),np.ones(7)/7,'valid'))/20)).astype('f4')
+eff+=amb; bed=(mus+eff)*env(n,.2,1.6).astype('f4')[:,None]; out=np.tanh(v*1.12)[:,None]*.92+bed   # only the voice is compressed, so a loud word never presses the music down
+k=np.abs(out)>.88; out[k]=np.sign(out[k])*(.88+.1*np.tanh((np.abs(out[k])-.88)/.1))
 def save(p,x):
     o=wave.open(p,'wb');o.setnchannels(2);o.setsampwidth(2);o.setframerate(SR);o.writeframes((np.clip(x,-1,1)*32767).astype('<i2').tobytes());o.close()
 save('out/mix.wav',out)

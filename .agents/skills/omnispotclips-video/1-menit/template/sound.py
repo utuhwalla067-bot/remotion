@@ -9,4 +9,5 @@ SFX=[('pembuka',.03,'guntur',1),('pembuka',.4,'muncul',.7),('tokoh',[.1,.25,.4],
 # score loudness, and how many dB the voice stays above it in the speech band
 MUSIC=3.0
 CLEAR=10.5
+BED=12.   # dB the voice stays above the score; the score keeps one fixed volume per chapter
 # MUSIC_FILE='seg/musik.wav'   # optional: a finished 48 kHz stereo track instead of the synthesised score; use CLEAR=9.5 with it

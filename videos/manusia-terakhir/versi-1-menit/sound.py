@@ -17,3 +17,4 @@ SFX=[('pembuka',.02,'dentum',1.2),('hari',[K('hari','sudah',1,.4*i) for i in ran
  ('kapal',.03,'roket',1.2),('kapal',K('kapal','terbesar'),'ledakan',.8),('tanya',[K('tanya','lalu',1,.5*i-.1) for i in range(3)],'ketuk',1.4),('penutup',.03,'dentum',1),('penutup',K('penutup','omni'),'lonceng',.7)]
 MUSIC=6.   # the short must be heard on a phone: louder score than the long video
 CLEAR=9.5
+BED=12.   # dB the voice stays above the score, which keeps one fixed volume

@@ -63,7 +63,7 @@ Render 3D memerlukan `--gl=swangle`; semua skrip sudah memakainya. Filter gaya d
 
 ## 4. Suara
 - `sound.py`: satu suasana musik per babak, latar per adegan (`AMBIENCE`: nama suara dulu, baru adegannya), efek pada momennya. Lalu `for j in 0 1 2 3; do python music.py $j & done; wait; python music.py`. Hapus `seg/score*.npy` bila suasana atau waktu berubah.
-- Pengguna dua kali menilai musik terlalu pelan: jangan lebih pelan dari `MUSIC=3.0`, `CLEAR=10.5`.
+- **Musik harus utuh.** `music.py` memberi musik satu volume tetap per babak (`BED=12`, dB suara di atas musik); musik tidak pernah turun karena narator atau efek. Pengguna menolak musik yang terpotong-potong dan yang terlalu pelan: jangan mengembalikan ducking, dan jangan `BED` di atas 12. Periksa dengan `python utuh.py seg/audit.npz src/timeline.json`: selisih saat bicara dan di jeda paling banyak 3 dB.
 
 **Musik ElevenLabs (opsional):** model `eleven_music_v2_5`, 900 kredit per menit. Cek kuota dan minta persetujuan dulu. Paket gratis tidak memberi izin komersial. Tulis suasana per detik sesuai pergantian adegan, ubah ke WAV 48 kHz stereo, lalu isi `MUSIC_FILE` di `sound.py`. Jangan simpan lagunya di repo.
 
@@ -71,7 +71,7 @@ Render 3D memerlukan `--gl=swangle`; semua skrip sudah memakainya. Filter gaya d
 - [ ] Semua adegan dilihat pada dua momen: utuh, tidak terpotong, tidak tumpang tindih, tidak kosong.
 - [ ] Bingkai utuh dilihat dengan teks dan logo.
 - [ ] Momen gambar dan efek cocok dengan kata.
-- [ ] `python audit.py`: suara di atas musik dan efek, median sekitar 13 dB dan minimal 9 dB. Angka rendah bisa berasal dari jeda di tengah kalimat; periksa per 0,25 detik sebelum menyimpulkan.
+- [ ] `python audit.py`: suara di atas musik dan efek, median sekitar 9–11 dB dan minimal 8 dB. Angka rendah bisa berasal dari jeda di tengah kalimat; periksa per 0,25 detik sebelum menyimpulkan.
 - [ ] Narasi di campuran akhir dikenali hampir sama dengan suara bersih (`python say.py out/mix.wav`; video panjang: `python hear.py`).
 - [ ] Setelah mengubah audio, pastikan `out/mix.wav` benar-benar baru dan `music.py` keluar dengan kode 0.
 
