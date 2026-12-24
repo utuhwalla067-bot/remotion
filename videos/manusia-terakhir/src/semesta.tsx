@@ -15,7 +15,7 @@ export const W = (scene: string, word: string, k = 1) => {
 export const a01 = (t: number, from: number, d = 0.6) => ip(t, [from, from + d], [0, 1]);
 
 type Pose = 'stand' | 'sit' | 'kneel' | 'lie';
-type Fig = {x: number; y: number; s?: number; t: number; pose?: Pose; walk?: number; arm?: number; arm2?: number; coat?: string; hair?: string; skin?: string; flip?: boolean; bow?: number; long?: boolean; hold?: React.ReactNode; eyes?: number; back?: boolean; mouth?: number; kick?: number; cry?: boolean};
+type Fig = {x: number; y: number; s?: number; t: number; pose?: Pose; walk?: number; arm?: number; arm2?: number; coat?: string; hair?: string; skin?: string; flip?: boolean; bow?: number; long?: boolean; hold?: React.ReactNode; eyes?: number; back?: boolean; mouth?: number; kick?: number; cry?: boolean; dress?: number | null};
 /** arm: 0 hangs down, 90 points forward, 170 up */
 export const You: React.FC<Fig> = ({x, y, s = 1, t, pose = 'stand', walk = 0, arm = 8, arm2 = -8, coat = '#4b6076', hair = '#2c2430', skin = '#efc7a4', flip, bow = 0, long, hold, eyes = 1, back, mouth = 0, kick = 0, cry}) => {
   const hip = pose === 'stand' ? -150 : pose === 'sit' ? -92 : pose === 'kneel' ? -84 : -150, sw = walk * S(t * 7) * 26, bob = walk * Math.abs(S(t * 7)) * -5 + S(t * 1.6) * 1.2;
