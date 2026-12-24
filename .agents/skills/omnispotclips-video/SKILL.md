@@ -91,3 +91,11 @@ Setelah render: jumlah bingkai, durasi, volume (sekitar -14 LUFS), sambungan pot
 - **Judul:** satu pilihan, asli, tidak mirip rujukan, dan tidak membocorkan jawaban dari thumbnail.
 - **Thumbnail:** satu desain (`src/Thumb.tsx`, `bash thumb.sh`): dua dunia yang kontras, satu tokoh terang, satu ancaman, paling banyak dua baris teks. Pojok kanan bawah dikosongkan untuk durasi. Cek juga pada lebar 240 piksel.
 - **Deskripsi:** ditulis langsung di chat dalam blok yang bisa disalin: pembuka, pertanyaan komentar, waktu babak dari `timeline.json`, catatan ilmiah, sumber bertautan, tagar, tag.
+
+## 8. Versi 1 menit untuk media sosial
+Contoh lengkap: `videos/dua-juta-tahun-hujan/versi-1-menit/` di repo ini. Salin foldernya dan ganti isinya.
+- Vertikal 1080x1920, 30 fps, maksimal 60 detik. Satu cerita utuh, bukan potongan acak. Gambar disusun ulang untuk layar tegak (`src/Short.tsx`), teks narasi besar per 2-4 kata.
+- Narasi dipotong dari rekaman video panjang tepat di jeda aslinya (`cut.py`, isi daftar `P`), supaya suaranya sama. Periksa dengan `say.py`.
+- Penutup diucapkan narator: "Mau tahu cerita lengkapnya? Tonton di channel YouTube OmniSpotClips." Rekamannya siap pakai: `seg/ajakan2.wav`. Bukan ajakan subscribe.
+- Render `go.sh` (sesuaikan jumlah frame), lalu satu sampul vertikal (`src/Cover.tsx`, komposisi `Cover`) dengan isi utama di y 260-1660.
+- Tulis caption langsung di chat.
