@@ -185,6 +185,10 @@ for T0,T1,T2,T3 in getattr(sound,'TENSE',[]):   # seconds: tension starts, first
     q[int(L*SR):]*=np.exp(-np.arange(len(q)-int(L*SR))/SR*5)[:,None]; w8=q[int((T1-T0)*SR):int(L*SR)]; q*=.15/np.sqrt((w8**2).mean())
     base=np.interp(np.arange(n)/SR,[T0,T1,T3-.1,T3+.1,T3+7,T3+12],[1,.6,.6,.12,.3,1]).astype('f4'); total*=base[:,None]; i0=int(T0*SR); m9=min(len(q),n-i0); total[i0:i0+m9]+=q[:m9].astype('f4')
     tense[int(T0*20):int(T3*20)]=1
+CL=getattr(sound,'CLOSE',None)
+if CL:   # piano and strings for the closing message, in place of the last chapter's mood
+    from musikpenutup import compose
+    q=compose(CL); q*=.115/np.sqrt((q**2).mean()); i0=int(CL[0]*SR); total*=np.interp(np.arange(n)/SR,[CL[0]-2.5,CL[0]+.5],[1,0]).astype('f4')[:,None]; m9=min(len(q),n-i0); total[i0:i0+m9]+=q[:m9].astype('f4')
 tense=np.convolve(np.pad(tense,20,'edge'),np.ones(41)/41,'valid')
 # ---- mix: the narration always wins ----
 import sound; MUSIC=getattr(sound,'MUSIC',1.05); CLEAR=getattr(sound,'CLEAR',15.)   # score loudness, and how many dB the voice stays above it
