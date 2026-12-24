@@ -96,7 +96,7 @@ export const Video: React.FC<{style: StyleName | null}> = ({style: chosen}) => {
         const dur = (i + 1 < tl.scenes.length ? at(tl.scenes[i + 1].start) : durationInFrames) - from;
         return <Sequence key={s.name} from={from} durationInFrames={dur}><Scene name={s.name} i={i} dur={dur} /></Sequence>;
       })}
-      {tl.scenes.slice(1).map((s, i) => tl.scenes[i].ch === s.ch ? <Sequence key={s.name} from={at(s.start) - 11} durationInFrames={22}><PaperWipe dir={i % 2 ? 1 : -1} tone={['#7a3b2a', '#243a5e', '#3d2a55', '#2f4f3a'][i % 4]} /></Sequence> : null)}
+      {tl.scenes.slice(1).map((s, i) => tl.scenes[i].ch === s.ch ? <Sequence key={s.name} from={at(s.start) - 11} durationInFrames={22}><PaperWipe dir={i % 2 ? 1 : -1} tone={['#c9b48c', '#6b5a45', '#a8916c', '#4a3f33'][i % 4]} /></Sequence> : null)}
       {tl.chapters.map((c) => <Sequence key={c.num} from={at(c.start) - 6} durationInFrames={86}><Chapter num={c.num} title={c.title} /></Sequence>)}
       <Img src={staticFile('paper.png')} style={{position: 'absolute', width: 1920, height: 1080, opacity: look.paper}} />
       <Captions />
