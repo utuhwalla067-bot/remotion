@@ -20,7 +20,7 @@ def kata(scene,word,k=1,d=0.):   # the moment (0..1) at which a word is spoken, 
 def tiga(scene,t,d=.5): return [t+q/dur(scene) for q in (0,d,2*d)]
 def dur(scene): i=next(i for i,s in enumerate(tl['scenes']) if s['name']==scene); return (tl['scenes'][i+1]['start'] if i+1<len(tl['scenes']) else tl['duration'])-tl['scenes'][i]['start']
 K=kata; TOK=lambda s,ks=(1,2,3):[K(s,'tok',k) for k in ks]
-SFX=[('dinding',K('dinding','menggores'),'desir',2),('janji',tiga('janji',K('janji','ketukan',1,.2)),'ketuk',.8),('janji',K('janji','robot'),'muncul',.6),('janji',K('janji','makhluk'),'nyanyi',.7),('janji',K('janji','benda'),'muncul',.6),
+SFX=[('dinding',K('dinding','menggores'),'desir',2),('janji',tiga('janji',K('janji','ketukan',1,.2)),'ketuk',.8),('janji',K('janji','robot'),'muncul',.6),('janji',K('janji','makhluk'),'nyanyi',.7),('janji',K('janji','benda'),'muncul',.6),('janji',K('janji','camilan'),'muncul',.7),('janji',K('janji','air'),'tetes',.8),
  ('debu',.05,'desir',2.5),('bukanperang',[K('bukanperang','ledakan',1,q) for q in (0,.7,1.4)],'ledakan',.9),('bawahtanah',K('bawahtanah','pintu',1,.5),'dentum',1),('pintubaja',tiga('pintubaja',K('pintubaja','ketukan')),'ketuk',1.2),('pintubaja',[K('pintubaja','satu',1,.4*i) for i in range(8)],'langkah',.5),
  ('tulisankaca',K('tulisankaca','mengembuskan'),'desir',2.5),('pintudibuka',K('pintudibuka','dibuka',1,-.3),'dentum',1),('guru',K('guru','menulis'),'detik',.8),('lampu',[K('lampu','dipadamkan',1,.6*i) for i in range(8)],'detik',.9),
  ('radio',K('radio','setiap'),'radio',1),('diam',[K('diam','jawaban',1,.4),K('diam','menunggu')],'radio',1),('pesandarma',K('pesandarma','satu'),'radio',1.2),('tumi',K('tumi','menyiram'),'siram',1),('siram',[K('siram','tetap'),K('siram','besoknya')],'siram',1),
@@ -37,7 +37,7 @@ SFX=[('dinding',K('dinding','menggores'),'desir',2),('janji',tiga('janji',K('jan
  ('rusak',K('rusak','kelu'),'dentum',.9),('baterai',K('baterai','menyambungkan'),'dengung',2),('kue',K('kue','kue',1,.8),'lonceng',1),('alasan',K('alasan','tetapi'),'siram',1),('padam',K('padam','padam'),'dentum',1),('ceret',K('ceret','menyiram',1,.4),'siram',1.3),
  ('pantai',.02,'roket',.7),('pantai',K('pantai','raksasa',1,1.9),'ledakan',1),('pantai',K('pantai','hujan'),'hujan',1),('tinggal',K('tinggal','mematikan'),'dentum',.9),('pertanyaan',.01,'hujan',1.3),('tubuhmu',K('tubuhmu','ada'),'gelembung',1),('luka',K('luka','menghantam'),'ketuk',1.2),('tunas',[.02,K('tunas','hari',2)],'siram',.9),('tunas',K('tunas','ada',3),'lonceng',1.2),
  ('menua',K('menua','nyanyian'),'nyanyi',1),('kuepasir',K('kuepasir','lilin'),'lonceng',.9),('hutan',K('hutan','angin'),'desir',3),('buku',K('buku','berbunga'),'lonceng',1),('mikro',[K('mikro','membelah'),K('mikro','dua'),K('mikro','empat')],'gelembung',1.6),('kotak',TOK('kotak'),'ketuk',1.3),
- ('penutup',tiga('penutup',K('penutup','ketuk')),'ketuk',1.2)]
+ ('penutup',K('penutup','pesan'),'radio',.8),('penutup',[K('penutup','nanti'),K('penutup','besok')],'dengung',.6),('pesanmu',K('pesanmu','lewat'),'dengung',.8),('pesanmu',K('pesanmu','kamu',2),'muncul',.6),('kursinanti',K('kursinanti','kosong'),'dentum',.8),('cinta',K('cinta','kelu',2),'siram',.9),('ketukpintu',tiga('ketukpintu',K('ketukpintu','ketuk')),'ketuk',1.2),('ketukpintu',K('ketukpintu','selagi'),'lonceng',.7)]
 # score loudness, and how many dB the voice stays above it in the speech band
 MUSIC=3.2
 CLEAR=12.5

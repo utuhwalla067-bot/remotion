@@ -5,7 +5,7 @@ import numpy as np
 from faster_whisper import WhisperModel
 from narrate import sections
 NAMES='Kelu, Narawastu, Sagarwa, Bu Wulanggeni, Lindap, Gaungsa, OmniSpotClips'   # unusual names in the script, comma separated: helps the timing
-PAUSE=dict(kursi=.8,pintudibuka=1,sebab=1,diam=1.2,pesandarma=1.5,berhenti=.8,kursitamu=1.2,surat=.6,salam=1,samasama=1.4,tangan=1,tenggelam=2.2,tanganbatu=.8,tamupesta=1.2,telur=.8,cermin=.6,pasir=1.4,pesan=1.6,amuk=1,remuk=2.4,jawab=1,alasan=1.6,padam=2.6,ceret=1,tubuhmu=1.2,luka=.8,tunas=1.8,menua=1,kuepasir=1.2,pergi=2.8,buku=1.8,kotak=1.8)   # scene -> extra seconds of silence after it
+PAUSE=dict(kursi=.8,pintudibuka=1,sebab=1,diam=1.2,pesandarma=1.5,berhenti=.8,kursitamu=1.2,surat=.6,salam=1,samasama=1.4,tangan=1,tenggelam=2.2,tanganbatu=.8,tamupesta=1.2,telur=.8,cermin=.6,pasir=1.4,pesan=1.6,amuk=1,remuk=2.4,jawab=2.6,alasan=1.6,padam=2.6,ceret=1,tubuhmu=1.2,luka=.8,tunas=1.8,menua=1,kuepasir=1.2,pergi=2.8,buku=1.8,kotak=1.8,penutup=1,pesanmu=1.2,kursinanti=1.6,cinta=1.2,ketukpintu=1)   # scene -> extra seconds of silence after it
 SR=24000; sec=sections(); norm=lambda x:re.sub(r'[^a-z0-9]','',x.lower())
 model=None
 def words(k,a):
@@ -83,6 +83,25 @@ for i in reversed(range(len(scenes)-1)):   # hold the last picture of a scene: e
         if q['start']>=x-.35 and q is not scenes[i]:
             q['start']=round(q['start']+p,2)
             if 'end' in q: q['end']=round(q['end']+p,2)
+if os.path.exists('seg/cemilan.wav') and not DRAFT:   # the snack line, just before the card of chapter 2: exactly a whole number of seconds, so rendered pieces after it stay valid
+    from pembuka import LINES
+    w=wave.open('seg/cemilan.wav'); k=np.frombuffer(w.readframes(w.getnframes()),'<i2')/32768; k=k*10**(-15/20)/np.sqrt((k[np.abs(k)>.01]**2).mean()); X=chapters[0]['start']-1.3; D=int(np.ceil(len(k)/SR+.6)); kw=json.load(open('seg/cemilan.json')); n=0
+    v=np.concatenate([v[:int(X*SR)],k,np.zeros(D*SR-len(k)),v[int(X*SR):]])
+    for q in caps+scenes+chapters:
+        if q['start']>=X:
+            q['start']=round(q['start']+D,2)
+            if 'end' in q: q['end']=round(q['end']+D,2)
+    tot=sum(len(norm(z[0])) for z in kw); full=norm(LINES['seg/cemilan.wav'])
+    def at(f):   # time at a fraction of the letters
+        g=0
+        for z in kw:
+            m=len(norm(z[0]))
+            if g+m>=f*tot: return z[1]+(z[2]-z[1])*(f*tot-g)/max(1,m)
+            g+=m
+        return kw[-1][2]
+    new=[]
+    for x in split(LINES['seg/cemilan.wav']): m=len(norm(x)); new.append({'start':round(X+at((n+.5)/len(full)),2),'end':round(X+at((n+m)/len(full)),2),'text':x}); n+=m
+    caps=sorted(caps+new,key=lambda c:c['start']); print('snack line at',round(X,2),'for',D,'s',new)
 o=wave.open('seg/voice.wav','wb');o.setnchannels(1);o.setsampwidth(2);o.setframerate(SR);o.writeframes((np.clip(v,-1,1)*32767).astype('<i2').tobytes());o.close()
 json.dump({'duration':round(len(v)/SR,2),'scenes':scenes,'captions':caps,'chapters':chapters},open('src/timeline.json','w'),ensure_ascii=False)
 D=[b['start']-a['start'] for a,b in zip(scenes,scenes[1:])]
