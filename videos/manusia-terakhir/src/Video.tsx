@@ -4,6 +4,7 @@ import {AbsoluteFill, Img, Sequence, staticFile, useCurrentFrame, useVideoConfig
 import {siInstagram, siTiktok, siFacebook, siYoutube} from 'simple-icons';
 import {useCamera, Particles, Rays, Grade, PaperWipe} from './fx';
 import {SCENES} from './scenes';
+import {World} from './world';
 import {LOOKS, LookContext, LookFilters, Look, STYLE, StyleName} from './style';
 import tl from './timeline.json';
 
@@ -21,7 +22,7 @@ const Scene: React.FC<{name: string; i: number; dur: number}> = ({name, i, dur})
   const enter = interpolate(f, [0, 16], [1.07, 1], {...clamp, easing: (n) => 1 - (1 - n) ** 3});
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={{scale: String(enter * (look.scene ? 1.012 : 1)), filter: look.scene}}>{draw({cam, t: f / fps, p: Math.min(1, f / dur), d: dur / fps})}</AbsoluteFill>
+      <AbsoluteFill style={{scale: String(enter)}}><World draw={draw} q={{cam, t: f / fps, p: Math.min(1, f / dur), d: dur / fps}} i={i} /></AbsoluteFill>
       {look.over ? <AbsoluteFill style={look.over} /> : null}
       <Rays mood={mood} /><Particles mood={mood} seed={i} /><Particles mood={mood} seed={i + 9} near /><Grade mood={mood} />
     </AbsoluteFill>
