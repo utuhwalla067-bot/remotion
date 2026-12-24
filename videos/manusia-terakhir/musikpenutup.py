@@ -22,12 +22,12 @@ ASK=([G,DF,EM,A],[[(0,71,1),(1,71,1),(2,71,1),(3,74,1)],[(0,73,1),(1,69,3)],[(0,
 EMPTY=([EM,BM],[[(0,71,2),(2,67,2)],[(0,66,4)]])
 LOVE=([D,AC,BM,G,DF,G,A,A],[[(0,78,1),(1,78,1),(2,78,1),(3,81,1)],[(0,76,3),(3,74,1)],[(0,74,1),(1,78,1),(2,74,2)],[(0,71,2),(2,74,2)],[(0,69,1),(1,74,1),(2,78,2)],[(0,79,2),(2,78,1),(3,76,1)],[(0,76,2),(2,73,2)],[(0,69,2),(2,73,2)]])
 HOME=([D,G,D,A],[[(0,78,1),(1,78,1),(2,78,2)],[(0,79,1),(1,78,1),(2,74,2)],[(0,81,2),(2,78,2)],[(0,76,4)]])
-def compose(s):   # s: seconds of the scene starts penutup pesanmu kursinanti cinta ketukpintu undang, the empty chair, the open door, the end
-    P,M,K,C,T,U,ko,op,E=[x-s[0] for x in s]; n=int(E*SR); out=np.zeros((n+8*SR,2))
+def compose(s):   # s: seconds of the scene starts penutup pesanmu kursinanti cinta ketukpintu undang, the empty chair, the open door, the comfort, the end
+    P,M,K,C,T,U,ko,op,ka,E=[x-s[0] for x in s]; n=int(E*SR); out=np.zeros((n+8*SR,2))
     def add(t,x,pan):
         i=int(max(0,t)*SR); j=min(len(out),i+len(x)); x=x[:j-i]; out[i:j,0]+=x*np.sqrt(.5-pan/2); out[i:j,1]+=x*np.sqrt(.5+pan/2)
     # bars run from section to section, so every section opens on its own first chord
-    secs=[(P,M,SAD,.35,.0),(M,K,ASK,.5,.35),(K,ko+.2,EMPTY,.55,.75),(C,T,LOVE,.8,.75),(T,op,SAD,.6,.45),(op,E-3,HOME,1.,1.)]; rng=np.random.default_rng(5)
+    secs=[(P,M,SAD,.35,.0),(M,K,ASK,.5,.35),(K,ko+.2,EMPTY,.55,.75),(ka,C,ASK,.6,.6),(C,T,LOVE,.8,.75),(T,op,SAD,.6,.45),(op,E-3,HOME,1.,1.)]; rng=np.random.default_rng(5)
     for a,b,(ch,tune),pv,sv in secs:
         nb=max(1,round((b-a)/4)); L=(b-a)/nb; beat=L/4
         for i in range(nb):
@@ -46,7 +46,7 @@ def compose(s):   # s: seconds of the scene starts penutup pesanmu kursinanti ci
                         if l>1: add(t+bt*beat,strings(m,l*beat+1.2,.55*sv*grow*fade),.3)
     # the empty chair: nothing but one note, three times, slower each time
     for t,v in ((ko+1.6,.5),(ko+3.4,.4),(ko+5.6,.3)):
-        if t<C-1: add(t,piano(66,v,6),0)
+        if t<ka-1: add(t,piano(66,v,6),0)
     add(E-4.2,piano(38,.5,7),-.2); add(E-4.2,piano(62,.4,7),0); add(E-4.1,piano(66,.4,7),.1); add(E-4,piano(69,.4,7),.2)
     r=np.random.default_rng(3); q=np.arange(int(2.8*SR))/SR; N=1
     while N<len(out)+len(q): N*=2
