@@ -87,6 +87,7 @@ for k in range(len(starts)-1):
     if len(sys.argv)>1:
         if k%4!=int(sys.argv[1]): continue
         rng=np.random.default_rng(100+k)
+    elif getattr(__import__('sound'),'CERITA',False): continue
     elif os.path.exists(f):
         a=max(0,starts[k]-XF/2); buf=np.load(f); i0=int(a*SR); total[i0:i0+len(buf)]+=buf[:len(total)-i0]; continue
     m=MOODS[k]; a=max(0,starts[k]-XF/2); b=min(DUR,starts[k+1]+XF/2); L=b-a; buf=np.zeros((int(L*SR),2)); t=0.;i=0
@@ -107,6 +108,11 @@ for k in range(len(starts)-1):
     add(buf,0,wind(len(buf))*.05*m['wind']); buf=reverb(buf); buf/=max(1e-9,np.sqrt((buf**2).mean())/.1); buf*=env(len(buf),XF,XF)[:,None]
     np.save(f,buf.astype("f4"))
 if len(sys.argv)>1: sys.exit()
+import sound; CERITA=getattr(sound,'CERITA',False)
+if CERITA:   # the composed score (musikcerita.py): chapters simply overlap, nothing is faded in between
+    total[:]=0; import glob
+    for f in glob.glob('seg/cerita*.npy'): q=np.load(f); i0=int(round(float(q[0,0])*SR)); q=q[1:]; m9=min(len(q),len(total)-i0); total[i0:i0+m9]+=q[:m9]; del q
+    total*=.1/np.sqrt((total**2).mean())
 total=total[:n].astype('f4')
 import sound; FILE=getattr(sound,'MUSIC_FILE',None)
 if FILE:   # a finished track (48 kHz stereo wav) in place of the synthesised score
@@ -167,12 +173,17 @@ for nm,snd,every in [(k,'kicau',2.9) for k in AMBIENCE.get('burung',{})]+[(k,'ge
     for q in np.arange(a+1,b-.8,every):
         for r in range(rng.integers(2,5) if snd=='kicau' else 1): add(fx,q+r*.17+rng.uniform(0,.04),SOUND[snd]()*.7,rng.uniform(-.8,.8))
 if not FILE:
-  for c in tl['chapters']: add(fx,max(0,c['start']-2.6),riser(2.6)*.05); add(fx,c['start'],boom()*.38)
+  for c in tl['chapters']:
+    k=1. if not CERITA or c['num'] in (2,4,11) else .4   # gentle chapters open gently
+    if k==1: add(fx,max(0,c['start']-2.6),riser(2.6)*.05)
+    add(fx,c['start'],boom()*.38*k)
 s0=tl['scenes'][1]['start']+1; tc=K(.05)
 if not FILE: add(fx,s0+3.4,nz(len(tc),30)*np.exp(-tc*160)*.3); add(fx,s0+3.55,bell(1568)*.18); add(fx,s0+3.7,bell(2093)*.13)
 # ---- a scene at breaking point: drums that speed up, strings that climb, a hit, then sudden silence (TENSE in sound.py) ----
 tense=np.zeros(int(DUR*20)+2)
-for T0,T1,T2,T3 in getattr(sound,'TENSE',[]):   # seconds: tension starts, first peak, breaking point, sudden silence
+for T0,T1,T2,T3 in getattr(sound,'TENSE',[]):
+    if CERITA: tense[int(T0*20):int(T3*20)]=1; continue   # written into the score itself
+    # seconds: tension starts, first peak, breaking point, sudden silence
     rng=np.random.default_rng(7); L=T3-T0; q=np.zeros((int((L+4)*SR),2)); x=np.arange(int(L*SR))/SR; r=np.interp(x,[0,T1-T0,T2-T0,L],[.15,.75,1,.9]); t=0.
     while t<L-.1:
         g=np.interp(t,[0,T1-T0,T2-T0,L],[.35,.8,1,.85]); add(q,t,thud(49)*.5*g); add(q,t,thud(98)*.32*g)
@@ -213,7 +224,9 @@ hop=480; fr=lambda x:np.sqrt(np.convolve((x**2)[:n//hop*hop].reshape(-1,hop).mea
 en=fr(v); talk=np.clip((20*np.log10(en)+42)/10,0,1); talk=np.convolve(np.pad(talk,20,'edge'),np.ones(41)/41,'valid')
 up=lambda g:np.interp(np.arange(n)/hop,np.arange(len(g)),g).astype('f4')[:,None]
 # phone speakers drop everything under ~200 Hz: thin the drone, lift the part of the score they can play
-if not FILE:
+if CERITA:
+  for c in range(2): total[:,c]=band(total[:,c],20,130,.7)+.5*band(total[:,c],220,6000)
+elif not FILE:
   for c in range(2): total[:,c]=band(total[:,c],20,130,.55)+1.6*band(total[:,c],220,6000)
 if FILE:   # even out loud and quiet passages by half, at most 6 dB, so none of it sinks under the voice
     lv=20*np.log10(np.convolve(np.pad(fr(total.mean(1)),60,'edge'),np.ones(121)/121,'valid')+1e-6); total*=up(10**(np.clip((np.median(lv)-lv)*.5,-6,6)/20))

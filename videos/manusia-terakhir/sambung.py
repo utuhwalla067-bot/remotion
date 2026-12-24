@@ -28,5 +28,5 @@ F.append(''.join(f'[v{i}]' for i in range(len(segs)))+f'concat=n={len(segs)}:v=1
 X=['-fps_mode','cfr','-r','24','-c:v','libx264','-preset','medium','-tune','animation','-b:v','1365k','-maxrate','4500k','-bufsize','9000k','-level','5.0','-pix_fmt','yuv420p','-passlogfile','sam/v3']
 P=sys.argv[1]; k=len(segs)
 c=['ffmpeg','-v','error','-stats','-y']+I+(['-i','out/mix-akhir.wav'] if P=='2' else [])+['-filter_complex',';'.join(F),'-map','[v]']+X+['-pass',P]
-c+=(['-an','-f','null','-'] if P=='1' else ['-map',f'{k}:a','-af','volume=-0.7dB','-c:a','aac','-b:a','160k','-movflags','+faststart',O])
+c+=(['-an','-f','null','-'] if P=='1' else ['-map',f'{k}:a','-af','volume=0.2dB,alimiter=limit=0.9:attack=2:release=60:level=0,aresample=48000','-c:a','aac','-b:a','160k','-movflags','+faststart',O])
 if P in '12': sys.exit(subprocess.call(c))

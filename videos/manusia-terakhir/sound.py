@@ -47,3 +47,7 @@ TENSE=[(next(x['start'] for x in tl['scenes'] if x['name']=='amuk')-.5,_a('amuk'
 _s=lambda n:next(x['start'] for x in tl['scenes'] if x['name']==n)
 CLOSE=[_s('penutup'),_s('pesanmu'),_s('kursinanti'),_s('cinta'),_s('ketukpintu'),_s('undang'),_a('kursinanti','kosong')+.3,_a('ketukpintu','selagi'),_a('kursinanti','kalau')-.3,tl['duration']]   # the closing message has its own piano and strings
 BED=12.   # dB the voice stays above the score, which keeps one fixed volume
+
+CERITA=True   # the score is composed scene by scene in musikcerita.py
+CLIMAX=[1416.9,1424.1,_a('amuk','patah')-.15,_a('remuk','mesin')-.35,_a('remuk','lututmu')-.3,_s('jawab')+.2,_a('jawab','menjawab')-.2,_a('jawab','maaf')-.2,_s('rusak')]
+TENSE=[(CLIMAX[0],CLIMAX[1],CLIMAX[2],CLIMAX[3])]
