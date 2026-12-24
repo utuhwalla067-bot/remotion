@@ -5,7 +5,7 @@ import numpy as np
 from faster_whisper import WhisperModel
 from narrate import sections
 NAMES='Kelu, Narawastu, Sagarwa, Bu Wulanggeni, Lindap, Gaungsa, OmniSpotClips'   # unusual names in the script, comma separated: helps the timing
-PAUSE=dict(kursi=.8,pintudibuka=1,sebab=1,diam=1.2,pesandarma=1.5,berhenti=.8,kursitamu=1.2,surat=.6,salam=1,samasama=1.4,tangan=1,tenggelam=2.2,tanganbatu=.8,tamupesta=1.2,telur=.8,cermin=1.4,jawab=1,alasan=1.6,padam=2.6,ceret=1,tubuhmu=1.2,luka=.8,tunas=1.8,menua=1,kuepasir=1.2,pergi=2.8,buku=1.8,kotak=1.8)   # scene -> extra seconds of silence after it
+PAUSE=dict(kursi=.8,pintudibuka=1,sebab=1,diam=1.2,pesandarma=1.5,berhenti=.8,kursitamu=1.2,surat=.6,salam=1,samasama=1.4,tangan=1,tenggelam=2.2,tanganbatu=.8,tamupesta=1.2,telur=.8,cermin=.6,pasir=1.4,pesan=1.6,jawab=1,alasan=1.6,padam=2.6,ceret=1,tubuhmu=1.2,luka=.8,tunas=1.8,menua=1,kuepasir=1.2,pergi=2.8,buku=1.8,kotak=1.8)   # scene -> extra seconds of silence after it
 SR=24000; sec=sections(); norm=lambda x:re.sub(r'[^a-z0-9]','',x.lower())
 model=None
 def words(k,a):

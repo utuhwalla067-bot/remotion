@@ -222,10 +222,16 @@ Lalu radio berbunyi. Bukan ketukan. Bukan nyanyian. Suara manusia, dalam bahasam
 Kamu membanting kemudi. Kamu mengejar suara itu tanpa tidur, tanpa makan dengan benar. Kamu menjawabnya siang dan malam. Aku dengar kamu! Tunggu aku! Kamu sudah menyiapkan kursi kedua.
 
 @cermin
-Lalu suara itu menjadi jernih, dan darahmu berhenti mengalir. Itu bukan manusia. Itu rekaman, dari sebuah peradaban yang sangat maju. Mereka menciptakan pesan yang bisa dimengerti oleh semua makhluk berakal. Siapa pun yang menerimanya, akan mendengarnya dalam bahasanya sendiri. Kelu menghitung umur pesan itu. Satu juta tahun. Pengirimnya sudah lama punah, dan kota-kotanya sudah menjadi pasir.
+Suara itu datang dari sebuah planet. Semakin dekat, semakin jernih. Kamu merapikan rambutmu. Kamu berlatih mengucapkan halo. Lalu kamu turun dengan pesawat pendarat, membawa kursi kedua itu, dan membuka pintu.
+
+@pasir
+Tidak ada siapa-siapa. Hanya pasir, dari ujung ke ujung. Kota-kotanya sudah lama runtuh, dan menara-menaranya tinggal kerangka. Di tengah semua itu, sebuah pemancar tua masih berbicara, dengan suara yang sama hangatnya. Ada yang mendengar? Kami masih di sini. Tolong jawab.
+
+@pesan
+Itu bukan manusia. Itu rekaman, dari sebuah peradaban yang sangat maju. Mereka menciptakan pesan yang bisa dimengerti oleh semua makhluk berakal. Siapa pun yang menerimanya, akan mendengarnya dalam bahasanya sendiri. Mesinnya hidup dari cahaya bintang, dan bisa memperbaiki dirinya sendiri. Pembuatnya tidak. Kelu menyapu pasir dari mesin itu, lalu menghitung umur pesannya. Satu juta tahun. Pengirimnya sudah lama punah.
 
 @jawab
-Lama kamu diam. Mereka bisa berbicara kepada siapa saja di alam semesta. Tetapi tidak ada yang datang tepat waktu. Kamu pernah merekam kalimat yang sama, di Kota Kaca. Lalu kamu menekan tombol, dan menjawab mereka. Aku dengar kalian. Aku mengerti setiap katanya. Maaf, aku terlambat.
+Lama kamu diam. Mereka bisa berbicara kepada siapa saja di alam semesta. Tetapi tidak ada yang datang tepat waktu. Kamu pernah merekam kalimat yang sama, di Kota Kaca. Kamu meletakkan kursi itu di depan pemancar, lalu duduk, dan menjawab mereka. Aku dengar kalian. Aku mengerti setiap katanya. Maaf, aku terlambat.
 
 ##12|Catatan Kelu
 
