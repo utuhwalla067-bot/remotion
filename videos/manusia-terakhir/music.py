@@ -169,6 +169,23 @@ if not FILE:
   for c in tl['chapters']: add(fx,max(0,c['start']-2.6),riser(2.6)*.05); add(fx,c['start'],boom()*.38)
 s0=tl['scenes'][1]['start']+1; tc=K(.05)
 if not FILE: add(fx,s0+3.4,nz(len(tc),30)*np.exp(-tc*160)*.3); add(fx,s0+3.55,bell(1568)*.18); add(fx,s0+3.7,bell(2093)*.13)
+# ---- a scene at breaking point: drums that speed up, strings that climb, a hit, then sudden silence (TENSE in sound.py) ----
+tense=np.zeros(int(DUR*20)+2)
+for T0,T1,T2,T3 in getattr(sound,'TENSE',[]):   # seconds: tension starts, first peak, breaking point, sudden silence
+    rng=np.random.default_rng(7); L=T3-T0; q=np.zeros((int((L+4)*SR),2)); x=np.arange(int(L*SR))/SR; r=np.interp(x,[0,T1-T0,T2-T0,L],[.15,.75,1,.9]); t=0.
+    while t<L-.1:
+        g=np.interp(t,[0,T1-T0,T2-T0,L],[.35,.8,1,.85]); add(q,t,thud(49)*.5*g); add(q,t,thud(98)*.32*g)
+        if g>.6: add(q,t+.17,thud(74)*.26*g)
+        t+=np.interp(t,[0,T1-T0,T2-T0],[.92,.56,.38])
+    for j,(f,p) in enumerate(((147,-.5),(155.6,.5),(220,-.2),(233.1,.2),(311,0))):   # semitone clashes, sliding upward
+        ph=2*np.pi*np.cumsum(f*(1+.34*r**2)*(1+.006*np.sin(2*np.pi*(5.2+j*.3)*x)))/SR; add(q,0,(np.sin(ph)+.5*np.sin(2*ph)+.33*np.sin(3*ph)+.2*np.sin(4*ph))*r**1.6*(.7+.3*np.sin(2*np.pi*np.cumsum(5+5*r)/SR))*.07,pan=p)
+    add(q,0,drone(36.7,len(x))*.16*r)
+    for u in np.arange(3,L-2,4.5): add(q,u,metal()*.08,pan=rng.uniform(-.7,.7))
+    for u in (T1-T0,T2-T0): add(q,max(0,u-2.6),riser(min(2.6,u))*.16); add(q,u,boom()*.75)
+    q[int(L*SR):]*=np.exp(-np.arange(len(q)-int(L*SR))/SR*5)[:,None]; w8=q[int((T1-T0)*SR):int(L*SR)]; q*=.15/np.sqrt((w8**2).mean())
+    base=np.interp(np.arange(n)/SR,[T0,T1,T3-.1,T3+.1,T3+7,T3+12],[1,.6,.6,.12,.3,1]).astype('f4'); total*=base[:,None]; i0=int(T0*SR); m9=min(len(q),n-i0); total[i0:i0+m9]+=q[:m9].astype('f4')
+    tense[int(T0*20):int(T3*20)]=1
+tense=np.convolve(np.pad(tense,20,'edge'),np.ones(41)/41,'valid')
 # ---- mix: the narration always wins ----
 import sound; MUSIC=getattr(sound,'MUSIC',1.05); CLEAR=getattr(sound,'CLEAR',15.)   # score loudness, and how many dB the voice stays above it
 w=wave.open('seg/voice.wav'); v=np.frombuffer(w.readframes(w.getnframes()),'<i2')/32768; v=np.interp(np.arange(n)/2,np.arange(len(v)),v).astype('f4')
@@ -198,20 +215,20 @@ if FILE:   # even out loud and quiet passages by half, at most 6 dB, so none of 
 gap=np.zeros(len(en))   # the score steps back while an effect sounds
 for t0,d in room: gap[int(max(0,t0-.1)*SR/hop):int((t0+min(d,2.5)+.15)*SR/hop)]=1
 gap=np.convolve(np.pad(gap,12,'edge'),np.ones(25)/25,'valid')
-mus=total*up(1-(.15 if FILE else .3)*talk)*up(10**(-7*gap/20))*MUSIC; low=np.zeros_like(mus); del total
+mus=total*up(1-(.15 if FILE else .3-.22*np.interp(np.arange(len(en))*hop/SR,np.arange(len(tense))/20,tense))*talk)*up(10**(-7*gap/20))*MUSIC; low=np.zeros_like(mus); del total
 if FILE:   # only the speech range makes room for the voice; bass and sparkle stay up, a little lowered
     for c in range(2): m1=band(mus[:,c],300,4000); low[:,c]=(mus[:,c]-m1)*.5; mus[:,c]=m1
 eff=fx*up(1-.45*talk); del fx
-vb=fr(band(v,300,4000)); TARGET=CLEAR
+vb=fr(band(v,300,4000)); TARGET=CLEAR; LOOSE=2.
 for _ in range(5):   # pull effects, then score, down wherever the speech band is not clear enough
-    bb=fr(band((mus+low+eff).mean(1),300,4000)); need=np.where(en>.01,np.clip(TARGET-20*np.log10(vb/bb),0,18),0)
+    bb=fr(band((mus+low+eff).mean(1),300,4000)); need=np.where(en>.01,np.clip(TARGET-LOOSE*np.interp(np.arange(len(en))*hop/SR,np.arange(len(tense))/20,tense)-20*np.log10(vb/bb),0,18),0)
     need=np.array([need[max(0,i-12):i+13].max() for i in range(len(need))]); need=np.convolve(np.pad(need,8,'edge'),np.ones(17)/17,'valid'); g=10**(-need/20); eff*=up(g**.8); mus*=up(g)
 def hard(x): return blocks(x,lambda f:((f>=300)&(f<=4000))*1.)
 vh=hard(v)
 for _ in range(8):   # a soft line right after a pause: make room for that whole line, starting just before it
     vv,bb=vh,hard((mus+low+eff).mean(1)); cut=np.zeros(len(en))
     for c in tl['captions']:
-        x,y=int(c['start']*SR),int(c['end']*SR); d=CLEAR-1-(rms(vv[x:y])-rms(bb[x:y]))
+        x,y=int(c['start']*SR),int(c['end']*SR); d=CLEAR-1-LOOSE*tense[min(len(tense)-1,int((c['start']+c['end'])*10))]-(rms(vv[x:y])-rms(bb[x:y]))
         if d>0: x,y=int((c['start']-.3)*SR/hop),int((c['end']+.15)*SR/hop); cut[max(0,x):y]=np.maximum(cut[max(0,x):y],d+.5)
     if not cut.any(): break
     cut=np.convolve(np.pad(cut,10,'edge'),np.ones(21)/21,'valid'); g=up(10**(-cut/20)); mus*=g; eff*=g; low*=g**.7

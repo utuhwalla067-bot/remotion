@@ -15,18 +15,18 @@ export const W = (scene: string, word: string, k = 1) => {
 export const a01 = (t: number, from: number, d = 0.6) => ip(t, [from, from + d], [0, 1]);
 
 type Pose = 'stand' | 'sit' | 'kneel' | 'lie';
-type Fig = {x: number; y: number; s?: number; t: number; pose?: Pose; walk?: number; arm?: number; arm2?: number; coat?: string; hair?: string; skin?: string; flip?: boolean; bow?: number; long?: boolean; hold?: React.ReactNode; eyes?: number; back?: boolean};
+type Fig = {x: number; y: number; s?: number; t: number; pose?: Pose; walk?: number; arm?: number; arm2?: number; coat?: string; hair?: string; skin?: string; flip?: boolean; bow?: number; long?: boolean; hold?: React.ReactNode; eyes?: number; back?: boolean; mouth?: number; kick?: number; cry?: boolean};
 /** arm: 0 hangs down, 90 points forward, 170 up */
-export const You: React.FC<Fig> = ({x, y, s = 1, t, pose = 'stand', walk = 0, arm = 8, arm2 = -8, coat = '#4b6076', hair = '#2c2430', skin = '#efc7a4', flip, bow = 0, long, hold, eyes = 1, back}) => {
+export const You: React.FC<Fig> = ({x, y, s = 1, t, pose = 'stand', walk = 0, arm = 8, arm2 = -8, coat = '#4b6076', hair = '#2c2430', skin = '#efc7a4', flip, bow = 0, long, hold, eyes = 1, back, mouth = 0, kick = 0, cry}) => {
   const hip = pose === 'stand' ? -150 : pose === 'sit' ? -92 : pose === 'kneel' ? -84 : -150, sw = walk * S(t * 7) * 26, bob = walk * Math.abs(S(t * 7)) * -5 + S(t * 1.6) * 1.2;
   const leg = (a: number, k: number) => pose === 'sit' ? <path key={k} d={`M${k * 6} -92 L82 ${-94 + k * 4} L${78 + k * 8} -6 h30`} /> : pose === 'kneel' ? <path key={k} d={`M${k * 6} -84 L${46 + k * 20} -8 L${-44 + k * 14} -6`} /> : <path key={k} d={`M${k * 9} -152 L${k * 9 + a * 0.55} -78 L${k * 9 + a * 1.5 - (a < 0 ? 8 : 0)} -6 h24`} />;
   const limb = (g: number, c: string, h?: React.ReactNode) => <g transform={`translate(2 -112) rotate(${-g})`}><path d="M0 0 Q8 44 2 88" stroke={c} strokeWidth={25} fill="none" strokeLinecap="round" /><circle cx={3} cy={100} r={12} fill={skin} />{h ? <g transform={`translate(3 104) rotate(${g})`}>{h}</g> : null}</g>;
-  const body = (<g><g stroke="#2e3446" strokeWidth={27} fill="none" strokeLinecap="round" strokeLinejoin="round">{leg(-sw, -1)}{leg(sw, 1)}</g>
+  const body = (<g><g stroke="#2e3446" strokeWidth={27} fill="none" strokeLinecap="round" strokeLinejoin="round">{leg(-sw, -1)}{kick > 0.02 ? <g transform={`translate(9 -152) rotate(${-kick * 72})`}><path d="M0 0 L4 74 L0 146 h24" /></g> : leg(sw, 1)}</g>
     <g transform={`translate(0 ${hip + bob}) rotate(${bow * 0.6})`}>{limb(arm2 - sw * 0.7, '#3b4c5e')}
       <path d={long ? 'M-42 40 Q-48 -96 -30 -128 Q0 -142 30 -128 Q46 -96 44 40Z' : 'M-37 12 Q-44 -90 -30 -128 Q0 -142 30 -128 Q42 -90 37 12Z'} fill={coat} /><path d="M4 -128 V8" stroke="#000" strokeWidth={3} opacity={0.35} />
       <g transform={`translate(2 -136) rotate(${Math.max(-16, Math.min(17, bow * 0.8)) + S(t * 1.1) * 1.4})`}><rect x={-10} y={-14} width={20} height={22} fill={skin} /><circle cy={-46} r={40} fill={skin} />
         {back ? <path d="M-43 -34 Q-46 -92 0 -92 Q46 -92 43 -34 Q30 -8 0 -8 Q-30 -8 -43 -34Z" fill={hair} /> : <><path d="M-43 -26 Q-54 -94 2 -94 Q46 -94 41 -56 Q20 -76 -8 -66 Q-20 -58 -20 -20 Q-34 -12 -43 -26Z" fill={hair} />
-          {eyes > 0.3 && S(t * 0.9 + x) > -0.985 ? <circle cx={20} cy={-44} r={5} fill="#1c1720" /> : <path d="M12 -43 q8 6 16 0" stroke="#1c1720" strokeWidth={3.500} fill="none" />}<path d="M15 -23 h13" stroke="#7a4636" strokeWidth={3} /></>}</g>
+          {eyes > 0.3 && S(t * 0.9 + x) > -0.985 ? <circle cx={20} cy={-44} r={5} fill="#1c1720" /> : <path d="M12 -43 q8 6 16 0" stroke="#1c1720" strokeWidth={3.500} fill="none" />}{mouth > 0.05 ? <><ellipse cx={20} cy={-21} rx={8} ry={3 + mouth * 9} fill="#4a1f1c" /><path d="M8 -62 L30 -54" stroke="#1c1720" strokeWidth={5} /></> : <path d="M15 -23 h13" stroke="#7a4636" strokeWidth={3} />}{cry ? [0, 1].map((k) => { const m = (t * 0.7 + k / 2) % 1; return <circle key={k} cx={24 + m * 5} cy={-36 + m * 60} r={5} fill="#cfe4ee" />; }) : null}</>}</g>
       {limb(arm + sw * 0.7, coat, hold)}</g></g>);
   return at(x, y, s, pose === 'lie' ? <g transform="translate(-150 -34) rotate(90)">{body}</g> : body, flip);
 };
