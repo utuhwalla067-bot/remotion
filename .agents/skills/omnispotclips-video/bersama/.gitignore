@@ -8,3 +8,4 @@ seg/*.npy
 seg/*.npz
 out/*
 !out/.gitkeep
+!seg/ajakan.flac
