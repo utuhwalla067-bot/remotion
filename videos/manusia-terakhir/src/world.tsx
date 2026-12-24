@@ -51,14 +51,15 @@ export const pathGeo = (d: string, depth: number) => solid(d, depth).g;
 
 /* ---------- the list of things to draw in one frame ---------- */
 const GLOW = new Set(['#ffe08a', '#ffd98a', '#ffd45e', '#ff9d45', '#fff0b5', '#fff3b8', '#ffe9b0', '#ffe9a6', '#fff4d0', '#fff1c9', '#fff4cf', '#ffe9a8', '#fff']);
-type Item = {g: THREE.BufferGeometry; m: THREE.Matrix4; c: string; o: number; id: number; glow: boolean; cast: boolean; clip: number; map?: THREE.Texture; side?: boolean};
-type Ctx = {m: M6; o: number; fill: string; stroke: string; sw: number; cap: string; base: number; depth: number; clip: number; room: boolean; z: number | null; ground?: boolean};
+type Item = {g: THREE.BufferGeometry; m: THREE.Matrix4; c: string; o: number; id: number; glow: boolean; cast: boolean; clip: number; map?: THREE.Texture; side?: boolean; gid?: number; go?: number};
+type Ctx = {m: M6; o: number; fill: string; stroke: string; sw: number; cap: string; base: number; depth: number; clip: number; room: boolean; z: number | null; ground?: boolean; gid?: number; go?: number};
 export class Build {
   items: Item[] = []; overlay: React.ReactNode[] = []; sky: [string, string] | null = null; clips: THREE.Plane[][] = [[]]; stars: number[] = [];
   private put: {b: Box; z: number; mid: number; flat: boolean; layer: number}[] = []; private floor = 0; private lift = 0; private layer = 0; private idn = 0; private defs = new Map<string, {x: number; y: number; r: number}>();
   get grounded() { return this.floor > 0; }
   L = new THREE.Matrix4(); W = new THREE.Matrix4(); cur!: Ctx; same = 0;
   nextId(big = false) { if (big) return 0.03 + (54 + (this.bigs++ % 6)) / 63; this.idn = (this.idn + 1) % 54; return 0.03 + ((this.idn * 23) % 54) / 63; }
+  private nextGroup = 1;
   private bigs = 0; // walls, skies and floors keep ids of their own, so nothing in front of them loses its outline
   /** world matrix for things drawn with SVG matrix m, standing at depth z */
   world(m: M6, z: number, zs = 1) { const k = (D - z) / D, sz = Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2])) * k * zs; return new THREE.Matrix4().set(m[0] * k, -m[2] * k, 0, (m[4] - 960) * k, -m[1] * k, m[3] * k, 0, (540 - m[5]) * k, 0, 0, sz, z, 0, 0, 0, 1); }
@@ -69,7 +70,7 @@ export class Build {
     return Math.min(z, D * 0.62);
   }
   private note(b: Box, z: number, mid: number, flat: boolean) { this.put.push({b, z, mid, flat, layer: this.layer}); }
-  private item(g: THREE.BufferGeometry | null, m: THREE.Matrix4, c: string, o: number, x: Partial<Item> = {}) { if (g && o > 0.004) this.items.push({g, m, c, o, id: this.nextId(), glow: GLOW.has(c), cast: o > 0.6, clip: this.cur.clip, ...x}); }
+  private item(g: THREE.BufferGeometry | null, m: THREE.Matrix4, c: string, o: number, x: Partial<Item> = {}) { if (g && o > 0.004) this.items.push({g, m, c, o, id: this.nextId(), glow: GLOW.has(c), cast: o > 0.6, clip: this.cur.clip, gid: this.cur.gid, go: this.cur.go, ...x}); }
   /** part of a model, in its own upright coordinates (y up, z towards the viewer) */
   part(g: THREE.BufferGeometry | null, c: string, m: THREE.Matrix4 | null, x: Partial<Item> = {}) { const w = new THREE.Matrix4().multiplyMatrices(this.W, this.L); if (m) w.multiply(m); this.item(g, w, c, this.cur.o * (x.o ?? 1), {...x, o: this.cur.o * (x.o ?? 1)}); }
   group(m: THREE.Matrix4, f: () => void) { const l = this.L; this.L = l.clone().multiply(m); f(); this.L = l; }
@@ -126,7 +127,7 @@ export class Build {
   private tag(T: string, p: Record<string, any>, c: Ctx) {
     if (T === 'defs' || T === 'clipPath') { const q = T === 'clipPath' ? p.children : null; if (q?.type === 'circle') { const m = c.m; this.defs.set(`url(#${p.id})`, {x: m[0] * (q.props.cx ?? 0) + m[4], y: m[3] * (q.props.cy ?? 0) + m[5], r: q.props.r * Math.abs(m[0])}); } return; }
     if (T === 'g' || T === 'svg') { let clip = c.clip; const cp = p.clipPath && this.defs.get(p.clipPath); if (cp) { const eye = new THREE.Vector3(0, 0, D); clip = this.clips.push(Array.from({length: 16}, (_, i) => { const a = (i / 16) * Math.PI * 2, b = ((i + 1) / 16) * Math.PI * 2, q = (v: number) => new THREE.Vector3(cp.x - 960 + Math.cos(v) * cp.r, 540 - cp.y + Math.sin(v) * cp.r, 0), pl = new THREE.Plane().setFromCoplanarPoints(eye, q(a), q(b)); return pl.distanceToPoint(new THREE.Vector3(cp.x - 960, 540 - cp.y, 0)) < 0 ? pl.negate() : pl; })) - 1; }
-      this.cur = {...c, clip, ground: c.ground || p.id === 'lantai', m: p.transform ? mul(c.m, parseT(p.transform)) : c.m, o: c.o * (p.opacity ?? 1), fill: p.fill ?? c.fill, stroke: p.stroke ?? c.stroke, sw: Number(p.strokeWidth ?? c.sw), cap: p.strokeLinecap ?? c.cap}; if (this.cur.o > 0.004) this.walk(p.children); this.cur = c; return; }
+      this.cur = {...c, clip, ground: c.ground || p.id === 'lantai', m: p.transform ? mul(c.m, parseT(p.transform)) : c.m, o: c.o * (p.opacity ?? 1), ...((p.opacity ?? 1) < 0.995 ? {gid: this.nextGroup++, go: c.o * p.opacity} : {}), fill: p.fill ?? c.fill, stroke: p.stroke ?? c.stroke, sw: Number(p.strokeWidth ?? c.sw), cap: p.strokeLinecap ?? c.cap}; if (this.cur.o > 0.004) this.walk(p.children); this.cur = c; return; }
     if (T === 'path') { this.shape(p.d, p, c); return; }
     if (T === 'rect') { const x = Number(p.x ?? 0), y = Number(p.y ?? 0), w = Number(p.width), h = Number(p.height), r = Math.min(Number(p.rx ?? 0), w / 2, h / 2); if (w > 0.2 && h > 0.2) this.shape(r ? `M${x + r} ${y} H${x + w - r} Q${x + w} ${y} ${x + w} ${y + r} V${y + h - r} Q${x + w} ${y + h} ${x + w - r} ${y + h} H${x + r} Q${x} ${y + h} ${x} ${y + h - r} V${y + r} Q${x} ${y} ${x + r} ${y}Z` : `M${x} ${y} H${x + w} V${y + h} H${x}Z`, p, c); return; }
     if (T === 'circle' || T === 'ellipse') { const x = Number(p.cx ?? 0), y = Number(p.cy ?? 0), rx = Number(p.rx ?? p.r), ry = Number(p.ry ?? p.r); if (rx < 0.3 || ry < 0.3) return; const m = mul(p.transform ? mul(c.m, parseT(p.transform)) : c.m, place(x, y)), fill = p.fill ?? c.fill, stroke = p.stroke ?? c.stroke, sw = Number(p.strokeWidth ?? c.sw), o = c.o * (p.opacity ?? 1), b = bound(m, [-rx - sw / 2, -ry - sw / 2, rx + sw / 2, ry + sw / 2]), ground = T === 'ellipse' && this.floor > 0 && b[1] > this.floor - 4 && c.depth >= 0.6 && c.z === null && rx > ry * 1.5;
@@ -160,7 +161,7 @@ const makeEngine = (): Engine => {
       float h=smoothstep(.46,.2,l)*smoothstep(.25,.75,.5+.5*sin((s.x+s.y)*.62+q.g*3.)); v*=1.-.11*h; v*=.965+.07*texture2D(n,s/97.).b;
       float live=clamp(6.*(k.g-k.b)-1.15,0.,1.)*clamp(4.*(max(k.r,k.g)-.28),0.,1.); v=mix(v,k*1.03,live);
       v=mix(v,vec3(.105,.09,.085),clamp(e/2.6,0.,1.)*.94); gl_FragColor=vec4(v,1.); }`}));
-  const pools: Record<string, THREE.Material[]> = {}, count: Record<string, number> = {}, meshes: THREE.Mesh[] = [];
+  const pools: Record<string, THREE.Material[]> = {}, count: Record<string, number> = {}, meshes: THREE.Mesh[] = [], shells: THREE.Mesh[] = [], shellM = new THREE.MeshBasicMaterial({colorWrite: false, transparent: true, side: THREE.DoubleSide});
   const mat = (i: Item, clips: THREE.Plane[][]) => { const kind = (i.map ? 'T' : i.c === 'vertex' ? 'V' : i.glow ? 'B' : 'L') + (i.clip ? 'c' : '') + (i.o < 0.995 ? 't' : ''), list = (pools[kind] ??= []), n = (count[kind] = (count[kind] ?? 0) + 1) - 1; let m = list[n] as THREE.MeshLambertMaterial;
     if (!m) { m = (i.glow || i.map ? new THREE.MeshBasicMaterial() : new THREE.MeshLambertMaterial({vertexColors: i.c === 'vertex'})) as THREE.MeshLambertMaterial; m.blending = THREE.CustomBlending; m.blendEquation = THREE.AddEquation; if (i.map) m.map = i.map; list[n] = m; }
     if (i.map) { m.map = i.map; m.transparent = true; m.depthWrite = false; m.opacity = i.o; m.blendSrc = THREE.SrcAlphaFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; m.color.set('#fff'); }
@@ -171,6 +172,9 @@ const makeEngine = (): Engine => {
     for (const k in count) count[k] = 0;
     b.items.forEach((i, n) => { let m = meshes[n]; if (!m) { m = new THREE.Mesh(); m.matrixAutoUpdate = false; meshes[n] = m; scene.add(m); } m.visible = true; m.geometry = i.g; m.material = mat(i, b.clips); m.matrix.copy(i.m); m.matrixWorldNeedsUpdate = true; m.castShadow = i.cast && !i.glow; m.receiveShadow = !i.glow; m.renderOrder = i.o < 0.995 || i.map || i.id < 0 ? n : 0; });
     for (let n = b.items.length; n < meshes.length; n++) meshes[n].visible = false;
+    // a see-through group first writes only its depth, so that it shows its outside and not its insides
+    let fronts = 0; const first = new Map<number, number>(); b.items.forEach((i, n) => { if (!i.gid || i.map || i.id < 0 || i.clip || i.o < i.go! * 0.95) return; if (!first.has(i.gid)) first.set(i.gid, n); let m = shells[fronts]; if (!m) { m = new THREE.Mesh(undefined, shellM); m.matrixAutoUpdate = false; shells.push(m); scene.add(m); } fronts++; m.visible = true; m.geometry = i.g; m.matrix.copy(i.m); m.matrixWorldNeedsUpdate = true; m.renderOrder = first.get(i.gid)! - 0.5; });
+    for (let n = fronts; n < shells.length; n++) shells[n].visible = false;
     const st = b.stars, cnt = st.length / 4, pos = new Float32Array(cnt * 3), w = new Float32Array(cnt); for (let i = 0; i < cnt; i++) { pos.set(st.slice(i * 4, i * 4 + 3), i * 3); w[i] = st[i * 4 + 3]; } starG.setAttribute('position', new THREE.BufferAttribute(pos, 3)); starG.setAttribute('w', new THREE.BufferAttribute(w, 1)); starP.visible = cnt > 0; starP.renderOrder = -1;
     cam.position.set(-c.x * 1.6 + Math.sin(c.yaw) * D, c.y * 0.9 + 26, (D * Math.cos(c.yaw)) / c.zoom); cam.lookAt(-c.x * 0.75, c.y * 0.6 + 4, 0); const sky = b.sky ?? ['#8b8f93', '#8b8f93']; (skyM.uniforms.a.value as THREE.Color).set(sky[0]); (skyM.uniforms.b.value as THREE.Color).set(sky[1]);
     r.setRenderTarget(rt); r.clear(); r.render(skyS, flatCam); r.render(scene, cam); r.setRenderTarget(null); r.render(ink, flatCam); r.getContext().finish();
