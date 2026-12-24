@@ -1,0 +1,68 @@
+"""Time every caption and scene from speech recognition, and open a gap for each chapter card."""
+import re,json,wave,difflib,bisect,os,sys
+import numpy as np
+from faster_whisper import WhisperModel
+exec(open('helpers_narrate.py').read())
+SR=24000; sec=sections(); norm=lambda x:re.sub(r'[^a-z0-9]','',x.lower())
+model=None
+def words(k,a):
+    global model
+    c=f'seg/p{k}.json'
+    if os.path.exists(c): return json.load(open(c))
+    model=model or WhisperModel('base',device='cpu',compute_type='int8',cpu_threads=4)
+    x=np.interp(np.arange(0,len(a),1.5),np.arange(len(a)),a).astype(np.float32)
+    segs,_=model.transcribe(x,language='id',word_timestamps=True,condition_on_previous_text=False,beam_size=1,initial_prompt='rinkosaurus, disinodon, Pangea, Wrangellia, Dolomites, amonit')
+    r=[(w.word,float(w.start),float(w.end)) for g in segs for w in g.words]; json.dump(r,open(c,'w')); return r
+def split(text):
+    out=[]
+    for x in re.split(r'(?<=[.?!:,])\s+',text):
+        if out and len(out[-1])+len(x)<74: out[-1]+=' '+x
+        else: out.append(x)
+    return out
+pcm=[np.zeros(int(.4*SR))]; T=lambda:sum(map(len,pcm))/SR
+scenes=[];caps=[];chapters=[]
+def card(n,title): pcm.append(np.zeros(int(.7*SR))); chapters.append({'start':T(),'num':n,'title':title}); pcm.append(np.zeros(int(3.3*SR)))
+for k in range(6):
+    if not os.path.exists(f'seg/p{k}.wav'): continue
+    w=wave.open(f'seg/p{k}.wav'); a=np.frombuffer(w.readframes(w.getnframes()),'<i2')/32768; L=len(a)/SR
+    a=a*10**(-15/20)/np.sqrt((a[np.abs(a)>.01]**2).mean())
+    hs='';ht=[]
+    for wd,s,e in words(k,a):
+        c=norm(wd)
+        for i in range(len(c)): ht.append((s+(e-s)*i/len(c),s+(e-s)*(i+1)/len(c)))
+        hs+=c
+    ref='';items=[]
+    for si,s in enumerate(sec[2*k:2*k+2]):
+        for name,text in s['blocks']:
+            for i,x in enumerate(split(text)):
+                c=norm(x); items.append((si,name,i==0,x,len(ref),len(ref)+len(c))); ref+=c
+    pos={}
+    for x,y,n in difflib.SequenceMatcher(None,ref,hs,autojunk=False).get_matching_blocks():
+        if n>2:
+            for q in range(n): pos[x+q]=y+q
+    keys=sorted(pos)
+    def when(i,end):
+        j=bisect.bisect_left(keys,i)
+        if j<len(keys) and keys[j]==i: return ht[pos[i]][1 if end else 0]
+        p=(keys[j-1],ht[pos[keys[j-1]]][1]) if j else (0,0.); n=(keys[j],ht[pos[keys[j]]][0]) if j<len(keys) else (len(ref),L)
+        return p[1]+(n[1]-p[1])*(i-p[0])/max(1,n[0]-p[0])
+    # quietest moment just before the second chapter starts
+    f=next(x for x in items if x[0]==1); g=when(f[4],False); fr=np.arange(max(0,g-1.6),g+.15,.02)
+    env=[np.abs(a[int(z*SR):int((z+.1)*SR)]).mean() for z in fr]; cut=fr[int(np.argmin(env))]+.05
+    print('part',k,'matched',round(len(pos)/len(ref),3),'cut',round(cut,2),'next',round(g,2),flush=True)
+    for si,(lo,hi) in enumerate(((0,cut),(cut,L))):
+        s=sec[2*k+si]
+        if s['num']>1: card(s['num'],s['title'])
+        off=T()-lo
+        for x in items:
+            if x[0]!=si: continue
+            st,en=when(x[4],False)+off,when(x[5]-1,True)+off
+            caps.append({'start':round(st,2),'end':round(max(en,st+.5),2),'text':x[3]})
+            if x[2]: scenes.append({'start':round(max(0,st-.3),2),'name':x[1],'ch':s['num']})
+        pcm.append(a[int(lo*SR):int(hi*SR)])
+pcm.append(np.zeros(int(6*SR))); v=np.concatenate(pcm)
+o=wave.open('seg/voice.wav','wb');o.setnchannels(1);o.setsampwidth(2);o.setframerate(SR);o.writeframes((np.clip(v,-1,1)*32767).astype('<i2').tobytes());o.close()
+json.dump({'duration':round(len(v)/SR,2),'scenes':scenes,'captions':caps,'chapters':chapters},open('src/timeline.json','w'),ensure_ascii=False)
+D=[b['start']-a['start'] for a,b in zip(scenes,scenes[1:])]
+print(round(len(v)/SR/60,2),'min',len(scenes),'scenes; shortest',min(D),'longest',max(D)); print([(s['name'],round(d,1)) for s,d in zip(scenes,D)])
+bad=[c for c in caps if c['end']-c['start']>8]; print('long captions',bad)
