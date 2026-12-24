@@ -31,14 +31,14 @@ export const Sky: React.FC<{a: string; b: string; t?: number; stars?: boolean; c
 );
 export const at = (x: number, y: number, s: number, c: React.ReactNode, flip = false, sy = 1, r = 0) => <g transform={`translate(${x} ${y}) rotate(${r}) scale(${flip ? -s : s} ${s * sy})`}>{c}</g>;
 export const Hills: React.FC<{y: number; c: string; k: string; h?: number; w?: number}> = ({y, c, k, h = 150, w = 240}) => {
-  let d = `M-300 1400 V${y}`;
+  let d = `M-300 2600 V${y}`;
   for (let x = -300; x < 2260; x += w) d += ` Q${x + w / 2} ${y - R(k + x) * h} ${x + w} ${y}`;
-  return <path d={d + ' V1400Z'} fill={c} />;
+  return <path d={d + ' V2600Z'} fill={c} />;
 };
 export const Water: React.FC<{y: number; c: string; t: number; k?: number; o?: number}> = ({y, c, t, k = 0, o = 1}) => {
   let d = `M-300 ${y}`;
   for (let x = -300; x <= 2260; x += 80) d += ` L${x} ${(y + S(x * 0.009 + t * (1 + k * 0.2) + k * 2) * (8 + k * 4)).toFixed(1)}`;
-  return <path d={d + ' V1400 H-300Z'} fill={c} opacity={o} />;
+  return <path d={d + ' V2600 H-300Z'} fill={c} opacity={o} />;
 };
 export const Rain: React.FC<{t: number; n?: number; o?: number}> = ({t, n = 230, o = 0.45}) => (
   <svg width={1920} height={1080} style={{position: 'absolute'}}>{many(n, (i) => {
