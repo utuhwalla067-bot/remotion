@@ -38,4 +38,4 @@ SFX=[('dinding',K('dinding','menggores'),'desir',2),('janji',tiga('janji',K('jan
  ('penutup',tiga('penutup',K('penutup','ketuk')),'ketuk',1.2)]
 # score loudness, and how many dB the voice stays above it in the speech band
 MUSIC=3.2
-CLEAR=10.5
+CLEAR=12.5

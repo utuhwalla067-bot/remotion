@@ -58,7 +58,8 @@ export class Build {
   private put: {b: Box; z: number; mid: number; flat: boolean; layer: number}[] = []; private floor = 0; private lift = 0; private layer = 0; private idn = 0; private defs = new Map<string, {x: number; y: number; r: number}>();
   get grounded() { return this.floor > 0; }
   L = new THREE.Matrix4(); W = new THREE.Matrix4(); cur!: Ctx; same = 0;
-  nextId() { this.idn = (this.idn + 1) % 60; return 0.03 + ((this.idn * 23) % 60) / 63; }
+  nextId(big = false) { if (big) return 0.03 + (54 + (this.bigs++ % 6)) / 63; this.idn = (this.idn + 1) % 54; return 0.03 + ((this.idn * 23) % 54) / 63; }
+  private bigs = 0; // walls, skies and floors keep ids of their own, so nothing in front of them loses its outline
   /** world matrix for things drawn with SVG matrix m, standing at depth z */
   world(m: M6, z: number, zs = 1) { const k = (D - z) / D, sz = Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2])) * k * zs; return new THREE.Matrix4().set(m[0] * k, -m[2] * k, 0, (m[4] - 960) * k, -m[1] * k, m[3] * k, 0, (540 - m[5]) * k, 0, 0, sz, z, 0, 0, 0, 1); }
   private depthFor(b: Box, half: number, foot: number | null, flat: boolean, c: Ctx) {
@@ -91,13 +92,14 @@ export class Build {
     if (o < 0.004) return;
     if (x.depth >= 0.6 && x.z === null && !stroke && w >= 1880 && b[3] >= 1150 && b[1] > 590 && b[1] < 1040 && b[0] < 0) { // ground or sea
       if (!this.floor || b[1] < this.floor) this.floor = b[1]; this.lift += 3; const polys = outline(d).pts!.map((l) => l.map((p) => new THREE.Vector2(m[0] * p.x + m[2] * p.y + m[4], m[1] * p.x + m[3] * p.y + m[5])));
-      const e = floorMesh(`w${this.lift}|${m.map((n) => n.toFixed(1))}|${d}`, polys, H - this.lift); this.item(e.g, new THREE.Matrix4().makeTranslation(0, -H + this.lift, 0), c, o, {cast: false, side: true}); return; }
+      const e = floorMesh(`w${this.lift}|${m.map((n) => n.toFixed(1))}|${d}`, polys, H - this.lift); this.item(e.g, new THREE.Matrix4().makeTranslation(0, -H + this.lift, 0), c, o, {cast: false, side: true, id: this.nextId(true)}); return; }
     if (x.depth >= 0.6 && x.z === null && this.floor && b[1] >= this.floor - 3 && (x.ground || ((w > 1800 || b[3] > 1100) && stroke))) { // marks on the ground
       const e = g(0), z = -H + this.lift + 1.5; if (!e.g) return; const p = e.g.attributes.position, key = `d${this.lift}|${m.map((n) => n.toFixed(1))}|${stroke}|${e.g.uuid}`;
       const q = keep(key, () => { const out: number[] = []; for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = -p.getY(i), sx = m[0] * X + m[2] * Y + m[4], sy = m[1] * X + m[3] * Y + m[5], zz = groundZ(sy, H - this.lift - 1.5); out.push(((sx - 960) * (D - zz)) / D, 0, zz); } const n = new THREE.BufferGeometry(); n.setAttribute('position', new THREE.Float32BufferAttribute(out, 3)); n.setAttribute('normal', new THREE.Float32BufferAttribute(out.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); return {g: n, b: [0, 0, 0, 0]}; });
       this.item(q.g, new THREE.Matrix4().makeTranslation(0, z, 0), c, o, {cast: false, side: true, id: -1}); return; }
     const s = Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2])) || 1, thick = stroke || o < 0.9 ? 0 : Math.min(w, h) < 26 ? 0 : Math.round(Math.min(x.depth < 0.8 && !x.room ? 90 : 26, Math.min(w, h) * 0.3) / s), e = g(x.clip || x.z !== null ? 0 : thick); if (!e.g) return;
-    const z = this.depthFor(b, 0, null, true, x); this.item(e.g, this.world(m, z), c, o, {side: Boolean(stroke), cast: o > 0.6 && !x.clip && w < 1900}); this.note(b, z, z, true);
+    const z = this.depthFor(b, 0, null, true, x); if (x.room && o > 0.99 && !stroke && w >= 1900 && b[1] <= 0 && b[3] > 840) this.items = this.items.filter((i) => i.c === 'vertex' || i.m.elements[14] > z || i.m.elements[14] === 0); // a sheet over the whole room hides what is behind it
+    this.item(e.g, this.world(m, z), c, o, {...(w >= 1880 && !stroke ? {id: this.nextId(true)} : {}), side: Boolean(stroke), cast: o > 0.6 && !x.clip && w < 1900}); this.note(b, z, z, true);
   }
   private shape(d: string, p: Record<string, unknown>, c: Ctx) {
     const m = p.transform ? mul(c.m, parseT(p.transform as string)) : c.m, o = c.o * ((p.opacity as number) ?? 1), fill = (p.fill as string) ?? c.fill, stroke = (p.stroke as string) ?? c.stroke, sw = Number(p.strokeWidth ?? c.sw), cap = (p.strokeLinecap as string) ?? c.cap;
@@ -109,7 +111,7 @@ export class Build {
     const e = n as React.ReactElement<Record<string, any>>, p = e.props ?? {}, c = this.cur, T = e.type as unknown;
     if (T === React.Fragment) { this.walk(p.children); return; }
     if (typeof T === 'string') { this.tag(T, p, c); return; }
-    if (T === Sky) { if (c.room) { const g = keep(`wall${p.a}${p.b}`, () => { const q = new THREE.PlaneGeometry(3200, 1700, 1, 8), y = q.attributes.position, a = new THREE.Color(p.a), b = new THREE.Color(p.b), col: number[] = []; for (let i = 0; i < y.count; i++) { const k = a.clone().lerp(b, Math.min(1, Math.max(0, 0.5 - y.getY(i) / 1080))); col.push(k.r, k.g, k.b); } q.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return {g: q, b: [0, 0, 0, 0]}; }).g; this.item(g, new THREE.Matrix4().makeTranslation(0, 0, -262).scale(new THREE.Vector3(1.18, 1.18, 1)), 'vertex', 1, {cast: false}); } else this.sky = [p.a, p.b];
+    if (T === Sky) { if (c.room) { const g = keep(`wall${p.a}${p.b}`, () => { const q = new THREE.PlaneGeometry(3200, 1700, 1, 8), y = q.attributes.position, a = new THREE.Color(p.a), b = new THREE.Color(p.b), col: number[] = []; for (let i = 0; i < y.count; i++) { const k = a.clone().lerp(b, Math.min(1, Math.max(0, 0.5 - y.getY(i) / 1080))); col.push(k.r, k.g, k.b); } q.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return {g: q, b: [0, 0, 0, 0]}; }).g; this.item(g, new THREE.Matrix4().makeTranslation(0, 0, -262).scale(new THREE.Vector3(1.18, 1.18, 1)), 'vertex', 1, {cast: false, id: this.nextId(true)}); } else this.sky = [p.a, p.b];
       if (p.stars) for (let i = 0; i < 150; i++) this.star(rnd('sx' + i) * 1920, rnd('sy' + i) * 1080, 0.8 + rnd('sr' + i) * 2.4, -2600); this.walk(p.children); return; }
     if (T === Layer) { this.layer++; this.cur = {...c, depth: p.depth, base: c.z ?? (p.depth <= 0.45 ? -1600 : p.depth < 0.6 ? -1200 : p.depth < 0.8 ? -240 : p.depth < 1.2 ? (c.room ? -225 : -200) : 220)}; this.walk(p.children); this.cur = c; return; }
     if (T === Rain || T === Dust || T === AbsoluteFill) { this.overlay.push(<React.Fragment key={this.overlay.length}>{e}</React.Fragment>); return; }

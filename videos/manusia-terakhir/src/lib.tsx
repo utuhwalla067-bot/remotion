@@ -7,7 +7,9 @@ import {cameraStyle} from './fx';
 export const S = Math.sin;
 export const R = (k: string) => random(k);
 export const many = (n: number, f: (i: number) => React.ReactNode) => new Array(n).fill(0).map((_, i) => <React.Fragment key={i}>{f(i)}</React.Fragment>);
-export const ip = (t: number, a: number[], b: number[], easing?: (n: number) => number) => interpolate(t, a, b, {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: easing ?? Easing.inOut(Easing.quad)});
+// times come from the recorded words: a gap that turned out too short becomes a quick change, never an error
+const rising = (a: number[]) => { let r = a; for (let i = 1; i < a.length; i++) if (r[i] <= r[i - 1]) { if (r === a) { r = [...a]; if (a[i - 1] - a[i] > 0.05 && a[i] > 0) console.log('IPFIX', a.map((n) => n.toFixed(2)).join(',')); } r[i] = r[i - 1] + 0.001; } return r; };
+export const ip = (t: number, a: number[], b: number[], easing?: (n: number) => number) => interpolate(t, rising(a), b, {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: easing ?? Easing.inOut(Easing.quad)});
 export const SERIF = "'DejaVu Serif', serif";
 type Cam = {zoom: number; x: number; y: number};
 export type P = {cam: Cam; t: number; p: number; d: number};
