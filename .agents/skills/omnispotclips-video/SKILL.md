@@ -64,6 +64,7 @@ Render 3D memerlukan `--gl=swangle`; semua skrip sudah memakainya. Filter gaya d
 ## 4. Suara
 - `sound.py`: satu suasana musik per babak, latar per adegan (`AMBIENCE`: nama suara dulu, baru adegannya), efek pada momennya. Lalu `for j in 0 1 2 3; do python music.py $j & done; wait; python music.py`. Hapus `seg/score*.npy` bila suasana atau waktu berubah.
 - **Musik harus utuh.** `music.py` memberi musik satu volume tetap per babak (`BED=12`, dB suara di atas musik); musik tidak pernah turun karena narator atau efek. Pengguna menolak musik yang terpotong-potong dan yang terlalu pelan: jangan mengembalikan ducking, dan jangan `BED` di atas 12. Periksa dengan `python utuh.py seg/audit.npz src/timeline.json`: selisih saat bicara dan di jeda paling banyak 3 dB.
+- **Cerita panjang: musik mengikuti suasana tiap adegan**, bukan satu suasana per babak. Contoh: `videos/manusia-terakhir/musikcerita.py` (`CUES` = suasana per adegan, piano dan gesek dengan melodi). Klimaks sedih: tensi naik dengan melodi minor di atasnya, lalu turun tanpa berhenti mendadak.
 
 **Musik ElevenLabs (opsional):** model `eleven_music_v2_5`, 900 kredit per menit. Cek kuota dan minta persetujuan dulu. Paket gratis tidak memberi izin komersial. Tulis suasana per detik sesuai pergantian adegan, ubah ke WAV 48 kHz stereo, lalu isi `MUSIC_FILE` di `sound.py`. Jangan simpan lagunya di repo.
 
