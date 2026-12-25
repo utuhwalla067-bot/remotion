@@ -9,5 +9,5 @@ open('sam/v4.lst','w').write(''.join(f"file 'v4/{n}.mp4'\n" for n,_,_ in L))
 kb=int((392*1048576*8/(N/24)-162000)/1000)-12; print(N,'frames',round(N/1440,2),'min, video',kb,'k')
 P=sys.argv[1]; c=['ffmpeg','-v','error','-stats','-y','-f','concat','-safe','0','-i','sam/v4.lst']+(['-i','out/mix-akhir.wav'] if P=='2' else [])
 c+=['-map','0:v','-vf','setpts=N/24/TB,hqdn3d=2:2:5:5','-fps_mode','cfr','-r','24','-c:v','libx264','-preset','medium','-tune','animation','-b:v',f'{kb}k','-maxrate','4500k','-bufsize','9000k','-level','5.0','-pix_fmt','yuv420p','-passlogfile','sam/v4p','-pass',P]
-c+=(['-an','-f','null','-'] if P=='1' else ['-map','1:a','-af','volume=0.2dB,alimiter=limit=0.9:attack=2:release=60:level=0,aresample=48000','-c:a','aac','-b:a','160k','-movflags','+faststart',O])
+c+=(['-an','-f','null','-'] if P=='1' else ['-map','1:a','-af','volume=0.2dB,alimiter=limit=0.79:attack=2:release=60:level=0,aresample=48000','-c:a','aac','-b:a','160k','-movflags','+faststart',O])
 sys.exit(subprocess.call(c))
