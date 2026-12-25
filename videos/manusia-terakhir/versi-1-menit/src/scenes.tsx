@@ -18,4 +18,4 @@ export const SCENES: Record<string, [(q: P) => React.ReactNode, Mood]> = {
   tanya: [(q) => { const {t} = q, l = W('tanya', 'lalu') - 0.1; return <Space q={q} n={320} a="#030409" b="#10141f"><circle cx={960} cy={150} r={16 + 5 * S(t * 7)} fill="#ffe08a" /><Ring x={960} y={150} t={t} at={[l, l + 0.5, l + 1, l + 2, l + 2.5]} /><path d="M-300 1700 V930 Q960 890 2300 930 V1700Z" fill="#2c261f" /><You x={960} y={930} s={2.3} t={t} back bow={-6} /></Space>; }, 'space'],
 };
 export const BACK = (q: P) => <Space q={q} n={260} a="#07090f" b="#232a3b">{null}</Space>;
-export const CLOSING = {line: ['Mau tahu', 'cerita lengkapnya?'], thumb: 'thumbnail.jpg', length: '34:54'};
+export const CLOSING = {line: ['Mau tahu', 'cerita lengkapnya?'], thumb: 'thumbnail.jpg', length: '37:07'};
