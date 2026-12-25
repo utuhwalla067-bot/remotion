@@ -37,7 +37,7 @@ const Captions: React.FC = () => {
   if (!c) return null;
   return (
     <div style={{position: 'absolute', bottom: 34, width: '100%', display: 'flex', justifyContent: 'center'}}>
-      <div style={{maxWidth: 1640, textWrap: 'balance', textAlign: 'center', fontFamily: FONT, fontSize: 36, lineHeight: 1.35, color: '#fff', background: 'rgba(0,0,0,0.62)', padding: '12px 30px', borderRadius: 14}}>{c.text}</div>
+      <div style={{maxWidth: 1800, textWrap: 'balance', textAlign: 'center', fontFamily: FONT, fontSize: 36, lineHeight: 1.35, color: '#fff', background: 'rgba(0,0,0,0.62)', padding: '12px 30px', borderRadius: 14}}>{c.text}</div>
     </div>
   );
 };

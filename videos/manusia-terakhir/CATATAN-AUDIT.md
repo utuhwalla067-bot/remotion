@@ -1,5 +1,5 @@
 # Catatan audit: Manusia Terakhir (dari video FINAL-v3)
-Belum dikerjakan. Jangan ubah: Sagarwa, buku harian Kelu, "Maaf, aku terlambat", pesan moral dan musik penutup.
+**Sudah dikerjakan di v4 (37:07)**, kecuali awal yang lambat (bagian C, baris terakhir). Menit di bawah memakai waktu v3. Jangan ubah: Sagarwa, buku harian Kelu, "Maaf, aku terlambat", pesan moral dan musik penutup.
 
 ## A. Cerita (perlu rekaman baru, suara Iapetus yang sama)
 1. Kenapa hanya satu biji, padahal ibunya penjaga gudang benih seluruh dunia?
@@ -32,3 +32,9 @@ Belum dikerjakan. Jangan ubah: Sagarwa, buku harian Kelu, "Maaf, aku terlambat",
 - Rona warna berbeda untuk tiap dunia
 - 19 teks terpotong di tengah kalimat, terutama 24:58 "Maaf," | "aku terlambat satu juta tahun", 34:22 "Ketuk pintunya," | "tiga kali", 26:35 "Kali ini,"
 - Awal lambat: ketukan baru 7:18, berangkat 8:45 (perlu memotong adegan; belum diputuskan)
+
+## D. Tambahan v4
+- Adegan baru sesudah "Maaf, aku terlambat": bermalam di atas alas bersama Kelu, "makhluk terakhir yang masih hidup di seluruh semesta", merenung tentang semesta sebelumnya, melambai ke langit.
+- Musik khusus saat merenung: piano, gesek, paduan suara, kotak musik.
+- Orang yang berbaring sekarang telentang di semua adegan.
+- Teks tampil per kalimat utuh, selalu satu baris.
