@@ -12,6 +12,9 @@ const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const FONT = "'DejaVu Sans', sans-serif";
 const SERIF = "'DejaVu Serif', serif";
 
+/** every world has its own light, laid over the same old paper */
+const LIGHT: [string, number, string][] = [['#1f7fd0', 0.55, 'mendarat pintu meja mesin berhenti petakaca sekolahkaca kursitamu'], ['#0f9a8c', 0.55, 'laut nyanyian muncul salam bercerita samasama redup tangan tenggelam rekaman janjilaut'], ['#3f86d8', 0.45, 'tanganbatu'], ['#e8a020', 0.4, 'pesta tamupesta'], ['#7a55c0', 0.4, 'telur terlambat'], ['#d98a1c', 0.38, 'pasir pesan amuk remuk jawab'], ['#2f55e8', 0.6, 'malam makhlukterakhir renung lambai'], ['#e0603a', 0.25, 'pantai tinggal pertanyaan tempattepat luka tunas menua kuepasir'], ['#4fa038', 0.42, 'hutan buku makhlukbaru kotak']];
+const lightOf = (name: string) => LIGHT.find((l) => l[2].split(' ').includes(name));
 const Scene: React.FC<{name: string; i: number; dur: number}> = ({name, i, dur}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
@@ -24,7 +27,7 @@ const Scene: React.FC<{name: string; i: number; dur: number}> = ({name, i, dur})
     <AbsoluteFill>
       <AbsoluteFill style={{scale: String(enter)}}><World draw={draw} q={{cam, t: f / fps, p: Math.min(1, f / dur), d: dur / fps}} i={i} /></AbsoluteFill>
       {look.over ? <AbsoluteFill style={look.over} /> : null}
-      <Rays mood={mood} /><Particles mood={mood} seed={i} /><Particles mood={mood} seed={i + 9} near /><Grade mood={mood} />
+      {lightOf(name) ? <AbsoluteFill style={{background: lightOf(name)![0], opacity: lightOf(name)![1], mixBlendMode: 'soft-light'}} /> : null}<Rays mood={mood} /><Particles mood={mood} seed={i} /><Particles mood={mood} seed={i + 9} near /><Grade mood={mood} />
     </AbsoluteFill>
   );
 };
@@ -34,7 +37,7 @@ const Captions: React.FC = () => {
   if (!c) return null;
   return (
     <div style={{position: 'absolute', bottom: 34, width: '100%', display: 'flex', justifyContent: 'center'}}>
-      <div style={{maxWidth: 1500, textAlign: 'center', fontFamily: FONT, fontSize: 36, lineHeight: 1.35, color: '#fff', background: 'rgba(0,0,0,0.62)', padding: '12px 30px', borderRadius: 14}}>{c.text}</div>
+      <div style={{maxWidth: 1640, textWrap: 'balance', textAlign: 'center', fontFamily: FONT, fontSize: 36, lineHeight: 1.35, color: '#fff', background: 'rgba(0,0,0,0.62)', padding: '12px 30px', borderRadius: 14}}>{c.text}</div>
     </div>
   );
 };
@@ -75,11 +78,11 @@ const Subscribe: React.FC = () => {
 
 const Chapter: React.FC<{num: number; title: string}> = ({num, title}) => {
   const f = useCurrentFrame();
-  const o = interpolate(f, [0, 12, 70, 86], [0, 1, 1, 0], clamp);
+  const o = interpolate(f, [0, 10, 62, 76], [0, 1, 1, 0], clamp);
   return (
     <AbsoluteFill style={{background: '#05050c', opacity: o, justifyContent: 'center', alignItems: 'center', color: '#fff', fontFamily: SERIF}}>
       <div style={{fontSize: 36, letterSpacing: 14, color: '#ffb347'}}>BAGIAN {num}</div>
-      <div style={{fontSize: 76, fontWeight: 700, marginTop: 24, textAlign: 'center', maxWidth: 1600, letterSpacing: interpolate(f, [0, 86], [0, 3])}}>{title}</div>
+      <div style={{fontSize: 76, fontWeight: 700, marginTop: 24, textAlign: 'center', maxWidth: 1600, letterSpacing: interpolate(f, [0, 76], [0, 3])}}>{title}</div>
     </AbsoluteFill>
   );
 };
@@ -97,7 +100,7 @@ export const Video: React.FC<{style: StyleName | null}> = ({style: chosen}) => {
         return <Sequence key={s.name} from={from} durationInFrames={dur}><Scene name={s.name} i={i} dur={dur} /></Sequence>;
       })}
       {tl.scenes.slice(1).map((s, i) => tl.scenes[i].ch === s.ch ? <Sequence key={s.name} from={at(s.start) - 11} durationInFrames={22}><PaperWipe dir={i % 2 ? 1 : -1} tone={['#c9b48c', '#6b5a45', '#a8916c', '#4a3f33'][i % 4]} /></Sequence> : null)}
-      {tl.chapters.map((c) => <Sequence key={c.num} from={at(c.start) - 6} durationInFrames={86}><Chapter num={c.num} title={c.title} /></Sequence>)}
+      {tl.chapters.map((c) => <Sequence key={c.num} from={at(c.start) - 6} durationInFrames={76}><Chapter num={c.num} title={c.title} /></Sequence>)}
       <Img src={staticFile('paper.png')} style={{position: 'absolute', width: 1920, height: 1080, opacity: look.paper}} />
       <Captions />
       <Brand />

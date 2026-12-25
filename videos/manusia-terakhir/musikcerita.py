@@ -66,6 +66,7 @@ CUES=dict(bangun='misteri',dinding='sepi',kursi='sepi',janji='rindu',debu='ancam
  cepat='kosmik',jam='kosmik',tidur='rindu',mimpi='rindu',lorong='hangat',lilin='hangat',bangunlagi='harap',mendarat='ajaib',pintu='ajaib',meja='misteri',mesin='janggal',berhenti='duka',petakaca='sepi',sekolahkaca='rindu',kursitamu='duka',
  teleskop='kosmik',jendela='duka',surat='rindu',panggilan='harap',laut='misteri',nyanyian='ajaib',muncul='ajaib',salam='ajaib',bercerita='rindu',samasama='damai',redup='duka',tangan='duka',tenggelam='duka',rekaman='rindu',janjilaut='rindu',
  kosong='sepi',tanganbatu='rindu',pesta='riang',tamupesta='riang',telur='sepi',terlambat='duka',antargalaksi='kosmik',catur='hangat',marah='janggal',suara='harap',kejar='harap',cermin='harap',pasir='misteri',pesan='misteri',
+ malam='damai',makhlukterakhir='duka',renung='indah',lambai='indah',
  rusak='sepi',baterai='rindu',laci='rindu',kue='duka',alasan='hangat',padam='duka',ceret='rindu',tua='kosmik',pantai='ajaib',tinggal='sepi',pertanyaan='sepi',tubuhmu='ajaib',tempattepat='rindu',luka='duka',tunas='damai',menua='damai',kuepasir='hangat',hutan='damai',
  pergi='rindu',buku='damai',mikro='ajaib',makhlukbaru='harap',kotak='ajaib',penutup='sepi')
 class Buf:
@@ -104,8 +105,31 @@ def story(b,names):   # neighbouring scenes of one mood run on without a restart
         else: runs.append([CUES[n],a,e])
     if names[0]=='bangun': runs[0][1]=0.
     for k,a,e in runs:
+        if k=='indah': indah(b,a,e); continue
         m=MOOD[k]; nb=max(1,round((e-a)/m['bar'])); L=(e-a)/nb
         for i in range(nb): bar(b,m,i,a+i*L,L,.82+.26*np.sin(np.pi*(i+.7)/(nb+.4)))   # each scene breathes in and out
+def indah(b,a,e):   # under the stars: the one long melody of the film. Wide rolling piano, a singing line that climbs twice, cello answering below, strings opening like a sky, a music box for the stars
+    ch=[[38,57,62,66],[37,57,61,64],[35,54,59,62],[43,55,59,62],[42,57,62,66],[40,55,59,64],[43,55,59,62],[45,57,61,64],
+        [38,57,62,66],[42,57,61,66],[43,55,59,66],[42,57,62,66],[40,55,59,62],[43,55,58,62],[38,57,62,66],[38,57,62,66]]   # the 14th bar borrows G minor: the ache before home
+    mel=[[(0,66,1),(1,66,1),(2,66,.5),(2.5,69,1.5)],[(0,73,1.5),(1.5,71,.5),(2,69,2)],[(0,74,1.5),(1.5,73,.5),(2,71,1),(3,66,1)],[(0,71,3),(3,69,.5),(3.5,71,.5)],
+         [(0,74,1),(1,78,2),(3,76,1)],[(0,79,1.5),(1.5,78,.5),(2,76,2)],[(0,74,1),(1,76,.5),(1.5,78,1.5),(3,83,1)],[(0,81,2.5),(2.5,79,.5),(3,76,1)],
+         [(0,78,1),(1,78,1),(2,78,.5),(2.5,81,1.5)],[(0,85,1.5),(1.5,83,.5),(2,81,2)],[(0,83,1.5),(1.5,81,.5),(2,78,1),(3,74,1)],[(0,81,2),(2,78,1),(3,76,1)],
+         [(0,79,1),(1,78,1),(2,76,1),(3,71,1)],[(0,74,2),(2,70,2)],[(0,69,1),(1,69,1),(2,69,2)],[(0,66,4)]]
+    ans=[[],[(2.5,61,1.5)],[],[(2,59,1),(3,62,1)],[],[(2,59,2)],[],[(2,61,1),(3,57,1)],[(0,62,4)],[(0,61,4)],[(0,59,2),(2,62,2)],[(0,57,4)],[(0,59,4)],[(0,58,4)],[(0,57,4)],[(0,54,4)]]
+    L=(e-a)/16; q=L/4; r=b.r
+    for i in range(16):
+        c=ch[i]; t=a+i*L; up=np.interp(i,[0,4,7,8,11,13,15],[.7,.82,.9,.84,.86,.76,.62]); roll=[c[0]+(12 if c[0]<40 else 0),c[1],c[2],c[3],c[1]+12,c[3],c[2],c[1]]
+        b.add(t,P(c[0],.45,7.),.62*up,-.3)
+        for k,n in enumerate(roll): b.add(t+k*q/2+r.uniform(0,.018),P(n,.42,3.5),(.4 if k==0 else .27)*up*r.uniform(.9,1.1),-.28+.08*k)
+        for bt,n,l in mel[i]:
+            b.add(t+bt*q+r.uniform(0,.02),P(n,1.,5.),.82*up,.1)
+            if i>=4: b.add(t+bt*q-.14,strings(n,Q(l*q+1.3)),(.32 if i<8 else .46)*up,.25)
+            if i>=8 and i<13: b.add(t+bt*q-.14,strings(n-12,Q(l*q+1.3)),.4*up,-.2)
+        for bt,n,l in ans[i]: b.add(t+bt*q,cello(n,Q(l*q+.6)),.5*up,-.15)
+        for j,n in enumerate(c): b.add(t-.6,strings(n+(12 if j==0 else 0),Q(L+2.2)),(.32 if i<4 else .46)*up,(j-1.5)*.4)
+        if i>=6:
+            for j,n in enumerate(c[1:]): b.add(t-.7,choir(n+12,Q(L+2.4)),.17*up*(1 if i<14 else .7),(j-1)*.55)
+        for bt,n in ((1.75,c[3]+24),(3.25,c[2]+24)): b.add(t+bt*q,box(n),.13*up,.45 if bt<2 else -.4)
 def climax(b,T):   # T: laugh, scream, chair breaks, "the machine is not angry", knees give way, lying there, he answers, "sorry", end
     a,s,k,q,l,j,w,so,e=T; H=lambda t0,t1,ch,f: [f(t0+(t1-t0)*i/len(ch),(t1-t0)/len(ch),c,i/len(ch)) for i,c in enumerate(ch)]
     def rise(t,L,c,_):   # chords that climb step by step while the beat closes in
@@ -162,7 +186,7 @@ if __name__=='__main__':
     x=reverb(b.x); w=SR//10; n=len(x)//w; p=(x[:n*w]**2).mean(1).reshape(-1,w).mean(1); ed=np.sqrt(np.convolve(np.pad(p,40,'edge'),np.ones(81)/81,'valid'))+1e-5   # quiet moods come up half way, so nothing drops out of hearing
     lo,hi=int((a-b.a)*10),int((e-b.a)*10); t=b.a+np.arange(n)/10; g=np.clip((np.median(ed[lo:hi])/ed)**.5,.6,2.); 
     if K==11:
-        g=np.where((t>T[0]-3)&(t<T[4]+2),1.,g); g=np.where(t>T[6]-1,1.,g); g=np.convolve(np.pad(g,20,'edge'),np.ones(41)/41,'valid')
+        g=np.where((t>T[0]-3)&(t<T[4]+2),1.,g); g=np.where((t>T[6]-1)&(t<T[8]+1),1.,g); g=np.where(t>ST['renung']-1,1.,g); g=np.convolve(np.pad(g,20,'edge'),np.ones(41)/41,'valid')
         g=g*np.interp(t,[T[2]-1.5,T[2],T[3],T[3]+2],[1,.66,.66,1])   # the peak stays under the narrator
     g[t>e-1]=g[min(n-1,hi-10)]; x*=np.interp(np.arange(len(x)),np.arange(n)*w,g)[:,None]
     np.save(f'seg/cerita{K}.npy',np.concatenate([[[b.a,0]],x]).astype('f4')); print(K,len(names),'scenes',round(e-a,1),'s')

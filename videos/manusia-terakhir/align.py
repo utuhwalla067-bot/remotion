@@ -5,7 +5,7 @@ import numpy as np
 from faster_whisper import WhisperModel
 from narrate import sections
 NAMES='Kelu, Narawastu, Sagarwa, Bu Wulanggeni, Lindap, Gaungsa, OmniSpotClips'   # unusual names in the script, comma separated: helps the timing
-PAUSE=dict(kursi=.8,pintudibuka=1,sebab=1,diam=1.2,pesandarma=1.5,berhenti=.8,kursitamu=1.2,surat=.6,salam=1,samasama=1.4,tangan=1,tenggelam=2.2,tanganbatu=.8,tamupesta=1.2,telur=.8,cermin=.6,pasir=1.4,pesan=1.6,amuk=1,remuk=2.4,jawab=2.6,alasan=1.6,padam=2.6,ceret=1,tubuhmu=1.2,luka=.8,tunas=1.8,menua=1,kuepasir=1.2,pergi=2.8,buku=1.8,kotak=1.8,penutup=1,pesanmu=1.2,kursinanti=1.6,cinta=1.2,ketukpintu=1)   # scene -> extra seconds of silence after it
+PAUSE=dict(kursi=.8,pintudibuka=1,sebab=1,diam=1.2,pesandarma=1.5,berhenti=.8,kursitamu=1.2,surat=.6,salam=1,samasama=1.4,tangan=1,tenggelam=2.2,tanganbatu=.8,tamupesta=1.2,telur=.8,cermin=.6,pasir=1.4,pesan=1.6,amuk=1,remuk=2.4,jawab=2.,malam=1.4,makhlukterakhir=3.2,renung=4,lambai=4.5,alasan=1.6,padam=2.6,ceret=1,tubuhmu=1.2,luka=.8,tunas=1.8,menua=1,kuepasir=1.2,pergi=2.8,buku=1.8,kotak=1.8,penutup=1,pesanmu=1.2,kursinanti=1.6,cinta=1.2,ketukpintu=1)   # scene -> extra seconds of silence after it
 SR=24000; sec=sections(); norm=lambda x:re.sub(r'[^a-z0-9]','',x.lower())
 model=None
 def words(k,a):
@@ -16,15 +16,21 @@ def words(k,a):
     x=np.interp(np.arange(0,len(a),1.5),np.arange(len(a)),a).astype(np.float32)
     segs,_=model.transcribe(x,language='id',word_timestamps=True,condition_on_previous_text=False,beam_size=1,initial_prompt=NAMES)
     r=[(w.word,float(w.start),float(w.end)) for g in segs for w in g.words]; json.dump(r,open(c,'w')); return r
-def split(text):
-    out=[]
-    for x in re.split(r'(?<=[.?!:,])\s+',text):
-        if out and len(out[-1])+len(x)<74: out[-1]+=' '+x
-        else: out.append(x)
+def split(text):   # whole sentences: short ones share a caption, a long one is divided at the comma nearest its middle; a sentence never starts at the end of a caption and runs on in the next
+    out=[];M=76
+    def halve(x):
+        if len(x)<=M+8: return [x]
+        c=[m.end() for m in re.finditer(r'[,:] ',x)] or [m.end() for m in re.finditer(r' (?=yang |dan |untuk |sampai |supaya |karena )',x)] or [m.end() for m in re.finditer(' ',x)]; k=min(c,key=lambda q:abs(q-len(x)/2)); return halve(x[:k].strip())+halve(x[k:].strip())
+    whole=False
+    for x in re.split(r'(?<=[.?!])\s+',text.strip()):
+        h=halve(x)
+        if out and whole and len(h)==1 and len(out[-1])+len(x)<M: out[-1]+=' '+x
+        else: out+=h
+        whole=len(h)==1
     return out
 pcm=[np.zeros(int(.4*SR))]; T=lambda:sum(map(len,pcm))/SR
 scenes=[];caps=[];chapters=[]
-def card(n,title): pcm.append(np.zeros(int(.7*SR))); chapters.append({'start':T(),'num':n,'title':title}); pcm.append(np.zeros(int(3.3*SR)))
+def card(n,title): pcm.append(np.zeros(int(.35*SR))); chapters.append({'start':T(),'num':n,'title':title}); pcm.append(np.zeros(int(2.75*SR)))
 DRAFT='--draft' in sys.argv
 if DRAFT:
     for s in sec:
@@ -69,7 +75,9 @@ for k in range(0 if DRAFT else (len(sec)+1)//2):
         for x in items:
             if x[0]!=si: continue
             st,en=when(x[4],False)+off,when(x[5]-1,True)+off
-            caps.append({'start':round(st,2),'end':round(max(en,st+.5),2),'text':x[3]})
+            p0=x[4]; ws=[]
+            for y in x[3].split(' '): ws.append(round(when(min(p0,x[5]-1),False)+off,2)); p0+=len(norm(y))
+            caps.append({'start':round(st,2),'end':round(max(en,st+.5),2),'text':x[3],'w':ws})
             if x[2]: scenes.append({'start':round(max(0,st-.3),2),'name':x[1],'ch':s['num']})
         pcm.append(a[int(lo*SR):int(hi*SR)])
 pcm.append(np.zeros(int(6*SR))); v=np.concatenate(pcm)
@@ -82,7 +90,7 @@ for i in reversed(range(len(scenes)-1)):   # hold the last picture of a scene: e
     for q in caps+scenes[i+1:]+chapters:
         if q['start']>=x-.35 and q is not scenes[i]:
             q['start']=round(q['start']+p,2)
-            if 'end' in q: q['end']=round(q['end']+p,2)
+            if 'end' in q: q['end']=round(q['end']+p,2); q['w']=[round(y+p,2) for y in q['w']]
 if os.path.exists('seg/cemilan.wav') and not DRAFT:   # the snack line, just before the card of chapter 2: exactly a whole number of seconds, so rendered pieces after it stay valid
     from pembuka import LINES
     w=wave.open('seg/cemilan.wav'); k=np.frombuffer(w.readframes(w.getnframes()),'<i2')/32768; k=k*10**(-15/20)/np.sqrt((k[np.abs(k)>.01]**2).mean()); X=chapters[0]['start']-1.3; D=int(np.ceil(len(k)/SR+.6)); kw=json.load(open('seg/cemilan.json')); n=0
@@ -90,7 +98,7 @@ if os.path.exists('seg/cemilan.wav') and not DRAFT:   # the snack line, just bef
     for q in caps+scenes+chapters:
         if q['start']>=X:
             q['start']=round(q['start']+D,2)
-            if 'end' in q: q['end']=round(q['end']+D,2)
+            if 'end' in q: q['end']=round(q['end']+D,2); q['w']=[round(y+D,2) for y in q['w']]
     tot=sum(len(norm(z[0])) for z in kw); full=norm(LINES['seg/cemilan.wav'])
     def at(f):   # time at a fraction of the letters
         g=0
@@ -100,7 +108,7 @@ if os.path.exists('seg/cemilan.wav') and not DRAFT:   # the snack line, just bef
             g+=m
         return kw[-1][2]
     new=[]
-    for x in split(LINES['seg/cemilan.wav']): m=len(norm(x)); new.append({'start':round(X+at((n+.5)/len(full)),2),'end':round(X+at((n+m)/len(full)),2),'text':x}); n+=m
+    for x in split(LINES['seg/cemilan.wav']): m=len(norm(x)); new.append({'start':round(X+at((n+.5)/len(full)),2),'end':round(X+at((n+m)/len(full)),2),'text':x,'w':[round(X+at((n+.5+sum(len(norm(y)) for y in x.split(' ')[:h]))/len(full)),2) for h in range(len(x.split(' ')))]}); n+=m
     caps=sorted(caps+new,key=lambda c:c['start']); print('snack line at',round(X,2),'for',D,'s',new)
 o=wave.open('seg/voice.wav','wb');o.setnchannels(1);o.setsampwidth(2);o.setframerate(SR);o.writeframes((np.clip(v,-1,1)*32767).astype('<i2').tobytes());o.close()
 json.dump({'duration':round(len(v)/SR,2),'scenes':scenes,'captions':caps,'chapters':chapters},open('src/timeline.json','w'),ensure_ascii=False)

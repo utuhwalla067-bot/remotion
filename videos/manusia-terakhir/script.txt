@@ -50,10 +50,10 @@ Bu Wulanggeni, gurumu, tetap datang setiap pagi, tepat waktu, dengan baju rapi. 
 Orang-orang menua bersama. Mereka saling menjaga, saling memakamkan. Kota-kota dipadamkan satu per satu, seperti rumah yang mau ditinggal tidur. Kamu masih muda ketika semua orang yang kamu kenal sudah tua.
 
 @ibu
-Sebelum pergi, ibumu menaruh sesuatu di telapak tanganmu. Sebutir biji asam, kering dan keras. Ia mengambilnya dari gudang, sebelum debu sempat menyentuhnya. Katanya, tanam ini kalau kamu sudah menemukan tempat yang tepat. Kamu bertanya, tempat seperti apa? Ibumu hanya tersenyum. Itu pertanyaan terakhir yang tidak pernah dijawabnya.
+Sebelum pergi, ibumu menaruh sesuatu di telapak tanganmu. Sebutir biji asam, kering dan keras. Ia mengambilnya dari gudang, sebelum debu sempat menyentuhnya. Semua biji lain di gudang itu sudah mati. Hanya ini yang tersisa. Katanya, tanam ini kalau kamu sudah menemukan tempat yang tepat. Kamu bertanya, tempat seperti apa? Ibumu hanya tersenyum. Itu pertanyaan terakhir yang tidak pernah dijawabnya.
 
 @radio
-Setelah itu masih ada satu suara. Namanya Sagarwa, awak kapal selam yang berada di dasar laut saat debu turun. Ia terlambat naik, jadi ia terlambat menua. Setiap malam kalian bermain catur lewat radio. Dia curang, dan kamu pura-pura tidak tahu.
+Setelah itu masih ada satu suara. Namanya Sagarwa, awak kapal selam yang berada di dasar laut saat debu turun. Ia terlambat naik, jadi ia terlambat menua. Kapalnya kandas di sisi lain dunia, jadi kalian tidak pernah bisa bertemu. Setiap malam kalian bermain catur lewat radio. Dia curang, dan kamu pura-pura tidak tahu.
 
 @diam
 Lalu suatu malam kamu menyebutkan langkahmu, dan tidak ada jawaban. Kamu menunggu sampai pagi. Besoknya kamu menyebutkan langkah itu lagi. Kamu mengulanginya selama satu tahun penuh. Bidak di papan itu tidak pernah dipindahkan.
@@ -70,7 +70,7 @@ Kamu tidak benar-benar sendirian. Ada Kelu. Robot perawat kebun, pendek, berkara
 Kamu pernah bilang, percuma, Kelu. Biji itu sudah mati. Kelu memiringkan kepalanya, berpikir sebentar, lalu tetap menyiram. Besoknya juga. Besoknya lagi juga.
 
 @antena
-Malam itu, antena tua di atas bukit menangkap sesuatu. Tok. Tok. Tok. Lalu hening. Lalu tiga ketukan lagi. Jaraknya selalu sama. Bukan badai, bukan bintang. Terlalu rapi untuk sebuah kebetulan.
+Malam itu, antena tua di atas bukit menangkap sesuatu. Tok. Tok. Tok. Lalu hening. Lalu tiga ketukan lagi. Jaraknya selalu sama. Bukan badai, bukan bintang. Terlalu rapi untuk sebuah kebetulan. Kamu menatap langit, dan menanyakan pertanyaan yang paling tua. Apakah kita sendirian?
 
 @peta
 Kamu mengarahkan antena itu berkali-kali, dan titiknya selalu sama. Sebuah bintang yang jauhnya seribu dua ratus tahun cahaya. Artinya, ketukan itu dikirim seribu dua ratus tahun yang lalu. Siapa pun pengirimnya, mungkin sudah lama pergi. Tetapi mungkin juga belum.
@@ -119,7 +119,7 @@ Pintu-pintu terbuka sendiri saat kamu lewat. Lantai menyala mengikuti langkahmu.
 Di setiap rumah, meja sudah ditata. Piring bersih, gelas bersih. Dan di setiap meja, selalu ada satu kursi lebih, yang bentuknya berbeda. Kursi untuk tamu. Mereka juga menunggu seseorang datang.
 
 @mesin
-Kamu mengikuti ketukan itu sampai ke puncak menara tertinggi. Dan di sana, kamu menemukan pengirimnya. Sebuah lengan mesin, mengetuk lempeng logam. Tok. Tok. Tok. Tidak ada siapa-siapa. Awan debu yang sama pernah melintas di sini. Penghuninya sudah punah sembilan ratus tahun. Mesinnya hanya tidak pernah diberi tahu.
+Kamu mengikuti ketukan itu sampai ke puncak menara tertinggi. Dan di sana, kamu menemukan pengirimnya. Sebuah lengan mesin, mengetuk lempeng logam. Tok. Tok. Tok. Tidak ada siapa-siapa. Debu seperti itu juga pernah turun di sini. Penghuninya sudah punah sembilan ratus tahun. Mesinnya hanya tidak pernah diberi tahu.
 
 @berhenti
 Kamu menahan lengan mesin itu dengan tanganmu. Untuk pertama kalinya dalam ribuan tahun, ketukannya berhenti. Dan sunyinya jauh lebih mengerikan. Jadi kamu melepaskannya lagi. Tok. Tok. Tok. Kamu tidak sanggup menjadi orang yang mematikan suara terakhir mereka.
@@ -239,13 +239,25 @@ Kamu memukul pemancar itu dengan kedua tangan, sampai tanganmu terluka. Kenapa k
 @jawab
 Lama kamu terbaring di sana. Ketika kamu membuka mata, Kelu sedang mengikat kaki kursi yang patah itu, dengan kabelnya sendiri. Kamu menatap pemancar itu sekali lagi. Mereka bisa berbicara kepada siapa saja di alam semesta. Tetapi tidak ada yang datang tepat waktu. Kamu pernah merekam kalimat yang sama, di Kota Kaca. Kamu meletakkan kursi itu di depan pemancar, lalu duduk, dan menjawab mereka. Aku dengar kalian. Aku mengerti setiap katanya. Maaf, aku terlambat satu juta tahun membalas pesan kalian.
 
+@malam
+Hari itu kamu memutuskan untuk tidak pergi dulu. Satu malam saja, menemani mereka. Kamu membentangkan alas di atas pasir, lalu rebahan di samping Kelu, dan menatap langit.
+
+@makhlukterakhir
+Kelu memutar antenanya ke seluruh penjuru langit, dan mendengarkan lama sekali. Lalu ia menggeleng. Tidak ada satu suara pun. Dan saat itulah kamu mengerti. Kamu bukan hanya manusia terakhir. Kamu adalah makhluk terakhir, yang masih hidup di seluruh semesta ini.
+
+@renung
+Di atas sana, bintangnya banyak sekali. Dan kamu bertanya di dalam hati. Apakah dulu, miliaran tahun yang lalu, pernah ada yang berbaring sendirian seperti ini? Atau lebih jauh lagi. Ratusan triliun tahun yang lalu, sebelum semesta yang sekarang ini ada. Mungkin dulu ada semesta lain. Dan di ujungnya, ada satu makhluk yang tersisa, menatap langitnya, dan menanyakan hal yang sama sepertimu.
+
+@lambai
+Kamu tidak akan pernah tahu namanya. Tetapi malam itu, entah kenapa, kamu merasa ditemani. Kamu melambaikan tangan ke langit, pelan. Siapa pun kamu, dulu. Aku juga di sini. Kelu bergeser sedikit lebih dekat. Lampu matanya redup, dan kamu mengira ia hanya ikut mengantuk.
+
 ##12|Catatan Kelu
 
 @rusak
-Kamu tidak keluar dari kamar selama berhari-hari. Lalu suatu pagi, kamu terbangun karena sesuatu yang salah. Tidak ada bunyi air. Pot itu kering. Dan Kelu tergeletak di lorong, lampunya hampir padam.
+Paginya kamu kembali ke pesawat. Tetapi begitu pintunya tertutup, sepinya ikut masuk. Kamu tidak keluar dari kamar selama berhari-hari. Lalu suatu pagi, kamu terbangun karena sesuatu yang salah. Tidak ada bunyi air. Pot itu kering. Dan Kelu tergeletak di lorong, lampunya hampir padam.
 
 @baterai
-Pemanas pesawat ternyata sudah lama rusak. Selama kamu marah, selama kamu mengurung diri, Kelu menyambungkan baterainya sendiri ke pemanas kamarmu. Ia memberikan panasnya sedikit demi sedikit, supaya kamu tetap hangat.
+Pemanas pesawat ternyata sudah lama rusak. Selama kamu marah, selama kamu mengurung diri, Kelu menyambungkan baterainya sendiri ke pemanas kamarmu. Ia memberikan panasnya sedikit demi sedikit, supaya kamu tetap hangat. Dan baterai setua itu tidak bisa diisi lagi.
 
 @laci
 Di laci dadanya ada suratmu, dan sebuah buku kecil. Setiap hari, satu baris. Hari ini aku menyiram. Biji tidak tumbuh. Ribuan halaman, dan hampir semuanya sama.
@@ -265,10 +277,10 @@ Lama kamu duduk di sana. Kemudian kamu berdiri, mengambil ceret kecil itu, dan m
 ##13|Pantai Terakhir
 
 @tua
-Kamu tidur untuk perjalanan paling jauh. Ratusan miliar tahun berlalu di luar sana. Matahari sudah lama padam. Yang tersisa hampir hanya bintang-bintang kecil berwarna merah, bintang yang paling hemat, yang bisa menyala sampai triliunan tahun.
+Kamu tidur untuk perjalanan paling jauh. Ratusan miliar tahun berlalu di luar sana. Matahari sudah lama padam. Yang tersisa hampir hanya bintang-bintang kecil berwarna merah, bintang yang paling hemat, yang bisa menyala sampai triliunan tahun. Di seluruh semesta yang tua itu, yang masih bernapas hanya kamu.
 
 @pantai
-Di dekat salah satunya, Lindap menemukan sebuah dunia. Ada laut yang hangat. Ada batu, ada hujan, ada langit jingga. Tidak ada rumput. Tidak ada ikan. Tidak ada satu pun yang hidup. Bahan bakar habis. Raksasa tua itu rebah di cakrawala, seperti gunung. Jadi di sinilah kamu akan tinggal.
+Di dekat salah satunya, Lindap menemukan sebuah dunia. Ada laut yang hangat. Ada batu, ada hujan, ada langit jingga. Cahaya bintang memecah uap airnya sedikit demi sedikit, jadi udaranya bisa kamu hirup. Tetapi tidak ada rumput. Tidak ada ikan. Tidak ada satu pun yang hidup. Bahan bakar habis. Raksasa tua itu rebah di cakrawala, seperti gunung. Jadi di sinilah kamu akan tinggal.
 
 @tinggal
 Kamu menurunkan barang-barangmu yang tidak banyak. Pot itu. Ceret itu. Kotak berkarat bernama Kelu. Lalu kamu mematikan mesin Lindap untuk terakhir kalinya. Selama ini suaranya selalu ada di belakang pikiranmu. Sekarang hanya ada ombak.
@@ -286,7 +298,7 @@ Dan kamu teringat pertanyaan yang tidak dijawab ibumu. Tempat seperti apa? Sekar
 Biji itu terlepas dari tanganmu dan jatuh menghantam batu. Kamu memungutnya dengan panik. Kulitnya tergores. Dan saat itu kamu ingat pelajaran di gudang benih. Biji asam kulitnya sangat keras. Air tidak bisa masuk, sebelum kulit itu terluka. Bertahun-tahun ia tidak mati. Ia hanya terlalu terlindungi. Seperti kamu, di balik kaca itu. Kamu menggali tanah dengan tangan, lalu menanamnya.
 
 @tunas
-Kamu menyiramnya setiap pagi. Hari kesepuluh, tidak ada apa-apa. Hari keseratus, tidak ada apa-apa. Hari keempat ratus dua belas, kamu berlutut, dan berhenti bernapas. Ada garis hijau kecil, tidak lebih tinggi dari kuku jarimu.
+Kamu menyiramnya setiap pagi. Hari kesepuluh, tidak ada apa-apa. Hari keseratus, tidak ada apa-apa. Tanah itu belum pernah menumbuhkan apa pun. Hari keempat ratus dua belas, kamu berlutut, dan berhenti bernapas. Ada garis hijau kecil, tidak lebih tinggi dari kuku jarimu.
 
 @menua
 Kamu menua di sebelah pohon itu. Kamu memutar nyanyian Gaungsa untuknya. Kamu menaruh Kelu di bawah bayangannya. Kamu membuat dua kursi, dan untuk pertama kalinya, kursi kedua tidak terasa kosong.
@@ -306,7 +318,7 @@ Suatu malam, dengan rambut yang sudah putih seluruhnya, kamu berbaring di pantai
 Di sebelah pohon itu, buku kecil Kelu masih terbuka. Halaman terakhirnya kamu isi sendiri, dengan tangan yang sudah gemetar. Hari ini aku menyiram. Pohonnya berbunga.
 
 @mikro
-Manusia terakhir sudah tidak ada. Tetapi di air yang hangat itu, sesuatu yang sangat kecil membelah diri. Satu menjadi dua. Dua menjadi empat. Tidak ada yang melihat. Tidak ada yang bertepuk tangan. Begitulah cara semua yang besar dimulai.
+Makhluk terakhir di semesta itu sudah tidak ada. Tetapi di air yang hangat itu, sesuatu yang sangat kecil membelah diri. Satu menjadi dua. Dua menjadi empat. Tidak ada yang melihat. Tidak ada yang bertepuk tangan. Begitulah cara semua yang besar dimulai.
 
 @makhlukbaru
 Bintang merah itu sabar sekali. Ia menyala, dan terus menyala. Laut menjadi hijau. Sesuatu belajar berenang. Sesuatu belajar merangkak. Lama sekali kemudian, di pantai yang sama, sesuatu duduk di bawah hutan pohon asam, dan menatap langit.

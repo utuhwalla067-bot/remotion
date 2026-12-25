@@ -8,8 +8,8 @@ const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, '');
 /** seconds into the scene at which the k-th word starting with these letters is spoken */
 export const W = (scene: string, word: string, k = 1) => {
   const i = tl.scenes.findIndex((s) => s.name === scene), a = tl.scenes[i].start, b = tl.scenes[i + 1]?.start ?? tl.duration;
-  for (const c of tl.captions) if (c.start >= a && c.start < b) { let n = 0; const ws = c.text.split(' ');
-    for (const w of ws) { if (norm(w).startsWith(word) && --k === 0) return c.start - a + ((c.end - c.start) * n) / c.text.length; n += w.length + 1; } }
+  for (const c of tl.captions) if (c.start >= a && c.start < b) { const ws = c.text.split(' ');
+    for (let n = 0; n < ws.length; n++) if (norm(ws[n]).startsWith(word) && --k === 0) return c.w[n] - a; }
   throw new Error(`${scene}: "${word}" is not spoken`);
 };
 export const a01 = (t: number, from: number, d = 0.6) => ip(t, [from, from + d], [0, 1]);
