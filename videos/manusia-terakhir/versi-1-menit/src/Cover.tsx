@@ -10,6 +10,6 @@ const Line: React.FC<{y: number; size: number; c: string; children: string}> = (
 export const Cover: React.FC = () => (<AbsoluteFill style={{background: '#05060a'}}><World draw={draw} i={0} q={{t: 1, p: 0.5, d: 1, cam: {x: 0, y: 0, zoom: 1}}} />
   <AbsoluteFill style={{background: 'radial-gradient(ellipse 60% 26% at 50% 46%, rgba(255,196,70,.42), transparent 100%)', mixBlendMode: 'screen'}} />
   <Img src={staticFile('paper.png')} style={{position: 'absolute', width: 1080, height: 1920, objectFit: 'cover', opacity: 0.6}} />
-  <svg width={1080} height={1920} style={{position: 'absolute'}}><Line y={420} size={186} c="#ffd22e">MANUSIA</Line><Line y={600} size={186} c="#ffd22e">TERAKHIR</Line><Line y={1610} size={96} c="#ffffff">Siapa yang mengetuk?</Line></svg>
+  <svg width={1080} height={1920} style={{position: 'absolute'}}><Line y={410} size={186} c="#ffd22e">MANUSIA</Line><Line y={585} size={186} c="#ffd22e">TERAKHIR</Line><Line y={735} size={150} c="#ffffff">DI SEMESTA</Line><Line y={1610} size={96} c="#ffffff">Siapa yang mengetuk?</Line></svg>
   <div style={{position: 'absolute', top: 175, width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 14, opacity: 0.85, fontFamily: FONT, fontSize: 38, fontWeight: 700, color: '#fff'}}><svg width={40} height={40} viewBox="0 0 24 24" fill="#fff"><path d={siYoutube.path} /></svg>OmniSpotClips</div>
 </AbsoluteFill>);

@@ -1,4 +1,4 @@
-/** One 1280x720 thumbnail: the last human, and glowing strangers who say they are still here. */
+/** One 1280x720 thumbnail: the last human in the universe, facing glowing strangers. */
 import React from 'react';
 import {AbsoluteFill, Img, staticFile} from 'remotion';
 import {Lama} from './s3';
@@ -13,5 +13,5 @@ export const Thumb: React.FC = () => (<AbsoluteFill style={{background: '#0a0c12
   <Img src={staticFile('paper.png')} style={{position: 'absolute', width: 1920, height: 1080, opacity: 0.7}} />
   <AbsoluteFill style={{background: 'radial-gradient(ellipse 34% 62% at 82% 46%, rgba(255,196,70,0.62) 0%, rgba(255,170,50,0.28) 55%, transparent 100%)', mixBlendMode: 'screen'}} />
   <AbsoluteFill style={{background: 'radial-gradient(ellipse at 66% 50%, transparent 62%, rgba(5,6,12,0.6) 100%)'}} />
-  <Svg><Big x={56} y={640} size={178} c="#ffd22e">MANUSIA</Big><Big x={56} y={822} size={178} c="#ffd22e">TERAKHIR</Big><Big x={58} y={985} size={88} c="#ffffff">“KAMI MASIH DI SINI”</Big></Svg>
+  <Svg><Big x={56} y={610} size={178} c="#ffd22e">MANUSIA</Big><Big x={56} y={790} size={178} c="#ffd22e">TERAKHIR</Big><Big x={57} y={945} size={146} c="#ffffff">DI SEMESTA</Big></Svg>
 </AbsoluteFill>);
