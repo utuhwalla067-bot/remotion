@@ -53,6 +53,8 @@ Tampilan sketsa tua, tetapi semua benda berdiri di ruang nyata, jadi kamera bole
 - **Ukuran nyata:** 170 satuan = 1 meter, orang 290 satuan. Rumah, pohon, dan kendaraan dibuat dengan ukuran sebenarnya.
 - **Susunan:** `<World draw q i>` berisi `<Sky>` lalu `<Ruang dari ke fov roll tanah>`; setiap benda di dalam `<Taruh x z h>` (`h` = arah hadap dalam derajat: 0 ke +x, 90 menjauh ke -z, -90 mendekat ke +z).
 - **Berjalan:** `x` pada `Orang` diisi jarak yang sudah ditempuh (`lurus()` menghitungnya), supaya telapak tidak meluncur. `walk={1.4}` berlari.
+- **Dunia wajib terisi.** Tanah polos dilarang. Setiap `<Ruang>` diberi `kabut` dan satu `<Alam>` (tanah bertekstur, rumput, semak, batu, hutan jauh, bukit; `padat` = lebatnya, `jalur` = tanah yang terinjak, `rupa` = hutan/kering/malam/perang/pangkalan), lalu benda khas tempat itu dari `isi.tsx`: kampung (sumur, jemuran, pagar, ayam, pisang), kemah (meja alat, genset, lampu sorot, peti, antena), medan perang (kawah, karung pasir, pohon patah, asap), pangkalan (hanggar, truk tangki, kerucut, menara). Isi tiga jarak: dekat kamera, sekitar tokoh, dan jauh.
+- `r0` pada `Alam` harus lebih jauh dari semua benda, supaya tidak ada yang tertimbun bukit.
 - **Benda baru** dibuat dari `prop()` di `ruang.tsx` dengan bentuk padat dari segala sisi. Gambar datar dari `lib.tsx` hanya untuk yang selalu dilihat dari depan.
 - **Ganti sudut mengikuti isi:** wajah untuk perasaan, belakang tokoh untuk penemuan, bawah untuk ancaman, atas untuk kepungan, ikut berlari untuk aksi. Jangan memakai satu sudut terus-menerus.
 - Rambut di bawah helm, bagian belakang kepala, dan bagian atas benda wajib dilihat dari dekat sebelum render.
