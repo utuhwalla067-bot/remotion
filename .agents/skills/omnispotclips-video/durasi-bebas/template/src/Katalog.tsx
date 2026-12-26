@@ -7,6 +7,7 @@ import {Clouds, Conifer, Dino, Hills, Layer, many, P, Person, Planet, R, Rain, R
 import {Desert} from './sets';
 import {Look, LookContext, LookFilters, LOOKS, StyleName} from './style';
 import {Notebook, Space} from './Demo';
+import {Sudut3D} from './Dunia3D';
 
 const purba = (q: P) => (<Desert {...q} dusk><Rhyncho x={560} y={920} s={1.4} t={q.t} look={1} walk={0.4} /><Dino x={1500} y={915} s={0.9} t={q.t} walk={1} /></Desert>);
 const kota = ({cam, t}: P) => (<><Sky a="#59c1e8" b="#d9f4ee" /><Layer cam={cam} depth={0.3}><Sun x={1560} y={230} r={100} t={t} /><Clouds t={t} cs={['#fff', '#eefaff']} y={120} n={6} /><City y={800} t={t} k="ka" n={13} cs={['#9bd3e6', '#86c5dc']} lit="#c5ebf5" h={420} /></Layer>
@@ -34,6 +35,7 @@ export const ITEMS: Item[] = [
   {name: 'SKETSA TUA', use: 'arsip, bencana, detektif', look: 'sketsa', mood: 'land', draw: gunung, solo: null},
   {name: 'KERTAS 3D', use: 'pembuka megah, dunia baru', look: null, mood: 'land', draw: null, solo: Space},
   {name: 'GORESAN TANGAN', use: 'catatan harian, dongeng', look: null, mood: 'land', draw: null, solo: Notebook},
+  {name: 'SKETSA 3D', use: 'kamera bebas, aksi, film', look: null, mood: 'land', draw: null, solo: () => <Sudut3D i={4} label={false} />},
 ];
 const Card: React.FC<{i: number}> = ({i}) => {
   const t = useCurrentFrame() / useVideoConfig().fps, cam = useCamera(i + 1, 96), {name, use, look, mood, draw, solo: Solo} = ITEMS[i], l: Look | null = look ? LOOKS[look] : null;

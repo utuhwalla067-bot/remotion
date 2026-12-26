@@ -1,0 +1,26 @@
+/** Style 11, SKETSA 3D: ink-and-paper drawing in true space. Six camera angles to copy from; 1 m = 170 units. */
+import React from 'react';
+import {AbsoluteFill, Img, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {Grade, Mood, Particles} from './fx';
+import {many, S, Sky} from './lib';
+import {World} from './dunia3d/dunia';
+import {Orang} from './dunia3d/tokoh';
+import {hutan, lurus, Mobil3, Ruang, Rumah3, Taruh, V3} from './dunia3d/ruang';
+type Q = {t: number; p: number; d: number};
+const mix = (a: V3, b: V3, k: number): V3 => { const e = k * k * (3 - 2 * k); return [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * e) as V3; };
+const BAJU = ['#a8583a', '#4b6076', '#6c7d45', '#b08a3c', '#7a5670'], KULIT = ['#d9a878', '#b57f55', '#efc7a4'];
+const warga = (i: number) => ({coat: BAJU[i % 5], skin: KULIT[i % 3], hair: i % 4 === 1 ? '#6a6058' : '#2c2430', dress: i % 2 ? 1 + (((i >> 1) + 1) % 3) : 0, lurus: 0, y: 0});
+const kampung = (t: number, lit = false) => <>{hutan(46, 'k', 3000, 8500, t, (_, z) => z < 1500)}{[[-1500, -900, 32], [1500, -800, -28], [-250, -2100, 6], [2700, -2300, -30], [-2900, -2100, 34]].map(([x, z, h], i) => <Taruh key={i} x={x} z={z} h={h}><Rumah3 t={t} lit={lit} c={['#b89a6e', '#a8a08c', '#c0a878'][i % 3]} roof={i % 2 ? '#6a4a40' : '#7f4c38'} /></Taruh>)}</>;
+const pagi = <Sky a="#7694a0" b="#e0d3a8" />, sore = <Sky a="#6f625c" b="#c9a27a" />, malam = <Sky a="#1b2436" b="#48505a" />;
+export const SUDUT3D: {name: string; s: number; mood: Mood; draw: (q: Q) => React.ReactNode}[] = [
+  {name: 'Dari belakang tokoh', s: 4, mood: 'land', draw: ({t, p}) => { const w = lurus(-260, 1500, -120, 700, Math.min(1, t / 4)); return <>{pagi}<Ruang dari={mix([-420, 330, 2300], [-300, 300, 1450], p)} ke={[80, 230, -300]}>{kampung(t)}<Taruh {...w}><Orang {...warga(0)} x={w.jarak} t={t} walk={t < 4 ? 1 : 0} /></Taruh></Ruang></>; }},
+  {name: 'Dari depan, dekat wajah', s: 4, mood: 'land', draw: ({t, p}) => <>{pagi}<Ruang dari={mix([130, 240, 900], [70, 240, 620], p)} ke={[-30, 215, 0]} fov={34}>{kampung(t)}<Taruh x={60} z={0} h={-84}><Orang {...warga(2)} x={0} t={t} arm={8 + 50 * Math.min(1, t / 1.5)} mouth={0.2 + 0.2 * S(t * 11)} /></Taruh><Taruh x={-190} z={-140} h={-72}><Orang {...warga(1)} x={3} t={t} /></Taruh></Ruang></>},
+  {name: 'Dari atas', s: 4, mood: 'land', draw: ({t, p}) => <>{sore}<Ruang dari={mix([0, 3900, 1100], [0, 3100, 900], p)} ke={[0, 0, -100]} fov={48} tanah="#766848">{kampung(t)}{many(12, (i) => { const r = 520 + (i % 2) * 150, a = i * 0.5236 + t * 0.14, g = t * 0.14 * r; return <Taruh key={i} x={Math.cos(a) * r} z={300 + S(a) * r} h={(-a * 180) / Math.PI - 90}><Orang {...warga(i)} x={g} t={t + i} walk={1} /></Taruh>; })}<Taruh x={1250} z={900} h={150}><Mobil3 t={t} polisi /></Taruh></Ruang></>},
+  {name: 'Dari bawah ke atas', s: 4, mood: 'dark', draw: ({t, p}) => <>{sore}<Ruang dari={mix([-330, 60, 1500], [-260, 70, 1320], p)} ke={mix([0, 260, 0], [40, 620, 0], p)} fov={58} tanah="#5f5546">{hutan(40, 'b', 1700, 7000, t, (_, z) => z < 300)}{many(3, (i) => <Taruh key={i} x={-260 + i * 270} z={500 - (i % 2) * 150} h={-80 + i * 14}><Orang {...warga(i + 2)} x={i} t={t + i} /></Taruh>)}</Ruang></>},
+  {name: 'Kamera ikut berlari', s: 4, mood: 'dark', draw: ({t}) => { const f = t * 600; return <>{sore}<Ruang dari={[-300 + S(t * 9) * 8, 320 + Math.abs(S(t * 9)) * 15, 1100 - f]} ke={[100, 190, -900 - f]} fov={50} roll={S(t * 4.5) * 0.011} tanah="#6a5d49">{hutan(70, 'e', 1200, 9000, t, (x) => Math.abs(x) > 1050, 0, -2600)}{many(9, (i) => <Taruh key={i} x={-560 + ((i * 577) % 1300)} z={460 - (i % 4) * 320 - f * (1 + (i % 3) * 0.02)} h={90}><Orang {...warga(i)} x={f + i * 60} t={t + i} walk={1.4} /></Taruh>)}</Ruang></>; }},
+  {name: 'Dari balik bahu', s: 4, mood: 'dark', draw: ({t, p}) => <>{malam}<Ruang dari={mix([150, 285, 700], [120, 280, 610], p)} ke={[20, 205, -120]} fov={36} tanah="#443d30">{kampung(t, true)}<Taruh x={-105} z={215} h={66}><Orang {...warga(1)} x={0} t={t} /></Taruh><Taruh x={95} z={-170} h={-118}><Orang {...warga(2)} x={5} t={t} arm={40 + S(t * 3) * 16} mouth={0.2 + 0.25 * S(t * 12)} /></Taruh></Ruang></>},
+];
+export const SUDUT3D_SECONDS = SUDUT3D.reduce((a, x) => a + x.s, 0);
+/** one shot; label = write the name of the angle on it */
+export const Sudut3D: React.FC<{i: number; label: boolean}> = ({i, label}) => { const f = useCurrentFrame(), {fps, width, height} = useVideoConfig(), {name, s, mood, draw} = SUDUT3D[i], t = f / fps; return <AbsoluteFill><World draw={draw as never} q={{cam: {zoom: 1, x: 0, y: 0}, t, p: Math.min(1, t / s), d: s}} i={i} /><Particles mood={mood} seed={i} /><Grade mood={mood} /><Img src={staticFile('paper.png')} style={{position: 'absolute', width, height}} />{label ? <div style={{position: 'absolute', left: 40, top: 32, font: "700 32px 'DejaVu Sans'", color: '#fff', background: 'rgba(0,0,0,.6)', padding: '10px 22px', borderRadius: 12}}>{name}</div> : null}</AbsoluteFill>; };
+export const Dunia3D: React.FC = () => { const {fps} = useVideoConfig(); return <>{SUDUT3D.map((x, i) => <Sequence key={x.name} from={SUDUT3D.slice(0, i).reduce((a, y) => a + y.s * fps, 0)} durationInFrames={x.s * fps}><Sudut3D i={i} label /></Sequence>)}</>; };

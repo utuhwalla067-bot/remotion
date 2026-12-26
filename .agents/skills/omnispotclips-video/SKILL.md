@@ -1,6 +1,6 @@
 ---
 name: omnispotclips-video
-description: Membuat video dokumenter/cerita OmniSpotClips dari topik apa pun dengan formula yang sudah disepakati - narasi santai, tokoh dengan kisah masing-masing, logo transparan, musik mencekam, audit sebelum render - dalam 10 gaya animasi. Punya dua sub - video 1 menit vertikal untuk TikTok/Reels/Shorts, dan video durasi bebas untuk YouTube. Pakai saat pengguna meminta video pembahasan baru, "pakai formula kemarin", "versi 1 menit", video pendek media sosial, atau gaya animasi lain untuk video OmniSpotClips.
+description: Membuat video dokumenter/cerita OmniSpotClips dari topik apa pun dengan formula yang sudah disepakati - narasi santai, tokoh dengan kisah masing-masing, logo transparan, musik mencekam, audit sebelum render - dalam 11 gaya animasi. Punya dua sub - video 1 menit vertikal untuk TikTok/Reels/Shorts, dan video durasi bebas untuk YouTube. Pakai saat pengguna meminta video pembahasan baru, "pakai formula kemarin", "versi 1 menit", video pendek media sosial, atau gaya animasi lain untuk video OmniSpotClips.
 ---
 
 # Formula video OmniSpotClips
@@ -31,7 +31,7 @@ Mulai dengan `bash mulai.sh 1-menit folder-kerja` atau `bash mulai.sh durasi-beb
 - **Tidak ada adegan kosong** lebih dari sekitar 2 detik.
 
 ## 3. Gaya animasi
-**Sebelum membuat video baru, kirim `katalog-gaya.jpg` kepada pengguna** dan minta memilih nomornya, kecuali gayanya sudah disebut. Nomor: 1 papercut, 2 datar, 3 wayang, 4 komik, 5 cat air, 6 neon, 7 cetak biru, 8 sketsa tua, 9 kertas 3D (`Paper3D`), 10 goresan tangan (`HandDrawn`). Boleh digabung, misalnya 3 untuk seluruh video dan 9 untuk pembuka. Versi bergerak: komposisi `Katalog` di sub durasi-bebas. Gaya baru ditambahkan ke `ITEMS` di `Katalog.tsx`, lalu gambarnya dibuat ulang.
+**Sebelum membuat video baru, kirim `katalog-gaya.jpg` kepada pengguna** dan minta memilih nomornya, kecuali gayanya sudah disebut. Nomor: 1 papercut, 2 datar, 3 wayang, 4 komik, 5 cat air, 6 neon, 7 cetak biru, 8 sketsa tua, 9 kertas 3D (`Paper3D`), 10 goresan tangan (`HandDrawn`), 11 sketsa 3D dengan kamera bebas (`dunia3d`). Boleh digabung, misalnya 3 untuk seluruh video dan 9 untuk pembuka. Versi bergerak: komposisi `Katalog` di sub durasi-bebas. Gaya baru ditambahkan ke `ITEMS` di `Katalog.tsx`, lalu gambarnya dibuat ulang.
 
 Ganti satu kata `STYLE` di `src/style.tsx`. Naskah, suara, waktu, dan adegan tetap.
 
@@ -47,6 +47,15 @@ Ganti satu kata `STYLE` di `src/style.tsx`. Naskah, suara, waktu, dan adegan tet
 | `sketsa` | buku catatan tua | penjelajahan, arsip, detektif |
 
 Gambar di luar tema purba ada di `src/props.tsx` (rumah angker, pohon mati, sosok, kota, robot, kapal, gunung api, gubuk, roda gigi). Gaya baru = satu entri di `LOOKS`. Pada `neon` dan `cetakbiru` hanya garis yang tampak, jadi pakai warna yang kontras antarbentuk; pada `wayang` tokoh harus terbaca dari bentuk luarnya, dan benda yang harus tetap menyala (jendela, mata) ditaruh di `Layer depth={0.99}`. Gaya garis (neon, cetak biru, sketsa) kira-kira dua kali lebih lama dirender daripada papercut. Gaya 3D atau realistis bukan bagian templat ini: pakai skill 3D/Blender bila tersedia, dengan aturan, formula, dan audit yang sama.
+
+### Gaya 11: sketsa 3D, kamera bebas (`src/dunia3d/`)
+Tampilan sketsa tua, tetapi semua benda berdiri di ruang nyata, jadi kamera boleh di mana saja. Salin sudutnya dari `durasi-bebas/template/src/Dunia3D.tsx` (komposisi `Dunia3D`; `Dunia3DTegak` untuk vertikal): dari belakang, depan, atas, bawah, ikut berlari, balik bahu.
+- **Ukuran nyata:** 170 satuan = 1 meter, orang 290 satuan. Rumah, pohon, dan kendaraan dibuat dengan ukuran sebenarnya.
+- **Susunan:** `<World draw q i>` berisi `<Sky>` lalu `<Ruang dari ke fov roll tanah>`; setiap benda di dalam `<Taruh x z h>` (`h` = arah hadap dalam derajat: 0 ke +x, 90 menjauh ke -z, -90 mendekat ke +z).
+- **Berjalan:** `x` pada `Orang` diisi jarak yang sudah ditempuh (`lurus()` menghitungnya), supaya telapak tidak meluncur. `walk={1.4}` berlari.
+- **Benda baru** dibuat dari `prop()` di `ruang.tsx` dengan bentuk padat dari segala sisi. Gambar datar dari `lib.tsx` hanya untuk yang selalu dilihat dari depan.
+- **Ganti sudut mengikuti isi:** wajah untuk perasaan, belakang tokoh untuk penemuan, bawah untuk ancaman, atas untuk kepungan, ikut berlari untuk aksi. Jangan memakai satu sudut terus-menerus.
+- Rambut di bawah helm, bagian belakang kepala, dan bagian atas benda wajib dilihat dari dekat sebelum render.
 
 ### Lima alat khusus (`src/extra.tsx`)
 Untuk momen penting saja, bukan setiap adegan. Semuanya menerima gambar dari `lib.tsx` apa adanya; contoh pakai di `durasi-bebas/template/src/Demo.tsx`.
